@@ -315,8 +315,8 @@ async function procesarNominaGlobal() {
         const netoU = base - (dia * df) + oa + totalRecargosUSD - ((dia / 8) * hd) - od - ad - pr - leyU - islrUSD;
 
         regs.push({
-            fecha_pago: f, empleado_id: e.id, empleado: e.nombre, cargo: e.cargos?.nombre || '-',
-            tasa_bcv: t, salario_minimo_bs: sM, salario_base: sb,
+            fecha_pago: f, empleado_id: e.id, empleado: e.nombre, cedula: e.cedula || '', cargo: e.cargos?.nombre || '-',
+            tasa_cambio: t, tasa_bcv: t, salario_minimo_bs: sM, salario_base: sb,
             bono_alimentacion: Number(e.bono_alimentacion) || 0, otros_ingresos: Number(e.otros_ingresos) || 0,
             dias_faltantes: df, otras_asignaciones: oa, horas_descuento: hd,
             otros_descuentos: od, adelantos: ad, prestamos: pr,
@@ -324,7 +324,7 @@ async function procesarNominaGlobal() {
             recargos_lottt_usd: totalRecargosUSD,
             islr_porcentaje: islrPct, islr_usd: islrUSD, islr_bs: islrUSD * t,
             ivss_usd: ivss / t, rpe_usd: rpe / t, faov_usd: faov / t, descuentos_ley_usd: leyU,
-            neto_usd: netoU, neto_bs: netoU * t, estado: 'Procesado',
+            neto: netoU, neto_usd: netoU, neto_bs: netoU * t, estado: 'Procesado',
             detalle_calculo: { lote_uuid: loteUUID }
         });
     }
