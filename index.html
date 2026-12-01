@@ -1,20 +1,17 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Nómina y RRHH</title>
+    <title>Sistema de NÃ³mina y RRHH</title>
     <link rel="icon" type="image/png" href="logo-original.png" />
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('rrhh_tema')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/vendor/tailwind.css">
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
     <script src="js/api_client.js"></script>
     <script src="js/api_shim.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="css/estilos.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* Light/Dark theme layer shared by the RRHH family of systems */
         :root {
@@ -97,7 +94,7 @@
     <div id="print-container"></div>
     <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-lg text-xs font-semibold shadow-xl transition-all border"></div>
 
-    <!-- PANTALLA DE ESPERA: VERIFICACIÓN ANTES DEL LOGIN -->
+    <!-- PANTALLA DE ESPERA: VERIFICACIÃ“N ANTES DEL LOGIN -->
     <div id="boot-screen" class="fixed inset-0 z-[70] bg-slate-950 flex items-center justify-center p-4">
         <div class="w-full max-w-sm text-center space-y-5">
             <div class="inline-flex items-center justify-center bg-emerald-500/15 text-emerald-400 p-4 rounded-2xl">
@@ -105,7 +102,7 @@
             </div>
             <div>
                 <h1 class="text-lg font-bold text-white">Verificando el sistema</h1>
-                <p id="boot-status" class="text-xs text-slate-400 mt-1">Comprobando conexión con la base de datos...</p>
+                <p id="boot-status" class="text-xs text-slate-400 mt-1">Comprobando conexiÃ³n con la base de datos...</p>
             </div>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                 <div class="h-full w-1/3 bg-emerald-500 rounded-full animate-pulse"></div>
@@ -129,7 +126,7 @@
             <div class="text-center space-y-2">
                 <div class="inline-flex bg-white text-slate-900 p-3 rounded-xl mb-1"><img id="login-brand-logo" src="logo-original.png" alt="DAS RRHH logo" class="h-8 w-auto object-contain" /></div>
                 <h1 class="text-xl font-bold text-white tracking-wide">Acceso al Sistema</h1>
-                <p class="text-xs text-slate-400">Control de Nómina, Prestaciones y RRHH</p>
+                <p class="text-xs text-slate-400">Control de NÃ³mina, Prestaciones y RRHH</p>
             </div>
             <form onsubmit="ejecutarLogin(event)" class="space-y-4">
                 <div>
@@ -138,13 +135,13 @@
                     <input type="text" id="login-username" required autocomplete="username" placeholder="Ingresa tu usuario" class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 transition"></div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Contraseña</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">ContraseÃ±a</label>
                     <div class="relative"><span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500"><i class="fa-solid fa-lock"></i></span>
-                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="Ingresa tu contraseña" class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 transition"></div>
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="Ingresa tu contraseÃ±a" class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 transition"></div>
                 </div>
                 <div id="login-error" class="hidden text-xs text-rose-400 bg-rose-950/40 border border-rose-800/50 p-2.5 rounded-lg text-center font-medium"></div>
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-lg text-xs transition shadow-lg shadow-emerald-600/25 flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-arrow-right-to-bracket"></i><span>Iniciar Sesión</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i><span>Iniciar SesiÃ³n</span>
                 </button>
             </form>
         </div>
@@ -158,7 +155,7 @@
                 <div class="flex items-center space-x-3 px-2 py-3 border-b border-slate-800 mb-4 relative">
                     <button onclick="toggleMobileMenu()" class="md:hidden absolute -top-1 -right-2 text-slate-500 hover:text-white p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
                     <img id="brand-sidebar-logo" src="logo-original.png" alt="DAS RRHH logo" class="h-8 w-auto object-contain drop-shadow-sm" />
-                    <div><h1 class="font-bold text-sm tracking-wide text-white" id="brand-sidebar-title">DAS Nómina</h1><p class="text-[10px] text-slate-400" id="brand-sidebar-rif">Control de Pagos & RRHH</p></div>
+                    <div><h1 class="font-bold text-sm tracking-wide text-white" id="brand-sidebar-title">DAS NÃ³mina</h1><p class="text-[10px] text-slate-400" id="brand-sidebar-rif">Control de Pagos & RRHH</p></div>
                 </div>
                 <nav class="space-y-1" id="main-navigation">
                     <button id="nav-dashboard" onclick="switchTab('dashboard')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Dashboard</span></button>
@@ -168,11 +165,11 @@
                     <button id="nav-empleados" onclick="switchTab('empleados')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-users w-5 text-center"></i><span>Empleados</span></button>
                     <button id="nav-asistencia" data-feature="nomina.dahua_asistencia" onclick="switchTab('asistencia')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-fingerprint w-5 text-center text-amber-400"></i><span>Asistencia</span></button>
                     <div id="sep-salarios" class="pt-2 my-1 border-t border-slate-800"></div>
-                    <button id="nav-salarios" onclick="switchTab('salarios')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-chart-line w-5 text-center text-cyan-400"></i><span>Histórico Salarial</span></button>
-                    <button id="nav-prestamos" onclick="switchTab('prestamos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-hand-holding-dollar w-5 text-center text-emerald-400"></i><span>Préstamos y Anticipos</span></button>
+                    <button id="nav-salarios" onclick="switchTab('salarios')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-chart-line w-5 text-center text-cyan-400"></i><span>HistÃ³rico Salarial</span></button>
+                    <button id="nav-prestamos" onclick="switchTab('prestamos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-hand-holding-dollar w-5 text-center text-emerald-400"></i><span>PrÃ©stamos y Anticipos</span></button>
                     <div id="sep-nomina" class="pt-2 my-1 border-t border-slate-800"></div>
-                    <button id="nav-nomina" onclick="switchTab('nomina')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-calculator w-5 text-center"></i><span>Procesar Nómina</span></button>
-                    <button id="nav-historico" onclick="switchTab('historico')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i><span>Nóminas Procesadas</span></button>
+                    <button id="nav-nomina" onclick="switchTab('nomina')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-calculator w-5 text-center"></i><span>Procesar NÃ³mina</span></button>
+                    <button id="nav-historico" onclick="switchTab('historico')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i><span>NÃ³minas Procesadas</span></button>
                     <div id="sep-vacaciones" class="pt-2 my-1 border-t border-slate-800"></div>
                     <button id="nav-vacaciones" onclick="switchTab('vacaciones')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-umbrella-beach w-5 text-center text-teal-400"></i><span>Calcular Vacaciones</span></button>
                     <button id="nav-vacaciones-historico" onclick="switchTab('vacaciones-historico')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-folder-open w-5 text-center text-teal-600"></i><span>Vacaciones Procesadas</span></button>
@@ -180,7 +177,7 @@
                     <button id="nav-utilidades" onclick="switchTab('utilidades'); if(typeof precargarTasaUtilidades==='function') precargarTasaUtilidades();" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-gift w-5 text-center text-rose-400"></i><span>Calcular Utilidades</span></button>
                     <button id="nav-utilidades-historico" onclick="switchTab('utilidades-historico')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-box-archive w-5 text-center text-rose-600"></i><span>Utilidades Procesadas</span></button>
                     <div id="sep-antiguedad" class="pt-2 my-1 border-t border-slate-800"></div>
-                    <button id="nav-antiguedad" onclick="switchTab('antiguedad')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-piggy-bank w-5 text-center text-cyan-400"></i><span>Prestaciones Antigüedad</span></button>
+                    <button id="nav-antiguedad" onclick="switchTab('antiguedad')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-piggy-bank w-5 text-center text-cyan-400"></i><span>Prestaciones AntigÃ¼edad</span></button>
                     <button id="nav-antiguedad-historico" onclick="switchTab('antiguedad-historico')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-coins w-5 text-center text-cyan-600"></i><span>Prestaciones Procesadas</span></button>
                     <div id="sep-liquidaciones" data-feature="liquidaciones.modulo" class="pt-2 my-1 border-t border-slate-800"></div>
                     <button id="nav-liquidaciones" data-feature="liquidaciones.modulo" onclick="switchTab('liquidaciones')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-scale-balanced w-5 text-center text-amber-500"></i><span>Liquidaciones</span></button>
@@ -189,7 +186,7 @@
                     <button id="nav-impuestos" data-feature="impuestos.modulo" onclick="switchTab('impuestos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-building-columns w-5 text-center text-emerald-400"></i><span>Deberes Formales</span></button>
                     <div id="sep-usuarios" class="pt-2 my-1 border-t border-slate-800"></div>
                     <button id="nav-usuarios" onclick="switchTab('usuarios')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-users-gear w-5 text-center text-indigo-400"></i><span>Usuarios</span></button>
-                    <button id="nav-parametros" onclick="switchTab('parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center text-blue-400"></i><span>Parámetros</span></button>
+                    <button id="nav-parametros" onclick="switchTab('parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center text-blue-400"></i><span>ParÃ¡metros</span></button>
                 </nav>
             </div>
             <div class="pt-4 border-t border-slate-800 space-y-3 shrink-0">
@@ -197,10 +194,10 @@
                     <div class="overflow-hidden mr-2"><div class="text-xs font-bold text-white truncate" id="user-badge-name">Usuario</div><div class="text-[10px] text-emerald-400 font-medium truncate" id="user-badge-role">Master</div></div>
                     <div class="flex items-center gap-1">
                         <button onclick="alternarTema(this)" class="tema-toggle" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
-                        <button onclick="cerrarSesion()" class="text-slate-400 hover:text-rose-400 transition p-1.5" title="Cerrar Sesión"><i class="fa-solid fa-power-off text-sm"></i></button>
+                        <button onclick="cerrarSesion()" class="text-slate-400 hover:text-rose-400 transition p-1.5" title="Cerrar SesiÃ³n"><i class="fa-solid fa-power-off text-sm"></i></button>
                     </div>
                 </div>
-                <div class="text-[10px] text-slate-500 flex justify-between items-center px-1"><span>DAS Nómina</span><span class="inline-flex items-center text-emerald-400 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Online</span></div>
+                <div class="text-[10px] text-slate-500 flex justify-between items-center px-1"><span>DAS NÃ³mina</span><span class="inline-flex items-center text-emerald-400 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Online</span></div>
             </div>
         </aside>
 
@@ -210,15 +207,15 @@
                     <div class="flex items-center gap-2">
                         <button onclick="toggleMobileMenu()" class="md:hidden text-slate-400 hover:text-white focus:outline-none" aria-label="Open menu"><i class="fa-solid fa-bars text-2xl"></i></button>
                     </div>
-                    <p class="text-xs text-slate-400 hidden md:block">Resumen general de nómina, personal y liquidaciones</p>
+                    <p class="text-xs text-slate-400 hidden md:block">Resumen general de nÃ³mina, personal y liquidaciones</p>
                     <button onclick="alternarTema(this)" class="tema-toggle md:hidden" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap justify-end">
-                    <div id="header-empresa-wrap" class="hidden items-center gap-2 bg-slate-900 border border-indigo-500/40 rounded-lg px-3 py-2" title="Empresa activa. Puede cambiar de empresa sin cerrar sesión.">
+                    <div id="header-empresa-wrap" class="hidden items-center gap-2 bg-slate-900 border border-indigo-500/40 rounded-lg px-3 py-2" title="Empresa activa. Puede cambiar de empresa sin cerrar sesiÃ³n.">
                         <i class="fa-solid fa-building text-indigo-400 text-xs"></i>
                         <select id="header-empresa-selector" onchange="cambiarEmpresaActiva(this.value)" class="bg-transparent text-[11px] font-bold text-indigo-300 outline-none max-w-[14rem] cursor-pointer"></select>
                     </div>
-                    <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2" title="Estado de la conexión con la base de datos Supabase">
+                    <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2" title="Estado de la conexiÃ³n con la base de datos Supabase">
                         <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
                         <span id="supabase-status" class="text-[11px] font-semibold text-slate-400">Sin verificar</span>
                     </div>
@@ -235,9 +232,9 @@
                     </div>
                 </div>
                 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Nómina Total Mensual</span><i class="fa-solid fa-dollar-sign text-emerald-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-nomina">$0.00</div><span class="text-[10px] text-emerald-400 mt-1 inline-block"><i class="fa-solid fa-calculator"></i> Personal activo</span></div>
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">NÃ³mina Total Mensual</span><i class="fa-solid fa-dollar-sign text-emerald-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-nomina">$0.00</div><span class="text-[10px] text-emerald-400 mt-1 inline-block"><i class="fa-solid fa-calculator"></i> Personal activo</span></div>
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Empleados Activos</span><i class="fa-solid fa-user-group text-sky-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-empleados">0</div><span class="text-[10px] text-slate-400 mt-1 inline-block">Personal activo registrado</span></div>
-                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Departamentos</span><i class="fa-solid fa-building text-amber-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-deptos">0</div><span class="text-[10px] text-amber-400 mt-1 inline-block">Áreas configuradas</span></div>
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Departamentos</span><i class="fa-solid fa-building text-amber-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-deptos">0</div><span class="text-[10px] text-amber-400 mt-1 inline-block">Ãreas configuradas</span></div>
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Cargos Definidos</span><i class="fa-solid fa-briefcase text-purple-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-cargos">0</div><span class="text-[10px] text-purple-400 mt-1 inline-block">Puestos de trabajo</span></div>
                 </section>
             </div>
@@ -245,7 +242,7 @@
             <!-- DEPARTAMENTOS -->
             <div id="tab-departamentos-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-building text-amber-400 mr-2"></i> Gestión de Departamentos</h3>
+                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-building text-amber-400 mr-2"></i> GestiÃ³n de Departamentos</h3>
                     <button onclick="abrirCrearDepartamento()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Nuevo Departamento</span></button></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3.5">ID</th><th class="p-3.5">Nombre del Departamento</th><th class="p-3.5 text-right">Acciones</th></tr></thead>
@@ -257,7 +254,7 @@
             <!-- CARGOS -->
             <div id="tab-cargos-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-briefcase text-purple-400 mr-2"></i> Gestión de Cargos</h3>
+                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-briefcase text-purple-400 mr-2"></i> GestiÃ³n de Cargos</h3>
                     <button onclick="abrirCrearCargo()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Nuevo Cargo</span></button></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3.5">ID</th><th class="p-3.5">Nombre del Cargo</th><th class="p-3.5 text-right">Acciones</th></tr></thead>
@@ -279,9 +276,9 @@
                                <tr>
                                     <th class="p-3.5 text-center">Activo</th>
                                     <th class="p-3.5">F. Ingreso</th>
-                                    <th class="p-3.5">Cédula</th>
+                                    <th class="p-3.5">CÃ©dula</th>
                                     <th class="p-3.5">Nombre</th>
-                                    <th class="p-3.5">Teléfono</th>
+                                    <th class="p-3.5">TelÃ©fono</th>
                                     <th class="p-3.5">Departamento</th>
                                     <th class="p-3.5">Cargo</th>
                                     <th class="p-3.5">Sueldo Base</th>
@@ -303,7 +300,7 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div>
                             <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-fingerprint text-amber-400 mr-2 text-base"></i> Control de Asistencia</h3>
-                            <p class="text-[11px] text-slate-400">Registros del reloj biométrico (Dahua) y faltas del personal</p>
+                            <p class="text-[11px] text-slate-400">Registros del reloj biomÃ©trico (Dahua) y faltas del personal</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <label id="asist-btn-importar" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-emerald-600/20 cursor-pointer" title="Cargar el reporte de marcaciones descargado del reloj (Excel)">
@@ -311,7 +308,7 @@
                                 <input type="file" id="input-asistencia-excel" accept=".xlsx,.xls" class="hidden" onchange="importarExcelAsistencia(event)">
                             </label>
                             <button onclick="recargarAsistencia()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition" title="Volver a leer los registros de la base de datos"><i class="fa-solid fa-rotate"></i><span>Actualizar</span></button>
-                            <button onclick="aplicarAsistenciaDesdeModulo()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-amber-600/20" title="Aplicar los días faltantes a la nómina en curso"><i class="fa-solid fa-calculator"></i><span>Aplicar a Nómina</span></button>
+                            <button onclick="aplicarAsistenciaDesdeModulo()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-amber-600/20" title="Aplicar los dÃ­as faltantes a la nÃ³mina en curso"><i class="fa-solid fa-calculator"></i><span>Aplicar a NÃ³mina</span></button>
                         </div>
                     </div>
 
@@ -333,7 +330,7 @@
 
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                         <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
-                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Días Hábiles</span>
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">DÃ­as HÃ¡biles</span>
                             <span id="asist-kpi-habiles" class="text-lg font-black text-white font-mono">0</span>
                         </div>
                         <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
@@ -355,7 +352,7 @@
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
                                 <tr>
                                     <th class="p-3">Empleado</th>
-                                    <th class="p-3">Cédula</th>
+                                    <th class="p-3">CÃ©dula</th>
                                     <th class="p-3 text-center">ID Dahua</th>
                                     <th class="p-3 text-center">Asistidos</th>
                                     <th class="p-3 text-center">Faltas</th>
@@ -368,16 +365,16 @@
                         </table>
                     </div>
 
-                    <p class="text-[10px] text-slate-500"><i class="fa-solid fa-circle-info mr-1"></i> Las faltas se calculan sobre días hábiles (lun-vie, sin feriados) desde la fecha de ingreso. Los días posteriores a la última sincronización del reloj se muestran como <strong class="text-slate-400">sin datos</strong>, no como faltas.</p>
+                    <p class="text-[10px] text-slate-500"><i class="fa-solid fa-circle-info mr-1"></i> Las faltas se calculan sobre dÃ­as hÃ¡biles (lun-vie, sin feriados) desde la fecha de ingreso. Los dÃ­as posteriores a la Ãºltima sincronizaciÃ³n del reloj se muestran como <strong class="text-slate-400">sin datos</strong>, no como faltas.</p>
                 </section>
             </div>
 
-            <!-- HISTÓRICO SALARIAL -->
+            <!-- HISTÃ“RICO SALARIAL -->
             <div id="tab-salarios-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-chart-line text-cyan-400 mr-2 text-base"></i> Historial Salarial Mes a Mes</h3>
-                        <p class="text-[11px] text-slate-400">Genera y edita el historial mensual desde la fecha de ingreso para cómputo de prestaciones LOTTT</p></div>
+                        <p class="text-[11px] text-slate-400">Genera y edita el historial mensual desde la fecha de ingreso para cÃ³mputo de prestaciones LOTTT</p></div>
                         <div id="badge-salarios-info" class="text-xs text-slate-400"></div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
@@ -391,25 +388,25 @@
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar border border-slate-800 rounded-xl">
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-3">Mes (Año-Mes)</th><th class="p-3">Salario Base ($)</th><th class="p-3">Bono Alimentación ($)</th><th class="p-3">Subsidio ($)</th><th class="p-3">Total Devengado ($)</th></tr>
+                                <tr><th class="p-3">Mes (AÃ±o-Mes)</th><th class="p-3">Salario Base ($)</th><th class="p-3">Bono AlimentaciÃ³n ($)</th><th class="p-3">Subsidio ($)</th><th class="p-3">Total Devengado ($)</th></tr>
                             </thead>
-                            <tbody id="tabla-salarios-body" class="divide-y divide-slate-800/50"><tr><td colspan="5" class="p-4 text-center text-slate-500">Seleccione un empleado y presione "Generar" para desplegar la relación mensual.</td></tr></tbody>
+                            <tbody id="tabla-salarios-body" class="divide-y divide-slate-800/50"><tr><td colspan="5" class="p-4 text-center text-slate-500">Seleccione un empleado y presione "Generar" para desplegar la relaciÃ³n mensual.</td></tr></tbody>
                         </table>
                     </div>
                 </section>
             </div>
 
-            <!-- PRÉSTAMOS -->
+            <!-- PRÃ‰STAMOS -->
             <div id="tab-prestamos-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl p-5 space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
-                        <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-hand-holding-dollar text-emerald-400 mr-2 text-base"></i> Control de Préstamos, Abonos y Anticipos</h3>
-                        <p class="text-[11px] text-slate-400">Préstamos amortizables en nómina, abonos manuales/externos y anticipos de prestaciones (LOTTT Art. 144). El saldo no descontado permanece pendiente.</p></div>
+                        <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-hand-holding-dollar text-emerald-400 mr-2 text-base"></i> Control de PrÃ©stamos, Abonos y Anticipos</h3>
+                        <p class="text-[11px] text-slate-400">PrÃ©stamos amortizables en nÃ³mina, abonos manuales/externos y anticipos de prestaciones (LOTTT Art. 144). El saldo no descontado permanece pendiente.</p></div>
                         <div class="flex items-center space-x-2 flex-wrap gap-y-2">
                             <button onclick="abrirModalNuevoPrestamo()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-emerald-600/20">
-                                <i class="fa-solid fa-plus"></i><span>Nuevo Préstamo / Anticipo</span>
+                                <i class="fa-solid fa-plus"></i><span>Nuevo PrÃ©stamo / Anticipo</span>
                             </button>
-                            <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium"><i class="fa-solid fa-rotate mr-1.5"></i> Descuento y Reintegro Automático</span>
+                            <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium"><i class="fa-solid fa-rotate mr-1.5"></i> Descuento y Reintegro AutomÃ¡tico</span>
                         </div>
                     </div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
@@ -417,8 +414,8 @@
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
                                 <tr>
                                     <th class="p-3.5">Empleado</th>
-                                    <th class="p-3.5">Cédula</th>
-                                    <th class="p-3.5 text-center">Préstamos Activos</th>
+                                    <th class="p-3.5">CÃ©dula</th>
+                                    <th class="p-3.5 text-center">PrÃ©stamos Activos</th>
                                     <th class="p-3.5">Saldo Pendiente ($)</th>
                                     <th class="p-3.5">Total Abonado ($)</th>
                                     <th class="p-3.5">Anticipos Prestaciones (Bs)</th>
@@ -431,12 +428,12 @@
                 </section>
             </div>
 
-            <!-- PROCESAR NÓMINA -->
+            <!-- PROCESAR NÃ“MINA -->
             <div id="tab-nomina-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
                     <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-slate-950 p-4 rounded-lg border border-slate-800">
                         <div class="flex flex-wrap items-center gap-4 w-full xl:w-auto">
-                            <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Salario Mínimo (Bs)</label>
+                            <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Salario MÃ­nimo (Bs)</label>
                             <input type="number" step="0.01" id="nom-salario-minimo" value="130.00" oninput="recalcularTodaLaNomina(); autoguardarBorradorNomina();" class="w-24 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500"></div>
                             <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha de Pago</label>
                            <input type="date" id="nom-fecha-proceso" onchange="autoguardarBorradorNomina()" class="bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500"></div>
@@ -451,14 +448,14 @@
                             <input type="text" id="nom-total-usd" value="$0.00" readonly class="w-28 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-emerald-400 font-bold outline-none cursor-not-allowed"></div>
                             <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Total a Pagar (Bs)</label>
                             <input type="text" id="nom-total-bs" value="Bs. 0.00" readonly class="w-32 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-emerald-400 font-bold outline-none cursor-not-allowed"></div>
-                            <button onclick="aplicarAsistenciaANomina()" class="w-full sm:w-auto bg-amber-600/20 hover:bg-amber-600/40 text-amber-400 border border-amber-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition xl:mt-5" title="Lee asistencia_registros de la base de datos y calcula días faltantes"><i class="fa-solid fa-fingerprint"></i><span>Aplicar Asistencia</span></button>
-                            <button onclick="guardarBorradorNominaManual()" class="w-full sm:w-auto bg-sky-600/20 hover:bg-sky-600/40 text-sky-400 border border-sky-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition xl:mt-5" title="Guarda en la nube los valores para acceder desde cualquier dispositivo"><i class="fa-solid fa-cloud-arrow-up"></i><span>Guardar Pre-Nómina</span></button>
+                            <button onclick="aplicarAsistenciaANomina()" class="w-full sm:w-auto bg-amber-600/20 hover:bg-amber-600/40 text-amber-400 border border-amber-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition xl:mt-5" title="Lee asistencia_registros de la base de datos y calcula dÃ­as faltantes"><i class="fa-solid fa-fingerprint"></i><span>Aplicar Asistencia</span></button>
+                            <button onclick="guardarBorradorNominaManual()" class="w-full sm:w-auto bg-sky-600/20 hover:bg-sky-600/40 text-sky-400 border border-sky-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition xl:mt-5" title="Guarda en la nube los valores para acceder desde cualquier dispositivo"><i class="fa-solid fa-cloud-arrow-up"></i><span>Guardar Pre-NÃ³mina</span></button>
                             <button onclick="limpiarBorradorNomina()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400 border border-slate-700 text-xs px-3 py-2.5 rounded-lg font-medium flex items-center justify-center transition xl:mt-5" title="Limpiar los datos introducidos"><i class="fa-solid fa-eraser"></i></button>
                             <button onclick="procesarNominaGlobal()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-5 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition shadow-lg shadow-emerald-600/20 xl:mt-5"><i class="fa-solid fa-file-invoice-dollar"></i><span>Procesar Definitivo</span></button>
                         </div>
                     </div>
                     <div id="badge-estado-prenomina" class="text-xs px-3 py-1.5 rounded-lg bg-sky-950/40 border border-sky-800/60 text-sky-300 flex items-center justify-between">
-                        <span><i class="fa-solid fa-cloud mr-1.5"></i> <strong>Pre-Nómina en la Nube:</strong> Cualquier ajuste que hagas queda almacenado en la nube (Cloudflare D1) y disponible en cualquier dispositivo.</span>
+                        <span><i class="fa-solid fa-cloud mr-1.5"></i> <strong>Pre-NÃ³mina en la Nube:</strong> Cualquier ajuste que hagas queda almacenado en la nube (Cloudflare D1) y disponible en cualquier dispositivo.</span>
                         <span id="txt-ultima-prenomina" class="text-[11px] font-mono text-slate-400">Sin borrador guardado</span>
                     </div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] border border-slate-800 rounded-xl custom-scrollbar shadow-inner">
@@ -466,19 +463,19 @@
 <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
     <tr>
         <th class="p-3 min-w-[170px]">Empleado</th>
-        <th class="p-3 text-center min-w-[70px]">Días Falt.</th>
+        <th class="p-3 text-center min-w-[70px]">DÃ­as Falt.</th>
 <th class="p-3 text-center min-w-[65px]" data-feature="nomina.horas_extras" title="Horas Extras Diurnas">H. Ext (50%)</th>
 <th class="p-3 text-center min-w-[65px]" data-feature="nomina.horas_nocturnas" title="Horas Nocturnas">H. Noct (30%)</th>
-        <th class="p-3 text-center min-w-[65px]" data-feature="nomina.recargos_lottt" title="Días Feriados">Feriados</th>
+        <th class="p-3 text-center min-w-[65px]" data-feature="nomina.recargos_lottt" title="DÃ­as Feriados">Feriados</th>
         <th class="p-3 min-w-[95px]">Otras Asig. ($)</th>
         <th class="p-3 text-center min-w-[70px]">Hrs. Desc.</th>
         <th class="p-3 min-w-[95px]">Otros Desc. ($)</th>
         <th class="p-3 min-w-[95px]" data-feature="nomina.adelantos">Adelantos ($)</th>
-        <th class="p-3 min-w-[95px]" data-feature="nomina.prestamos">Préstamos ($)</th>
-        <th class="p-3 text-center min-w-[70px]" data-feature="nomina.islr" title="Retención I.S.L.R.">% ISLR</th>
+        <th class="p-3 min-w-[95px]" data-feature="nomina.prestamos">PrÃ©stamos ($)</th>
+        <th class="p-3 text-center min-w-[70px]" data-feature="nomina.islr" title="RetenciÃ³n I.S.L.R.">% ISLR</th>
         <th class="p-3 min-w-[95px]">Desc. Ley (Bs)</th>
         <th class="p-3 min-w-[85px] text-emerald-400">Salario ($)</th>
-        <th class="p-3 min-w-[85px] text-emerald-400">Alimentación ($)</th>
+        <th class="p-3 min-w-[85px] text-emerald-400">AlimentaciÃ³n ($)</th>
         <th class="p-3 min-w-[85px] text-emerald-400">Subsidio ($)</th>
     </tr>
 </thead>
@@ -499,10 +496,10 @@
                         </div>
                     </div>
                     <div id="area-impresion-utilidades" class="p-4 overflow-y-auto custom-scrollbar">
-                        <div class="hidden print:block mb-4 border-b pb-2"><h2 class="text-lg font-bold">Reporte General de Utilidades</h2><p class="text-xs">Período: <span id="print-uti-periodo"></span> | Fecha Pago: <span id="print-uti-fecha"></span></p></div>
+                        <div class="hidden print:block mb-4 border-b pb-2"><h2 class="text-lg font-bold">Reporte General de Utilidades</h2><p class="text-xs">PerÃ­odo: <span id="print-uti-periodo"></span> | Fecha Pago: <span id="print-uti-fecha"></span></p></div>
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[9px] sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-2.5">Empleado</th><th class="p-2.5">Cargo</th><th class="p-2.5 text-center">Días Trab.</th><th class="p-2.5 text-center">Días Pag.</th><th class="p-2.5 text-center">% Pagado</th><th class="p-2.5">Utilidad ($)</th><th class="p-2.5">Subsidio ($)</th><th class="p-2.5">Total ($)</th><th class="p-2.5">Total (Bs)</th></tr>
+                                <tr><th class="p-2.5">Empleado</th><th class="p-2.5">Cargo</th><th class="p-2.5 text-center">DÃ­as Trab.</th><th class="p-2.5 text-center">DÃ­as Pag.</th><th class="p-2.5 text-center">% Pagado</th><th class="p-2.5">Utilidad ($)</th><th class="p-2.5">Subsidio ($)</th><th class="p-2.5">Total ($)</th><th class="p-2.5">Total (Bs)</th></tr>
                             </thead>
                             <tbody id="tabla-detalle-utilidades-body" class="divide-y divide-slate-800/50"></tbody>
                             <tfoot id="tabla-detalle-utilidades-foot" class="bg-slate-950 font-bold border-t border-slate-700"></tfoot>
@@ -511,14 +508,14 @@
                 </div>
             </div>
 
-            <!-- NÓMINAS PROCESADAS -->
+            <!-- NÃ“MINAS PROCESADAS -->
             <div id="tab-historico-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-clock-rotate-left text-sky-400 mr-2"></i> Histórico de Nóminas Procesadas</h3></div>
+                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-clock-rotate-left text-sky-400 mr-2"></i> HistÃ³rico de NÃ³minas Procesadas</h3></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-3.5">Fecha de Pago</th><th class="p-3.5 text-center">Empleados</th><th class="p-3.5">Tasa BCV</th><th class="p-3.5">Salario Mín. (Bs)</th><th class="p-3.5">Total ($)</th><th class="p-3.5">Total (Bs)</th><th class="p-3.5 text-right">Acciones</th></tr>
+                                <tr><th class="p-3.5">Fecha de Pago</th><th class="p-3.5 text-center">Empleados</th><th class="p-3.5">Tasa BCV</th><th class="p-3.5">Salario MÃ­n. (Bs)</th><th class="p-3.5">Total ($)</th><th class="p-3.5">Total (Bs)</th><th class="p-3.5 text-right">Acciones</th></tr>
                             </thead>
                             <tbody id="tabla-historico-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
@@ -532,7 +529,7 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div>
                             <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-building-columns text-emerald-400 mr-2 text-base"></i> Resumen de Obligaciones Fiscales y Cargas Patronales</h3>
-                            <p class="text-[11px] text-slate-400">Determinación mensual de retenciones al personal y aportes patronales (IVSS, RPE, BANAVIH, INCES, LPP SENIAT)</p>
+                            <p class="text-[11px] text-slate-400">DeterminaciÃ³n mensual de retenciones al personal y aportes patronales (IVSS, RPE, BANAVIH, INCES, LPP SENIAT)</p>
                         </div>
                         <div class="flex items-center space-x-2">
                             <button onclick="imprimirReporteFiscalMensual()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-2 rounded-lg font-bold flex items-center space-x-1.5 transition shadow"><i class="fa-solid fa-print"></i><span>Imprimir Reporte Contable</span></button>
@@ -540,11 +537,11 @@
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800 items-end">
                         <div>
-                            <label class="text-[11px] font-semibold text-slate-400 block mb-1">Seleccionar Mes de Liquidación Fiscal</label>
+                            <label class="text-[11px] font-semibold text-slate-400 block mb-1">Seleccionar Mes de LiquidaciÃ³n Fiscal</label>
                             <input type="month" id="imp-mes-select" onchange="renderCuadroImpuestosMes()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500 font-mono font-bold">
                         </div>
                         <div class="sm:col-span-2 text-xs text-slate-400 flex flex-wrap gap-4 items-center justify-start sm:justify-end">
-                            <div>Riesgo IVSS: <strong id="lbl-riesgo-ivss-tag" class="text-white">9% (Mínimo)</strong></div>
+                            <div>Riesgo IVSS: <strong id="lbl-riesgo-ivss-tag" class="text-white">9% (MÃ­nimo)</strong></div>
                             <div>Pensiones LPP: <strong id="lbl-lpp-tag" class="text-emerald-400">Activo (9%)</strong></div>
                         </div>
                     </div>
@@ -569,10 +566,10 @@
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[9px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
                                 <tr>
-                                    <th class="p-3">Concepto / Obligación Legal</th>
+                                    <th class="p-3">Concepto / ObligaciÃ³n Legal</th>
                                     <th class="p-3">Ente Receptor</th>
                                     <th class="p-3 text-right">Base Imponible (Bs)</th>
-                                    <th class="p-3 text-right text-amber-400">Retención Personal (Bs)</th>
+                                    <th class="p-3 text-right text-amber-400">RetenciÃ³n Personal (Bs)</th>
                                     <th class="p-3 text-right text-rose-400">Aporte Empresa (Bs)</th>
                                     <th class="p-3 text-right text-emerald-400 font-bold">Total a Enterar (Bs)</th>
                                     <th class="p-3 text-right text-emerald-400 font-bold">Equivalente ($)</th>
@@ -589,28 +586,28 @@
             <div id="tab-vacaciones-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
-                        <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-umbrella-beach text-teal-400 mr-2 text-base"></i> Cálculo de Nómina de Vacaciones</h3>
-                        <p class="text-[11px] text-slate-400">Liquidación legal (LOTTT) y Subsidio Especial No Obligatorio</p></div>
+                        <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-umbrella-beach text-teal-400 mr-2 text-base"></i> CÃ¡lculo de NÃ³mina de Vacaciones</h3>
+                        <p class="text-[11px] text-slate-400">LiquidaciÃ³n legal (LOTTT) y Subsidio Especial No Obligatorio</p></div>
                         <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 font-medium"><i class="fa-solid fa-scale-balanced mr-1.5"></i> LOTTT Art. 190 / 192</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Empleado</label>
                         <select id="vac-emp-select" onchange="onCambioEmpleadoVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500 transition"></select></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Período Vacacional</label>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">PerÃ­odo Vacacional</label>
                         <input type="text" id="vac-periodo" placeholder="Ej: 2025 a 2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha de Inicio</label>
                         <input type="date" id="vac-fecha-inicio" onchange="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días ya Otorgados</label>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">DÃ­as ya Otorgados</label>
                         <input type="number" id="vac-dias-otorgados" value="0" min="0" oninput="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días Hábiles Pendientes</label>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">DÃ­as HÃ¡biles Pendientes</label>
                         <input type="number" id="vac-dias-pendientes" value="15" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500 font-bold text-teal-400"></div>
                     </div>
-                    <div class="flex justify-end"><button onclick="calcularVacaciones()" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition shadow-lg shadow-teal-600/20"><i class="fa-solid fa-calculator text-sm"></i><span>Calcular Nómina de Vacaciones</span></button></div>
+                    <div class="flex justify-end"><button onclick="calcularVacaciones()" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition shadow-lg shadow-teal-600/20"><i class="fa-solid fa-calculator text-sm"></i><span>Calcular NÃ³mina de Vacaciones</span></button></div>
                 </section>
                 <div id="vac-resultado-container" class="hidden space-y-6">
                     <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl space-y-6 p-5">
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-4">
-                            <h3 class="font-bold text-base text-white flex items-center"><i class="fa-solid fa-receipt text-teal-400 mr-2"></i> Liquidación de Vacaciones - <span id="res-vac-emp-nombre" class="ml-1 text-teal-300 font-extrabold"></span></h3>
+                            <h3 class="font-bold text-base text-white flex items-center"><i class="fa-solid fa-receipt text-teal-400 mr-2"></i> LiquidaciÃ³n de Vacaciones - <span id="res-vac-emp-nombre" class="ml-1 text-teal-300 font-extrabold"></span></h3>
                             <div class="flex items-center space-x-2 flex-wrap gap-y-2">
                                 <button onclick="guardarVacaciones()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow"><i class="fa-solid fa-save text-sm"></i><span>Guardar</span></button>
                                 <button onclick="enviarWhatsAppVacaciones()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow"><i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span></button>
@@ -618,18 +615,18 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 bg-slate-950/70 p-3.5 rounded-lg border border-slate-800 text-xs">
-                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Cédula:</span><span id="res-vac-cedula" class="font-bold text-white">-</span></div>
+                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">CÃ©dula:</span><span id="res-vac-cedula" class="font-bold text-white">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Cargo:</span><span id="res-vac-cargo" class="font-semibold text-purple-400">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Fecha Ingreso:</span><span id="res-vac-ingreso" class="font-mono text-slate-200">-</span></div>
-                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Antigüedad:</span><span id="res-vac-antiguedad" class="font-bold text-teal-400">-</span></div>
-                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Período:</span><span id="res-vac-periodo" class="font-bold text-sky-400">-</span></div>
-                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Reincorporación:</span><span id="res-vac-reincorporacion" class="font-mono text-emerald-400 font-bold">-</span></div>
+                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">AntigÃ¼edad:</span><span id="res-vac-antiguedad" class="font-bold text-teal-400">-</span></div>
+                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">PerÃ­odo:</span><span id="res-vac-periodo" class="font-bold text-sky-400">-</span></div>
+                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">ReincorporaciÃ³n:</span><span id="res-vac-reincorporacion" class="font-mono text-emerald-400 font-bold">-</span></div>
                         </div>
                         <div class="space-y-2">
                             <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center"><i class="fa-solid fa-scale-balanced mr-1.5"></i> 1. Legal LOTTT (Salario Base + CestaTicket)</h4>
                             <span class="text-[11px] text-slate-400">Diario Base: <strong id="lbl-salario-diario-base" class="text-white">$0.00</strong> | Tasa: <strong id="lbl-tasa-bcv-vac" class="text-white">0.00</strong></span></div>
                             <div class="overflow-x-auto overflow-y-auto max-h-[60vh] custom-scrollbar border border-slate-800 rounded-lg">
-                                <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3">Concepto Legal</th><th class="p-3 text-center">Días</th><th class="p-3">Base ($)</th><th class="p-3">Monto ($)</th><th class="p-3">Monto (Bs)</th></tr></thead>
+                                <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3">Concepto Legal</th><th class="p-3 text-center">DÃ­as</th><th class="p-3">Base ($)</th><th class="p-3">Monto ($)</th><th class="p-3">Monto (Bs)</th></tr></thead>
                                 <tbody id="tabla-vacaciones-body" class="divide-y divide-slate-800/50"></tbody>
                                 <tfoot id="tabla-vacaciones-foot" class="bg-slate-950 font-bold border-t-2 border-slate-700 text-white"></tfoot></table>
                             </div>
@@ -642,28 +639,28 @@
                             </div>
                         </div>
                         <div class="bg-gradient-to-r from-teal-950/60 to-slate-900 border-2 border-teal-500/40 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-4">
-                            <div><span class="text-xs uppercase font-extrabold tracking-wider text-teal-400 block">Gran Total Liquidación Vacaciones</span></div>
+                            <div><span class="text-xs uppercase font-extrabold tracking-wider text-teal-400 block">Gran Total LiquidaciÃ³n Vacaciones</span></div>
                             <div class="text-right flex items-center space-x-4">
                                 <div><span class="text-[10px] text-slate-400 uppercase block font-semibold">Divisas</span><span id="res-gran-total-usd" class="text-xl font-black text-emerald-400 font-mono">$0.00</span></div>
-                                <div class="border-l border-slate-700 pl-4"><span class="text-[10px] text-slate-400 uppercase block font-semibold">Bolívares</span><span id="res-gran-total-bs" class="text-xl font-black text-emerald-400 font-mono">Bs. 0.00</span></div>
+                                <div class="border-l border-slate-700 pl-4"><span class="text-[10px] text-slate-400 uppercase block font-semibold">BolÃ­vares</span><span id="res-gran-total-bs" class="text-xl font-black text-emerald-400 font-mono">Bs. 0.00</span></div>
                             </div>
                         </div>
                         <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-lg text-[11px] text-slate-300 leading-relaxed">
                             <span class="font-bold text-amber-400 block mb-1 uppercase tracking-wider text-[10px]"><i class="fa-solid fa-circle-info mr-1"></i> Observaciones:</span>
-                            El subsidio no posee naturaleza salarial, ya que no desprende de la intención retributiva del trabajo prestado sino un beneficio eminentemente social para cubrir parte de sus gastos por bienes y/o servicios básicos en que incurre el trabajador. Por tal motivo se otorga como una ayuda al trabajador sin que sea de carácter obligatorio en futuras ocasiones.
+                            El subsidio no posee naturaleza salarial, ya que no desprende de la intenciÃ³n retributiva del trabajo prestado sino un beneficio eminentemente social para cubrir parte de sus gastos por bienes y/o servicios bÃ¡sicos en que incurre el trabajador. Por tal motivo se otorga como una ayuda al trabajador sin que sea de carÃ¡cter obligatorio en futuras ocasiones.
                         </div>
                     </section>
                 </div>
             </div>
 
-            <!-- HISTÓRICO DE VACACIONES -->
+            <!-- HISTÃ“RICO DE VACACIONES -->
             <div id="tab-vacaciones-historico-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
                     <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-folder-open text-teal-600 mr-2"></i> Registro de Vacaciones Procesadas</h3></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-3.5">Registro</th><th class="p-3.5">Empleado</th><th class="p-3.5 text-center">Período</th><th class="p-3.5 text-center">Fecha de Inicio</th><th class="p-3.5 text-center">Reincorporación</th><th class="p-3.5">Total ($)</th><th class="p-3.5">Total (Bs)</th><th class="p-3.5 text-right">Acciones</th></tr>
+                                <tr><th class="p-3.5">Registro</th><th class="p-3.5">Empleado</th><th class="p-3.5 text-center">PerÃ­odo</th><th class="p-3.5 text-center">Fecha de Inicio</th><th class="p-3.5 text-center">ReincorporaciÃ³n</th><th class="p-3.5">Total ($)</th><th class="p-3.5">Total (Bs)</th><th class="p-3.5 text-right">Acciones</th></tr>
                             </thead>
                             <tbody id="tabla-historico-vacaciones-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
@@ -676,19 +673,19 @@
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div>
-                            <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-gift text-rose-400 mr-2 text-base"></i> Cálculo de Utilidades</h3>
-                            <p class="text-[11px] text-slate-400">Beneficios anuales proporcionales (Art. 131 LOTTT) + Subsidio Especial No Obligatorio — Pagos parciales por porcentaje</p>
+                            <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-gift text-rose-400 mr-2 text-base"></i> CÃ¡lculo de Utilidades</h3>
+                            <p class="text-[11px] text-slate-400">Beneficios anuales proporcionales (Art. 131 LOTTT) + Subsidio Especial No Obligatorio â€” Pagos parciales por porcentaje</p>
                         </div>
                         <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-medium" id="badge-uti-dias-base">
-                            <i class="fa-solid fa-scale-balanced mr-1.5"></i> Base: 30 Días
+                            <i class="fa-solid fa-scale-balanced mr-1.5"></i> Base: 30 DÃ­as
                         </span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Período (Año)</label><input type="number" id="uti-periodo" value="2026" onchange="verificarEstadoPeriodo()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-rose-500"></div>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">PerÃ­odo (AÃ±o)</label><input type="number" id="uti-periodo" value="2026" onchange="verificarEstadoPeriodo()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-rose-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha de Pago</label><input type="date" id="uti-fecha-pago" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-rose-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1" title="Porcentaje que se paga en esta fecha del total anual">% a Pagar Ahora</label><input type="number" step="0.01" min="0" max="100" id="uti-porcentaje" value="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-rose-500 font-bold text-rose-300"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1" title="Tasa aplicable para este pago">Tasa BCV (Bs/$)</label><input type="number" step="0.01" id="uti-tasa-bcv" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-rose-500 transition-colors"></div>
-                        <div class="flex items-end"><button onclick="generarUtilidades()" class="w-full bg-rose-600 hover:bg-rose-500 text-white text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition"><i class="fa-solid fa-calculator"></i><span>Generar Cálculos</span></button></div>
+                        <div class="flex items-end"><button onclick="generarUtilidades()" class="w-full bg-rose-600 hover:bg-rose-500 text-white text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition"><i class="fa-solid fa-calculator"></i><span>Generar CÃ¡lculos</span></button></div>
                     </div>
                     <div id="uti-estado-pago-periodo" class="hidden text-xs px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                         <span id="uti-estado-texto" class="text-slate-300"></span>
@@ -701,8 +698,8 @@
                                     <tr>
                                         <th class="p-3">Empleado</th>
                                         <th class="p-3">Fecha Ingreso</th>
-                                        <th class="p-3 text-center">Días Trab.</th>
-                                        <th class="p-3 text-center">Días a Pagar</th>
+                                        <th class="p-3 text-center">DÃ­as Trab.</th>
+                                        <th class="p-3 text-center">DÃ­as a Pagar</th>
                                         <th class="p-3 text-center text-sky-400">% Pagado Prev.</th>
                                         <th class="p-3 text-center text-rose-300">% a Pagar</th>
                                         <th class="p-3 text-right">Monto a Pagar ($)</th>
@@ -723,7 +720,7 @@
                 </section>
             </div>
 
-            <!-- HISTÓRICO UTILIDADES -->
+            <!-- HISTÃ“RICO UTILIDADES -->
             <div id="tab-utilidades-historico-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
                     <div class="p-4 border-b border-slate-800 flex justify-between items-center">
@@ -733,7 +730,7 @@
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
                                 <tr>
-                                    <th class="p-3.5">Período / Año</th>
+                                    <th class="p-3.5">PerÃ­odo / AÃ±o</th>
                                     <th class="p-3.5">Fecha Pago</th>
                                     <th class="p-3.5 text-center">Empleados</th>
                                     <th class="p-3.5 text-center">% Pagado en Este Pago</th>
@@ -741,8 +738,8 @@
                                     <th class="p-3.5 text-center">Estado</th>
                                     <th class="p-3.5">Total Utilidad ($)</th>
                                     <th class="p-3.5">Total Subsidio ($)</th>
-                                    <th class="p-3.5">Pago Este Período ($)</th>
-                                    <th class="p-3.5">Pago Este Período (Bs)</th>
+                                    <th class="p-3.5">Pago Este PerÃ­odo ($)</th>
+                                    <th class="p-3.5">Pago Este PerÃ­odo (Bs)</th>
                                     <th class="p-3.5 text-right">Acciones</th>
                                 </tr>
                             </thead>
@@ -752,12 +749,12 @@
                 </section>
             </div>
 
-            <!-- PRESTACIONES DE ANTIGÜEDAD -->
+            <!-- PRESTACIONES DE ANTIGÃœEDAD -->
             <div id="tab-antiguedad-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
-                        <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-piggy-bank text-cyan-400 mr-2 text-base"></i> Prestaciones Sociales y Garantía de Antigüedad</h3>
-                        <p class="text-[11px] text-slate-400">Régimen Legal LOTTT Art. 142 & 143 (Cálculo Trimestral en Bs + Intereses BCV Tasa Promedio / 12)</p></div>
+                        <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-piggy-bank text-cyan-400 mr-2 text-base"></i> Prestaciones Sociales y GarantÃ­a de AntigÃ¼edad</h3>
+                        <p class="text-[11px] text-slate-400">RÃ©gimen Legal LOTTT Art. 142 & 143 (CÃ¡lculo Trimestral en Bs + Intereses BCV Tasa Promedio / 12)</p></div>
                         <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-medium"><i class="fa-solid fa-scale-balanced mr-1.5"></i> LOTTT Art. 122, 142 & 143</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
@@ -765,7 +762,7 @@
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha de Corte</label><input type="date" id="ant-fecha-corte" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-cyan-500"></div>
                         <div class="flex items-end gap-2">
                             <button onclick="calcularAntiguedad()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition shadow-lg shadow-cyan-600/20"><i class="fa-solid fa-calculator"></i><span>Calcular</span></button>
-                            <button onclick="generarConciliacion()" class="w-full bg-slate-700 hover:bg-slate-600 text-cyan-300 border border-cyan-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition"><i class="fa-solid fa-table-list"></i><span>Conciliación</span></button>
+                            <button onclick="generarConciliacion()" class="w-full bg-slate-700 hover:bg-slate-600 text-cyan-300 border border-cyan-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition"><i class="fa-solid fa-table-list"></i><span>ConciliaciÃ³n</span></button>
                         </div>
                     </div>
                 </section>
@@ -780,7 +777,7 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-950/70 p-3.5 rounded-lg border border-slate-800 text-xs">
-                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Cédula:</span><span id="res-ant-cedula" class="font-bold text-white">-</span></div>
+                            <div><span class="text-slate-400 text-[10px] block uppercase font-medium">CÃ©dula:</span><span id="res-ant-cedula" class="font-bold text-white">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Cargo:</span><span id="res-ant-cargo" class="font-semibold text-purple-400">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Fecha Ingreso:</span><span id="res-ant-ingreso" class="font-mono text-slate-200">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase font-medium">Fecha Corte:</span><span id="res-ant-corte" class="font-mono text-emerald-400 font-bold">-</span></div>
@@ -788,28 +785,28 @@
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-                                <div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wider"><i class="fa-solid fa-landmark mr-1.5"></i> 1. Depósito Trimestral + Intereses (Art. 142 a, b)</h4><span class="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">15 d / 3 meses</span></div>
+                                <div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wider"><i class="fa-solid fa-landmark mr-1.5"></i> 1. DepÃ³sito Trimestral + Intereses (Art. 142 a, b)</h4><span class="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">15 d / 3 meses</span></div>
                                 <div class="space-y-1.5 text-xs text-slate-300">
                                     <div class="flex justify-between"><span>Trimestres Transcurridos:</span><strong id="ant-m1-trimestres" class="text-white">0</strong></div>
-                                    <div class="flex justify-between"><span>Días Trimestrales (15 d/trim):</span><strong id="ant-m1-dias-trim" class="text-white">0 d</strong></div>
-                                    <div class="flex justify-between"><span>Días Adicionales:</span><strong id="ant-m1-dias-adic" class="text-cyan-400">0 d</strong></div>
-                                    <div class="flex justify-between border-t border-slate-800/80 pt-1 font-semibold"><span>Total Días Acreditados:</span><strong id="ant-m1-total-dias" class="text-white">0 d</strong></div>
-                                    <div class="flex justify-between"><span>Total Depósitos Acumulados:</span><strong id="ant-m1-capital-bs" class="text-slate-200 font-mono">Bs. 0.00</strong></div>
+                                    <div class="flex justify-between"><span>DÃ­as Trimestrales (15 d/trim):</span><strong id="ant-m1-dias-trim" class="text-white">0 d</strong></div>
+                                    <div class="flex justify-between"><span>DÃ­as Adicionales:</span><strong id="ant-m1-dias-adic" class="text-cyan-400">0 d</strong></div>
+                                    <div class="flex justify-between border-t border-slate-800/80 pt-1 font-semibold"><span>Total DÃ­as Acreditados:</span><strong id="ant-m1-total-dias" class="text-white">0 d</strong></div>
+                                    <div class="flex justify-between"><span>Total DepÃ³sitos Acumulados:</span><strong id="ant-m1-capital-bs" class="text-slate-200 font-mono">Bs. 0.00</strong></div>
                                     <div class="flex justify-between"><span>Intereses Devengados en Bs:</span><strong id="ant-m1-intereses-bs" class="text-amber-400 font-mono">Bs. 0.00</strong></div>
                                     <div class="flex justify-between text-rose-400"><span>(-) Anticipos Aplicados por Fecha:</span><strong id="ant-m1-anticipos-usd" class="font-mono">Bs. 0.00</strong></div>
                                     <div class="flex justify-between border-t border-slate-700 pt-2 font-bold text-sm bg-slate-900/60 p-2 rounded">
-                                        <span>Total Garantía Neto:</span>
+                                        <span>Total GarantÃ­a Neto:</span>
                                         <div class="text-right"><div id="ant-m1-total-bs" class="text-cyan-300 font-mono font-black">Bs. 0.00</div><div id="ant-m1-total-usd" class="text-[11px] text-emerald-400 font-mono font-semibold">$0.00</div></div>
                                     </div>
                                 </div>
                             </div>
                             <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-                                <div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="text-xs font-bold text-purple-400 uppercase tracking-wider"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i> 2. Retroactivo 30 días/año (Art. 142 lit. c)</h4><span class="text-[10px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">30 d / año</span></div>
+                                <div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="text-xs font-bold text-purple-400 uppercase tracking-wider"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i> 2. Retroactivo 30 dÃ­as/aÃ±o (Art. 142 lit. c)</h4><span class="text-[10px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">30 d / aÃ±o</span></div>
                                 <div class="space-y-1.5 text-xs text-slate-300">
-                                    <div class="flex justify-between"><span>Años de Servicio Computados:</span><strong id="ant-m2-anios" class="text-white">0</strong></div>
-                                    <div class="flex justify-between"><span>Días por Años:</span><strong id="ant-m2-dias-base" class="text-white">0 d</strong></div>
-                                    <div class="flex justify-between"><span>Días Adicionales:</span><strong id="ant-m2-dias-adic" class="text-purple-400">0 d</strong></div>
-                                    <div class="flex justify-between border-t border-slate-800/80 pt-1 font-semibold"><span>Total Días Retroactivos:</span><strong id="ant-m2-total-dias" class="text-white">0 d</strong></div>
+                                    <div class="flex justify-between"><span>AÃ±os de Servicio Computados:</span><strong id="ant-m2-anios" class="text-white">0</strong></div>
+                                    <div class="flex justify-between"><span>DÃ­as por AÃ±os:</span><strong id="ant-m2-dias-base" class="text-white">0 d</strong></div>
+                                    <div class="flex justify-between"><span>DÃ­as Adicionales:</span><strong id="ant-m2-dias-adic" class="text-purple-400">0 d</strong></div>
+                                    <div class="flex justify-between border-t border-slate-800/80 pt-1 font-semibold"><span>Total DÃ­as Retroactivos:</span><strong id="ant-m2-total-dias" class="text-white">0 d</strong></div>
                                     <div class="flex justify-between"><span>Salario Integral Diario ($):</span><strong id="ant-m2-salario-diario" class="text-slate-200 font-mono">$0.00</strong></div>
                                     <div class="flex justify-between text-slate-400 text-[11px]"><span>Salario Integral Diario (Bs):</span><strong id="ant-m2-salario-diario-bs" class="text-slate-300 font-mono">Bs. 0.00</strong></div>
                                     <div class="flex justify-between text-rose-400"><span>(-) Anticipos Totales Otorgados:</span><strong id="ant-m2-anticipos-usd" class="font-mono">-Bs. 0.00</strong></div>
@@ -822,9 +819,9 @@
                         </div>
                         <div class="bg-gradient-to-r from-cyan-950/70 to-slate-900 border-2 border-cyan-500/50 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-4">
                             <div><span class="text-xs uppercase font-extrabold tracking-wider text-cyan-400 block">Monto Definitivo a Favor del Trabajador (Art. 142 lit. d)</span>
-                            <p id="lbl-criterio-favorable" class="text-[11px] text-slate-300 mt-0.5">El trabajador percibe el monto que resulte superior entre ambos cálculos legales.</p></div>
+                            <p id="lbl-criterio-favorable" class="text-[11px] text-slate-300 mt-0.5">El trabajador percibe el monto que resulte superior entre ambos cÃ¡lculos legales.</p></div>
                             <div class="text-right flex items-center space-x-4">
-                                <div><span class="text-[10px] text-slate-400 uppercase block font-semibold">Total en Bolívares (Bs)</span><span id="res-ant-gran-total-bs" class="text-xl font-black text-cyan-400 font-mono">Bs. 0.00</span></div>
+                                <div><span class="text-[10px] text-slate-400 uppercase block font-semibold">Total en BolÃ­vares (Bs)</span><span id="res-ant-gran-total-bs" class="text-xl font-black text-cyan-400 font-mono">Bs. 0.00</span></div>
                                 <div class="border-l border-slate-700 pl-4"><span class="text-[10px] text-slate-400 uppercase block font-semibold">Equivalente en Divisas ($)</span><span id="res-ant-gran-total-usd" class="text-xl font-black text-emerald-400 font-mono">$0.00</span></div>
                             </div>
                         </div>
@@ -832,14 +829,14 @@
                 </div>
             </div>
 
-            <!-- HISTÓRICO PRESTACIONES -->
+            <!-- HISTÃ“RICO PRESTACIONES -->
             <div id="tab-antiguedad-historico-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-coins text-cyan-600 mr-2"></i> Prestaciones de Antigüedad Procesadas</h3></div>
+                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-coins text-cyan-600 mr-2"></i> Prestaciones de AntigÃ¼edad Procesadas</h3></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-3.5">F. Corte</th><th class="p-3.5">Empleado</th><th class="p-3.5">Tiempo Serv.</th><th class="p-3.5">Garantía + Int (Bs)</th><th class="p-3.5">Retroactivo (Bs)</th><th class="p-3.5">Monto Definitivo (Bs)</th><th class="p-3.5">Equiv. ($)</th><th class="p-3.5 text-right">Acciones</th></tr>
+                                <tr><th class="p-3.5">F. Corte</th><th class="p-3.5">Empleado</th><th class="p-3.5">Tiempo Serv.</th><th class="p-3.5">GarantÃ­a + Int (Bs)</th><th class="p-3.5">Retroactivo (Bs)</th><th class="p-3.5">Monto Definitivo (Bs)</th><th class="p-3.5">Equiv. ($)</th><th class="p-3.5 text-right">Acciones</th></tr>
                             </thead>
                             <tbody id="tabla-historico-antiguedad-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
@@ -852,22 +849,22 @@
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-scale-balanced text-amber-500 mr-2 text-base"></i> Liquidaciones de Personal</h3>
-                        <p class="text-[11px] text-slate-400">Finiquito de relación laboral (Prestaciones Art. 142, Vacaciones y Utilidades Fracc. LOTTT)</p></div>
-                        <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20 font-medium"><i class="fa-solid fa-file-contract mr-1.5"></i> Liquidación Definitiva</span>
+                        <p class="text-[11px] text-slate-400">Finiquito de relaciÃ³n laboral (Prestaciones Art. 142, Vacaciones y Utilidades Fracc. LOTTT)</p></div>
+                        <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20 font-medium"><i class="fa-solid fa-file-contract mr-1.5"></i> LiquidaciÃ³n Definitiva</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
                         <div class="lg:col-span-2"><label class="text-[11px] font-semibold text-slate-400 block mb-1">Empleado</label><select id="pres-emp-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500"></select></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha Egreso</label><input type="date" id="pres-fecha-calculo" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Motivo Egreso</label><select id="pres-motivo" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500"><option>Renuncia Voluntaria</option><option>Despido Injustificado</option><option>Mutuo Acuerdo</option><option>Fin de Contrato</option></select></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Concepto Deducción</label><input type="text" id="pres-desc-concepto" placeholder="Ej: Préstamo, Anticipo, CxC" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Monto Deducción ($)</label><input type="number" step="0.01" id="pres-desc-monto" value="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500"></div>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Concepto DeducciÃ³n</label><input type="text" id="pres-desc-concepto" placeholder="Ej: PrÃ©stamo, Anticipo, CxC" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500"></div>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Monto DeducciÃ³n ($)</label><input type="number" step="0.01" id="pres-desc-monto" value="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500"></div>
                     </div>
-                    <div class="flex justify-end"><button onclick="calcularPrestaciones()" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calculator text-sm mr-1"></i><span>Calcular Liquidación</span></button></div>
+                    <div class="flex justify-end"><button onclick="calcularPrestaciones()" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calculator text-sm mr-1"></i><span>Calcular LiquidaciÃ³n</span></button></div>
                 </section>
                 <div id="pres-resultado-container" class="hidden space-y-6">
                     <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl space-y-6 p-5">
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-4">
-                            <h3 class="font-bold text-base text-white"><i class="fa-solid fa-file-signature text-amber-500 mr-2"></i> Recibo de Liquidación - <span id="res-pres-emp-nombre" class="text-amber-400"></span></h3>
+                            <h3 class="font-bold text-base text-white"><i class="fa-solid fa-file-signature text-amber-500 mr-2"></i> Recibo de LiquidaciÃ³n - <span id="res-pres-emp-nombre" class="text-amber-400"></span></h3>
                             <div class="flex space-x-2">
                                 <button onclick="firmarLiquidacionActual()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold shadow"><i class="fa-solid fa-signature mr-1"></i>Firmar</button>
                                 <button onclick="guardarPrestaciones()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold shadow"><i class="fa-solid fa-save mr-1"></i>Guardar</button>
@@ -876,7 +873,7 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-950/70 p-3.5 rounded-lg border border-slate-800 text-xs">
-                            <div><span class="text-slate-400 text-[10px] block uppercase">Cédula:</span><span id="res-pres-cedula" class="font-bold text-white">-</span></div>
+                            <div><span class="text-slate-400 text-[10px] block uppercase">CÃ©dula:</span><span id="res-pres-cedula" class="font-bold text-white">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase">Cargo:</span><span id="res-pres-cargo" class="font-semibold text-purple-400">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase">Ingreso:</span><span id="res-pres-ingreso" class="font-mono text-emerald-400">-</span></div>
                             <div><span class="text-slate-400 text-[10px] block uppercase">Egreso:</span><span id="res-pres-egreso" class="font-mono text-rose-400">-</span></div>
@@ -885,30 +882,30 @@
                         <div class="space-y-2">
                             <div class="flex justify-between items-center"><h4 class="text-xs font-bold text-amber-500 uppercase"><i class="fa-solid fa-scale-balanced mr-1.5"></i> Conceptos de Finiquito (LOTTT)</h4><span class="text-[11px] text-slate-400">Salario Diario: <strong id="lbl-pres-salario-diario" class="text-white"></strong> | BCV: <strong id="lbl-tasa-bcv-pres" class="text-white"></strong></span></div>
                             <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar border border-slate-800 rounded-lg">
-                                <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3">Concepto Legal</th><th class="p-3 text-center">Días</th><th class="p-3">Base Diario</th><th class="p-3">Monto ($)</th><th class="p-3">Monto (Bs)</th></tr></thead>
+                                <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3">Concepto Legal</th><th class="p-3 text-center">DÃ­as</th><th class="p-3">Base Diario</th><th class="p-3">Monto ($)</th><th class="p-3">Monto (Bs)</th></tr></thead>
                                 <tbody id="tabla-liq-body" class="divide-y divide-slate-800/50"></tbody>
                                 <tfoot id="tabla-liq-foot" class="bg-slate-950 font-bold border-t-2 border-slate-700 text-white"></tfoot></table>
                             </div>
                         </div>
                         <div class="bg-gradient-to-r from-amber-950/60 to-slate-900 border-2 border-amber-500/40 p-4 rounded-xl flex justify-between items-center">
-                            <span class="text-xs uppercase font-extrabold text-amber-500 block">Gran Total Liquidación Final</span>
+                            <span class="text-xs uppercase font-extrabold text-amber-500 block">Gran Total LiquidaciÃ³n Final</span>
                             <div class="text-right flex space-x-4">
                                 <div><span class="text-[10px] text-slate-400 uppercase font-semibold">Divisas</span><span id="res-pres-gran-total-usd" class="text-xl font-black text-emerald-400 block font-mono"></span></div>
-                                <div class="border-l border-slate-700 pl-4"><span class="text-[10px] text-slate-400 uppercase font-semibold">Bolívares</span><span id="res-pres-gran-total-bs" class="text-xl font-black text-emerald-400 block font-mono"></span></div>
+                                <div class="border-l border-slate-700 pl-4"><span class="text-[10px] text-slate-400 uppercase font-semibold">BolÃ­vares</span><span id="res-pres-gran-total-bs" class="text-xl font-black text-emerald-400 block font-mono"></span></div>
                             </div>
                         </div>
                     </section>
                 </div>
             </div>
 
-            <!-- HISTÓRICO LIQUIDACIONES -->
+            <!-- HISTÃ“RICO LIQUIDACIONES -->
             <div id="tab-liquidaciones-historico-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
                     <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-file-signature text-amber-600 mr-2"></i> Liquidaciones Procesadas</h3></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-3.5">F. Cálculo</th><th class="p-3.5">Empleado</th><th class="p-3.5">Motivo</th><th class="p-3.5">Tiempo Serv.</th><th class="p-3.5 text-center">Días Antig.</th><th class="p-3.5">Total ($)</th><th class="p-3.5">Total (Bs)</th><th class="p-3.5 text-right">Acciones</th></tr>
+                                <tr><th class="p-3.5">F. CÃ¡lculo</th><th class="p-3.5">Empleado</th><th class="p-3.5">Motivo</th><th class="p-3.5">Tiempo Serv.</th><th class="p-3.5 text-center">DÃ­as Antig.</th><th class="p-3.5">Total ($)</th><th class="p-3.5">Total (Bs)</th><th class="p-3.5 text-right">Acciones</th></tr>
                             </thead>
                             <tbody id="tabla-historico-prestaciones-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
@@ -916,14 +913,14 @@
                 </section>
             </div>
 
-            <!-- GESTIÓN DE USUARIOS -->
+            <!-- GESTIÃ“N DE USUARIOS -->
             <div id="tab-usuarios-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
 <div class="p-4 border-b border-slate-800 flex justify-between items-center gap-2 flex-wrap">
     <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-users-gear text-indigo-400 mr-2"></i> Control de Usuarios y Permisos</h3>
     <p class="text-[11px] text-slate-400">Usuarios sincronizados en la nube (Cloudflare D1)</p></div>
     <div class="flex items-center space-x-2">
-        <button onclick="abrirMatrizPermisos()" class="bg-slate-700 hover:bg-slate-600 text-indigo-300 border border-indigo-500/40 text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition" title="Configurar qué puede ver/hacer cada rol en cada módulo">
+        <button onclick="abrirMatrizPermisos()" class="bg-slate-700 hover:bg-slate-600 text-indigo-300 border border-indigo-500/40 text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition" title="Configurar quÃ© puede ver/hacer cada rol en cada mÃ³dulo">
             <i class="fa-solid fa-shield-halved"></i><span>Matriz de Permisos</span>
         </button>
         <button onclick="abrirCrearUsuario()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-indigo-600/20">
@@ -934,7 +931,7 @@
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-3.5 text-center">Estado</th><th class="p-3.5">Nombre Completo</th><th class="p-3.5">Nombre de Usuario</th><th class="p-3.5">Nivel / Rol</th><th class="p-3.5">Módulos Asignados</th><th class="p-3.5 text-right">Acciones</th></tr>
+                                <tr><th class="p-3.5 text-center">Estado</th><th class="p-3.5">Nombre Completo</th><th class="p-3.5">Nombre de Usuario</th><th class="p-3.5">Nivel / Rol</th><th class="p-3.5">MÃ³dulos Asignados</th><th class="p-3.5 text-right">Acciones</th></tr>
                             </thead>
                             <tbody id="tabla-usuarios-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
@@ -942,13 +939,13 @@
                 </section>
             </div>
 
-            <!-- PARÁMETROS -->
+            <!-- PARÃMETROS -->
             <div id="tab-parametros-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col space-y-6">
                     <!-- Header -->
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div>
-                            <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-sliders text-blue-400 mr-2 text-base"></i> Parámetros de la Empresa y Cálculos</h3>
+                            <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-sliders text-blue-400 mr-2 text-base"></i> ParÃ¡metros de la Empresa y CÃ¡lculos</h3>
                             <p class="text-[11px] text-slate-400">Datos corporativos para recibos y tabla de tasas mensuales (Intereses BCV y Cambiaria)</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -958,7 +955,7 @@
                         </div>
                     </div>
 
-                    <!-- Selección y Registro Multiempresa -->
+                    <!-- SelecciÃ³n y Registro Multiempresa -->
                     <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                         <div class="flex items-center gap-2 w-full sm:w-auto">
                             <i class="fa-solid fa-building text-indigo-400 text-sm"></i>
@@ -981,97 +978,67 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Nombre de la Empresa (Recibos)</label><input type="text" id="param-empresa-nombre" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">RIF de la Empresa</label><input type="text" id="param-empresa-rif" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días Utilidades Base</label><input type="number" id="param-dias-utilidades" value="30" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-500"></div>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">DÃ­as Utilidades Base</label><input type="number" id="param-dias-utilidades" value="30" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Valor U.T. Vigente (SENIAT Bs.)</label><input type="number" step="0.01" id="param-valor-ut" value="43.00" class="w-full bg-slate-900 border border-amber-500/40 rounded-lg p-2 text-xs text-amber-300 font-bold font-mono outline-none focus:border-amber-500"></div>
                         <div>
                             <label class="text-[11px] font-semibold text-slate-400 block mb-1">Riesgo IVSS (Aporte Empresa)</label>
                             <select id="param-riesgo-ivss" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-500">
-                                <option value="9">Riesgo Mínimo (9% Patronal)</option>
+                                <option value="9">Riesgo MÃ­nimo (9% Patronal)</option>
                                 <option value="10">Riesgo Medio (10% Patronal)</option>
-                                <option value="11">Riesgo Máximo (11% Patronal)</option>
+                                <option value="11">Riesgo MÃ¡ximo (11% Patronal)</option>
                             </select>
                         </div>
                         <div class="flex items-center pt-5">
                             <input type="checkbox" id="param-aplica-lpp" checked class="w-4 h-4 text-emerald-600 rounded bg-slate-950 border-slate-800">
-                            <label for="param-aplica-lpp" class="ml-2 text-xs text-slate-300 font-medium">Aplicar Ley Protección Pensiones (9% SENIAT)</label>
+                            <label for="param-aplica-lpp" class="ml-2 text-xs text-slate-300 font-medium">Aplicar Ley ProtecciÃ³n Pensiones (9% SENIAT)</label>
                         </div>
                     </div>
 
-                    <!-- Conexión Supabase (Parámetro configurable Nube / Multiempresa) -->
+                    <!-- Base de datos Cloudflare -->
                     <div class="space-y-3">
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800/50 pb-2">
                             <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center">
-                                <i class="fa-solid fa-database mr-1.5"></i> Conexión Supabase (Servidor / Proyecto)
+                                <i class="fa-solid fa-database mr-1.5"></i> Base de Datos (Cloudflare D1/R2)
                             </h4>
-                            <span class="text-[11px] text-slate-400">Dejar en blanco para usar la base de datos por defecto del sistema</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800 items-end">
-                            <div class="sm:col-span-5">
-                                <label class="text-[11px] text-slate-400 block mb-1">URL (gestionada por Cloudflare)</label>
-                                <input type="url" id="param-supabase-url" placeholder="Gestionado por Cloudflare D1" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 font-mono">
-                            </div>
-                            <div class="sm:col-span-5">
-                                <label class="text-[11px] text-slate-400 block mb-1">Clave Anónima (Anon Key / JWT)</label>
-                                <input type="password" id="param-supabase-key" placeholder="Gestionado por Cloudflare" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 font-mono">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <button onclick="probarConexionSupabase()" class="w-full bg-sky-600 hover:bg-sky-500 text-white text-xs px-3 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition">
-                                    <i class="fa-solid fa-plug"></i>
-                                    <span>Conectar</span>
-                                </button>
-                            </div>
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-300">
+                            <div class="flex items-center justify-between"><span>ConexiÃ³n gestionada por Cloudflare (D1 + R2).</span><span class="text-slate-500">Estado: <span id="supabase-status-param" class="font-bold text-emerald-400">Conectado</span></span></div>
                         </div>
-                        <div class="flex items-center justify-between text-[11px] px-1">
-                            <span class="text-slate-500">Estado: <span id="supabase-status-param" class="font-bold text-slate-400">Sin verificar</span></span>
-                            <span class="text-slate-600">Modo Cloudflare: datos en D1/R2.</span>
-                        </div>
-
-                        <!-- Esquema de Base de Datos -->
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-3">
-                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                                <h5 class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center"><i class="fa-solid fa-sitemap mr-1.5"></i> Esquema de Base de Datos (Cloudflare D1)</h5>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="verificarEsquemaUI()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition"><i class="fa-solid fa-magnifying-glass"></i><span>Verificar esquema</span></button>
-                                    <button id="btn-crear-esquema" onclick="abrirModalEsquemaSql()" class="bg-sky-600 hover:bg-sky-500 text-white text-[11px] px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition"><i class="fa-solid fa-database"></i><span>Generar SQL de tablas</span></button>
-                                    <button onclick="abrirModalEsquemaSqlMulti()" class="bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition"><i class="fa-solid fa-layer-group"></i><span>Generar SQL Multiempresa</span></button>
-                                </div>
-                            </div>
-                            <div id="db-schema-status" class="text-[11px] text-slate-400">Conecte una base de datos para verificar o crear las tablas requeridas.</div>
-                            <p class="text-[10px] text-slate-500">Al conectarse por primera vez, el sistema verifica las tablas/campos. Si faltan, genere el SQL y ejecútelo en Supabase (SQL Editor). Cuando el esquema esté completo, el botón de creación se deshabilita y el sistema trabaja con la base de datos.</p>
-                        </div>
+                        <input type="hidden" id="param-supabase-url" value="">
+                        <input type="hidden" id="param-supabase-key" value="">
+                        <div id="db-schema-status" class="hidden"></div>
                     </div>
-
-                    <!-- Sección Tasas (Ahora ocupa todo el ancho) -->
+                    <!-- SecciÃ³n Tasas (Ahora ocupa todo el ancho) -->
                     <div class="space-y-3">
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800/50 pb-2">
-                            <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center"><i class="fa-solid fa-calendar-days mr-1.5"></i> Tasas Mensuales BCV (Columna E) y Cierre Dólar</h4>
+                            <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center"><i class="fa-solid fa-calendar-days mr-1.5"></i> Tasas Mensuales BCV (Columna E) y Cierre DÃ³lar</h4>
                             <div class="flex items-center space-x-2"><span class="text-[11px] text-slate-400">LOTTT Art. 143 (Tasa Promedio / 12)</span>
                             <button onclick="guardarTasasMensualesPermanente()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] px-3 py-1 rounded font-bold transition flex items-center space-x-1"><i class="fa-solid fa-floppy-disk"></i><span>Guardar Tasas</span></button></div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                            <div><label class="text-[11px] text-slate-400 block mb-1">Mes (Año-Mes)</label><input type="month" id="tasa-mes-input" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none"></div>
+                            <div><label class="text-[11px] text-slate-400 block mb-1">Mes (AÃ±o-Mes)</label><input type="month" id="tasa-mes-input" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none"></div>
                             <div><label class="text-[11px] text-slate-400 block mb-1">Tasa Promedio BCV (% Anual)</label><input type="number" step="0.01" id="tasa-prom-anual-input" placeholder="Ej: 47.56" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none"></div>
-                            <div><label class="text-[11px] text-slate-400 block mb-1">Tasa Dólar Cierre (Bs/$)</label><input type="number" step="0.01" id="tasa-dolar-mes-input" placeholder="Ej: 36.50" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none"></div>
+                            <div><label class="text-[11px] text-slate-400 block mb-1">Tasa DÃ³lar Cierre (Bs/$)</label><input type="number" step="0.01" id="tasa-dolar-mes-input" placeholder="Ej: 36.50" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none"></div>
                             <div class="flex items-end"><button onclick="agregarTasaMensual()" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1 transition"><i class="fa-solid fa-plus"></i><span>Registrar Tasa</span></button></div>
                         </div>
                         <div class="overflow-x-auto overflow-y-auto max-h-[40vh] custom-scrollbar border border-slate-800 rounded-xl">
                             <table class="w-full text-left text-xs whitespace-nowrap">
                                 <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                    <tr><th class="p-3">Mes</th><th class="p-3">Tasa Promedio BCV (% Anual)</th><th class="p-3">Tasa Mensual (%) [Promedio/12]</th><th class="p-3">Tasa Dólar Cierre (Bs/$)</th><th class="p-3 text-right">Acciones</th></tr>
+                                    <tr><th class="p-3">Mes</th><th class="p-3">Tasa Promedio BCV (% Anual)</th><th class="p-3">Tasa Mensual (%) [Promedio/12]</th><th class="p-3">Tasa DÃ³lar Cierre (Bs/$)</th><th class="p-3 text-right">Acciones</th></tr>
                                 </thead>
                                 <tbody id="tabla-tasas-mes-body" class="divide-y divide-slate-800/50"></tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- Feature Flags (Ahora va abajo de las tasas, con más espacio) -->
+                    <!-- Feature Flags (Ahora va abajo de las tasas, con mÃ¡s espacio) -->
                     <div id="panel-superadmin-features" class="border border-indigo-900/60 bg-slate-950 p-5 rounded-xl space-y-4 shadow-xl mt-4">
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-indigo-950 pb-3">
                             <div>
                                 <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center">
-                                    <i class="fa-solid fa-toggle-on mr-2 text-sm"></i> Matriz de Funcionalidades y Módulos Activos (Feature Flags)
+                                    <i class="fa-solid fa-toggle-on mr-2 text-sm"></i> Matriz de Funcionalidades y MÃ³dulos Activos (Feature Flags)
                                 </h4>
-                                <p class="text-[10px] text-slate-400">Activa o desactiva opciones según el contrato y requerimientos de esta empresa</p>
+                                <p class="text-[10px] text-slate-400">Activa o desactiva opciones segÃºn el contrato y requerimientos de esta empresa</p>
                             </div>
                             <button onclick="guardarFeatureFlagsConfig()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded-lg font-bold flex items-center space-x-1.5 transition shadow-lg shadow-indigo-600/30">
                                 <i class="fa-solid fa-floppy-disk"></i><span>Aplicar Cambios a la Empresa</span>
@@ -1086,14 +1053,14 @@
         <div id="modal-detalle-nomina" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-6xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
-                    <div><h3 class="font-bold text-sm text-white"><i class="fa-solid fa-list text-emerald-400 mr-2"></i> Desglose Nómina <span id="detalle-fecha-pago" class="text-sky-400"></span></h3></div>
+                    <div><h3 class="font-bold text-sm text-white"><i class="fa-solid fa-list text-emerald-400 mr-2"></i> Desglose NÃ³mina <span id="detalle-fecha-pago" class="text-sky-400"></span></h3></div>
                     <div class="flex space-x-2">
                         <button onclick="imprimirDesglose()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-print"></i><span>Imprimir</span></button>
                         <button onclick="closeModal('modal-detalle-nomina')" class="text-slate-400 px-2"><i class="fa-solid fa-xmark text-lg"></i></button>
                     </div>
                 </div>
                 <div id="area-impresion" class="p-4 overflow-y-auto custom-scrollbar">
-                    <div class="hidden print:block mb-4 border-b pb-2"><h2 class="text-lg font-bold">Reporte General de Nómina</h2><p class="text-xs">Fecha: <span id="print-fecha-pago"></span></p></div>
+                    <div class="hidden print:block mb-4 border-b pb-2"><h2 class="text-lg font-bold">Reporte General de NÃ³mina</h2><p class="text-xs">Fecha: <span id="print-fecha-pago"></span></p></div>
                     <table class="w-full text-left text-xs whitespace-nowrap">
 <thead class="bg-slate-950 text-slate-400 uppercase text-[9px] sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
     <tr>
@@ -1107,7 +1074,7 @@
         <th class="p-2.5">FAOV 1%</th>
         <th class="p-2.5 text-center">Desc.</th>
         <th class="p-2.5">Salario (Bs)</th>
-        <th class="p-2.5">Alimentación (Bs)</th>
+        <th class="p-2.5">AlimentaciÃ³n (Bs)</th>
         <th class="p-2.5">Subsidio (Bs)</th>
         <th class="p-2.5">Neto ($)</th>
         <th class="p-2.5">Neto (Bs)</th>
@@ -1144,7 +1111,7 @@
                 </div>
                 <input type="hidden" id="anticipo-emp-id">
                 <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800">
-                    <p class="text-[11px] text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> Módulo de <strong class="text-white">solo consulta</strong>. Los adelantos de prestaciones se registran desde <strong class="text-white">Prestaciones / Antigüedad</strong> y aquí se reflejan automáticamente.</p>
+                    <p class="text-[11px] text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> MÃ³dulo de <strong class="text-white">solo consulta</strong>. Los adelantos de prestaciones se registran desde <strong class="text-white">Prestaciones / AntigÃ¼edad</strong> y aquÃ­ se reflejan automÃ¡ticamente.</p>
                 </div>
                 <div class="overflow-y-auto custom-scrollbar p-4" style="max-height: 55vh;">
                     <table class="w-full text-left text-xs">
@@ -1159,12 +1126,12 @@
             </div>
         </div>
 
-        <!-- MODAL NUEVO PRÉSTAMO / ANTICIPO -->
+        <!-- MODAL NUEVO PRÃ‰STAMO / ANTICIPO -->
         <div id="modal-prestamo-nuevo" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
-                    <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-hand-holding-dollar text-emerald-400 mr-2"></i> Nuevo Préstamo / Anticipo</h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">El recibo de entrega se genera automáticamente al guardar.</p></div>
+                    <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-hand-holding-dollar text-emerald-400 mr-2"></i> Nuevo PrÃ©stamo / Anticipo</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">El recibo de entrega se genera automÃ¡ticamente al guardar.</p></div>
                     <button onclick="closeModal('modal-prestamo-nuevo')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
                 <div class="p-4 space-y-3">
@@ -1176,7 +1143,7 @@
                         <div>
                             <label class="text-[11px] font-semibold text-slate-400 block mb-1">Tipo</label>
                             <select id="pres-nuevo-tipo" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500">
-                                <option value="prestamo">Préstamo</option>
+                                <option value="prestamo">PrÃ©stamo</option>
                                 <option value="anticipo">Anticipo</option>
                             </select>
                         </div>
@@ -1197,11 +1164,11 @@
                     </div>
                     <div>
                         <label class="text-[11px] font-semibold text-slate-400 block mb-1">Observaciones (opcional)</label>
-                        <textarea id="pres-nuevo-observaciones" rows="2" placeholder="Ej: Préstamo personal a 6 quincenas" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500 resize-none"></textarea>
+                        <textarea id="pres-nuevo-observaciones" rows="2" placeholder="Ej: PrÃ©stamo personal a 6 quincenas" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500 resize-none"></textarea>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] text-slate-400">
                         <i class="fa-solid fa-circle-info text-sky-400 mr-1"></i>
-                        El saldo pendiente se descuenta automáticamente en <strong class="text-white">Procesar Nómina</strong>. Podés ajustar el monto manualmente en la columna <strong class="text-white">Préstamos ($)</strong>; la diferencia no descontada queda pendiente.
+                        El saldo pendiente se descuenta automÃ¡ticamente en <strong class="text-white">Procesar NÃ³mina</strong>. PodÃ©s ajustar el monto manualmente en la columna <strong class="text-white">PrÃ©stamos ($)</strong>; la diferencia no descontada queda pendiente.
                     </div>
                 </div>
                 <div class="p-4 border-t border-slate-800 flex justify-end space-x-2 bg-slate-950">
@@ -1211,12 +1178,12 @@
             </div>
         </div>
 
-        <!-- MODAL DETALLE DE PRÉSTAMOS Y ABONOS -->
+        <!-- MODAL DETALLE DE PRÃ‰STAMOS Y ABONOS -->
         <div id="modal-prestamo-detalle" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
-                    <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-list text-sky-400 mr-2"></i> Préstamos y Abonos - <span id="pres-detalle-emp" class="text-sky-300"></span></h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Los abonos por nómina no generan recibo extra; se reflejan en el recibo de nómina.</p></div>
+                    <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-list text-sky-400 mr-2"></i> PrÃ©stamos y Abonos - <span id="pres-detalle-emp" class="text-sky-300"></span></h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Los abonos por nÃ³mina no generan recibo extra; se reflejan en el recibo de nÃ³mina.</p></div>
                     <button onclick="closeModal('modal-prestamo-detalle')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
                 <input type="hidden" id="pres-detalle-emp-id">
@@ -1236,8 +1203,8 @@
                 </div>
                 <div class="p-4 overflow-y-auto custom-scrollbar space-y-4 flex-1">
                     <div class="flex justify-between items-center">
-                        <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider"><i class="fa-solid fa-hand-holding-dollar mr-1.5"></i> Préstamos / Anticipos</h4>
-                        <p class="text-[10px] text-slate-500">Para registrar use el botón <strong class="text-slate-300">Nuevo Préstamo / Anticipo</strong> del módulo.</p>
+                        <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider"><i class="fa-solid fa-hand-holding-dollar mr-1.5"></i> PrÃ©stamos / Anticipos</h4>
+                        <p class="text-[10px] text-slate-500">Para registrar use el botÃ³n <strong class="text-slate-300">Nuevo PrÃ©stamo / Anticipo</strong> del mÃ³dulo.</p>
                     </div>
                     <div class="overflow-x-auto border border-slate-800 rounded-lg">
                         <table class="w-full text-left text-xs whitespace-nowrap">
@@ -1253,7 +1220,7 @@
                     <div class="overflow-x-auto border border-slate-800 rounded-lg">
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider">
-                                <tr><th class="p-2.5">Fecha</th><th class="p-2.5">Préstamo</th><th class="p-2.5 text-right">Monto ($)</th><th class="p-2.5 text-right">Tasa</th><th class="p-2.5 text-center">Origen</th><th class="p-2.5 text-right">Acciones</th></tr>
+                                <tr><th class="p-2.5">Fecha</th><th class="p-2.5">PrÃ©stamo</th><th class="p-2.5 text-right">Monto ($)</th><th class="p-2.5 text-right">Tasa</th><th class="p-2.5 text-center">Origen</th><th class="p-2.5 text-right">Acciones</th></tr>
                             </thead>
                             <tbody id="tabla-abonos-detalle-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
@@ -1270,7 +1237,7 @@
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
                     <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-plus text-emerald-400 mr-2"></i> Registrar Abono - <span id="pres-abono-emp" class="text-emerald-300"></span></h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Saldo máximo disponible: <span id="pres-abono-saldo-max" class="font-bold text-emerald-400">$0.00</span></p></div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Saldo mÃ¡ximo disponible: <span id="pres-abono-saldo-max" class="font-bold text-emerald-400">$0.00</span></p></div>
                     <button onclick="closeModal('modal-prestamo-abono')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
                 <div class="p-4 space-y-3">
@@ -1294,13 +1261,13 @@
                             <label class="text-[11px] font-semibold text-slate-400 block mb-1">Origen</label>
                             <select id="pres-abono-origen" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500">
                                 <option value="manual">Manual (efectivo/transferencia)</option>
-                                <option value="externo">Externo / fuera de nómina</option>
+                                <option value="externo">Externo / fuera de nÃ³mina</option>
                             </select>
                         </div>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] text-slate-400">
                         <i class="fa-solid fa-circle-info text-sky-400 mr-1"></i>
-                        El abono genera un recibo independiente. Si el abono se hace por nómina, no uses este formulario: se registra automáticamente al procesar la nómina.
+                        El abono genera un recibo independiente. Si el abono se hace por nÃ³mina, no uses este formulario: se registra automÃ¡ticamente al procesar la nÃ³mina.
                     </div>
                 </div>
                 <div class="p-4 border-t border-slate-800 flex justify-end space-x-2 bg-slate-950">
@@ -1310,12 +1277,12 @@
             </div>
         </div>
 
-        <!-- MODAL CONCILIACIÓN MES A MES PRESTACIONES -->
+        <!-- MODAL CONCILIACIÃ“N MES A MES PRESTACIONES -->
         <div id="modal-conciliacion" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-[95vw] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
                     <div>
-                        <h3 class="font-bold text-sm text-white"><i class="fa-solid fa-table-list text-cyan-400 mr-2"></i> Conciliación Mes a Mes — Prestaciones (Art. 142/143 LOTTT)</h3>
+                        <h3 class="font-bold text-sm text-white"><i class="fa-solid fa-table-list text-cyan-400 mr-2"></i> ConciliaciÃ³n Mes a Mes â€” Prestaciones (Art. 142/143 LOTTT)</h3>
                         <p class="text-[11px] text-slate-400 mt-0.5" id="conciliacion-subtitulo">-</p>
                     </div>
                     <div class="flex space-x-2">
@@ -1330,18 +1297,18 @@
         <!-- MODAL USUARIO -->
         <div id="modal-usuario" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
-                <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 id="modal-usr-titulo" class="font-bold text-white text-sm flex items-center"><i class="fa-solid fa-user-shield text-indigo-400 mr-2"></i> Gestión de Usuario</h3>
+                <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 id="modal-usr-titulo" class="font-bold text-white text-sm flex items-center"><i class="fa-solid fa-user-shield text-indigo-400 mr-2"></i> GestiÃ³n de Usuario</h3>
                 <button onclick="closeModal('modal-usuario')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
                 <div class="p-5 space-y-4">
                     <input type="hidden" id="usr-id">
-                    <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Nombre Completo</label><input type="text" id="usr-nombre" placeholder="Ej: María Hernández" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"></div>
+                    <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Nombre Completo</label><input type="text" id="usr-nombre" placeholder="Ej: MarÃ­a HernÃ¡ndez" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"></div>
                     <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Nombre de Usuario (Login)</label><input type="text" id="usr-login" placeholder="Ej: maria.rrhh" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"></div>
-                    <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Contraseña</label><input type="password" id="usr-clave" placeholder="Ingresa contraseña" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"></div>
+                    <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">ContraseÃ±a</label><input type="password" id="usr-clave" placeholder="Ingresa contraseÃ±a" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"></div>
                     <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Nivel / Rol de Acceso</label>
                     <select id="usr-rol" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"><option value="master">Master (Control Total + Licencias de Software)</option>
-<option value="administrador">Administrador (Gestión Completa de la Empresa)</option>
-<option value="consulta">Consulta (Solo Reportes e Históricos)</option></select></div>
-                    <div class="pt-1 flex items-center"><input type="checkbox" id="usr-activo" class="mr-2 w-4 h-4 text-indigo-600 rounded bg-slate-950 border-slate-800"><label for="usr-activo" class="text-xs text-slate-300 font-medium">Usuario Activo (Permite iniciar sesión)</label></div>
+<option value="administrador">Administrador (GestiÃ³n Completa de la Empresa)</option>
+<option value="consulta">Consulta (Solo Reportes e HistÃ³ricos)</option></select></div>
+                    <div class="pt-1 flex items-center"><input type="checkbox" id="usr-activo" class="mr-2 w-4 h-4 text-indigo-600 rounded bg-slate-950 border-slate-800"><label for="usr-activo" class="text-xs text-slate-300 font-medium">Usuario Activo (Permite iniciar sesiÃ³n)</label></div>
                 </div>
                 <div class="p-4 border-t border-slate-800 flex justify-end space-x-2 bg-slate-950">
                     <button onclick="closeModal('modal-usuario')" class="px-3.5 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">Cancelar</button>
@@ -1356,7 +1323,7 @@
         <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
             <div>
                 <h3 class="font-bold text-white text-sm flex items-center"><i class="fa-solid fa-shield-halved text-indigo-400 mr-2"></i> Matriz de Permisos por Rol</h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Configurá qué puede ver, crear, editar, borrar, imprimir y firmar cada rol en cada módulo. El rol Master siempre tiene acceso total.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">ConfigurÃ¡ quÃ© puede ver, crear, editar, borrar, imprimir y firmar cada rol en cada mÃ³dulo. El rol Master siempre tiene acceso total.</p>
             </div>
             <button onclick="closeModal('modal-matriz-permisos')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
@@ -1379,7 +1346,7 @@
             <table class="w-full text-left text-xs whitespace-nowrap">
                 <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
                     <tr>
-                        <th class="p-2.5 min-w-[180px]">Módulo</th>
+                        <th class="p-2.5 min-w-[180px]">MÃ³dulo</th>
                         <th class="p-2.5 text-center">Ver</th>
                         <th class="p-2.5 text-center">Crear</th>
                         <th class="p-2.5 text-center">Editar</th>
@@ -1404,14 +1371,14 @@
                 <div class="p-4 border-b border-slate-800 flex justify-between"><h3 id="modal-emp-titulo" class="font-bold text-white">Empleado</h3><button onclick="closeModal('modal-empleado')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
                 <div class="p-4 space-y-3">
                     <input type="hidden" id="emp-id">
-                    <div class="grid grid-cols-2 gap-3"><div><label class="text-[11px] text-slate-400 block mb-1">F. Ingreso</label><input type="date" id="emp-fecha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">Cédula</label><input type="text" id="emp-cedula" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div></div>
-                    <div class="grid grid-cols-2 gap-3"><div><label class="text-[11px] text-slate-400 block mb-1">Nombre</label><input type="text" id="emp-nombre" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">Teléfono</label><input type="text" id="emp-telefono" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div></div>
+                    <div class="grid grid-cols-2 gap-3"><div><label class="text-[11px] text-slate-400 block mb-1">F. Ingreso</label><input type="date" id="emp-fecha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">CÃ©dula</label><input type="text" id="emp-cedula" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div></div>
+                    <div class="grid grid-cols-2 gap-3"><div><label class="text-[11px] text-slate-400 block mb-1">Nombre</label><input type="text" id="emp-nombre" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">TelÃ©fono</label><input type="text" id="emp-telefono" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div></div>
                     <div class="grid grid-cols-2 gap-3"><div><label class="text-[11px] text-slate-400 block mb-1">Departamento</label><select id="emp-depto-select" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></select></div><div><label class="text-[11px] text-slate-400 block mb-1">Cargo</label><select id="emp-cargo-select" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></select></div></div>
-                    <div class="grid grid-cols-3 gap-3 border-t border-slate-800 pt-2"><div><label class="text-[11px] text-slate-400 block mb-1">Salario ($)</label><input type="number" step="0.01" id="emp-sueldo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">B. Alim ($)</label><input type="number" step="0.01" id="emp-bono-alim" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div data-feature="empleados.subsidio"><label class="text-[11px] text-slate-400 block mb-1">Subsidio ($)</label><input type="number" step="0.01" id="emp-otros-ing" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">% Retención ISLR (AR-I)</label><input type="number" step="0.01" id="emp-islr" placeholder="0.00" min="0" max="100" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-amber-300 font-bold font-mono outline-none focus:border-amber-500"></div></div>
+                    <div class="grid grid-cols-3 gap-3 border-t border-slate-800 pt-2"><div><label class="text-[11px] text-slate-400 block mb-1">Salario ($)</label><input type="number" step="0.01" id="emp-sueldo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">B. Alim ($)</label><input type="number" step="0.01" id="emp-bono-alim" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div data-feature="empleados.subsidio"><label class="text-[11px] text-slate-400 block mb-1">Subsidio ($)</label><input type="number" step="0.01" id="emp-otros-ing" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div><div><label class="text-[11px] text-slate-400 block mb-1">% RetenciÃ³n ISLR (AR-I)</label><input type="number" step="0.01" id="emp-islr" placeholder="0.00" min="0" max="100" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-amber-300 font-bold font-mono outline-none focus:border-amber-500"></div></div>
                     <div class="border-t border-slate-800 pt-2">
 <label class="text-[11px] text-amber-400 block mb-1"><i class="fa-solid fa-fingerprint mr-1"></i>ID Dispositivo Dahua (asistencia)</label>
 <input type="text" id="emp-device-user-id" placeholder="Ej: 7 (UserID que aparece en el reloj)" class="w-full bg-slate-950 border border-amber-500/30 rounded-lg p-2 text-xs text-white">
-<p class="text-[10px] text-slate-500 mt-1">Es el número que aparece como "ID de usuario" en el reporte del Dahua.</p>
+<p class="text-[10px] text-slate-500 mt-1">Es el nÃºmero que aparece como "ID de usuario" en el reporte del Dahua.</p>
 </div>
                     <div class="pt-2"><input type="checkbox" id="emp-activo" class="mr-1"> <label class="text-xs text-slate-300">Empleado Activo</label></div>
                 </div>
@@ -1432,7 +1399,7 @@
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-4xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
                     <h3 class="font-bold text-sm text-white flex items-center">
-                        <i class="fa-solid fa-file-contract text-teal-400 mr-2"></i> Gestión de Documentos Laborales - <span id="doc-emp-nombre" class="ml-1 text-teal-300"></span>
+                        <i class="fa-solid fa-file-contract text-teal-400 mr-2"></i> GestiÃ³n de Documentos Laborales - <span id="doc-emp-nombre" class="ml-1 text-teal-300"></span>
                     </h3>
                     <div class="flex space-x-2">
                         <button onclick="imprimirDocumentoLaboral()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow">
@@ -1448,7 +1415,7 @@
                             <select id="doc-tipo" onchange="toggleFormulariosDocumento()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500 font-bold">
                                 <option value="constancia_con_sueldo">Constancia de Trabajo (Con Salario)</option>
                                 <option value="constancia_sin_sueldo">Constancia de Trabajo (Sin Salario)</option>
-                                <option value="amonestacion">Amonestación Escrita (Art. 79 LOTTT)</option>
+                                <option value="amonestacion">AmonestaciÃ³n Escrita (Art. 79 LOTTT)</option>
                             </select>
                         </div>
                         <div id="campo-dirigido">
@@ -1456,7 +1423,7 @@
                             <input type="text" id="const-dirigido" value="A QUIEN PUEDA INTERESAR" oninput="actualizarVistaPreviaDocumento()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500">
                         </div>
                         <div>
-                            <label class="text-[11px] font-semibold text-slate-400 block mb-1">Ciudad de Emisión</label>
+                            <label class="text-[11px] font-semibold text-slate-400 block mb-1">Ciudad de EmisiÃ³n</label>
                             <input type="text" id="const-ciudad" value="Caracas" oninput="actualizarVistaPreviaDocumento()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500">
                         </div>
                     </div>
@@ -1476,7 +1443,7 @@
                         </div>
                         <div class="sm:col-span-5">
                             <label class="text-[11px] font-semibold text-rose-400 block mb-1">Relato Concreto de los Hechos</label>
-                            <input type="text" id="amon-hechos" placeholder="Ej: No se presentó a su jornada laboral sin presentar justificativo médico." oninput="actualizarVistaPreviaDocumento()" class="w-full bg-slate-900 border border-rose-900/60 rounded-lg p-2 text-xs text-white outline-none focus:border-rose-500">
+                            <input type="text" id="amon-hechos" placeholder="Ej: No se presentÃ³ a su jornada laboral sin presentar justificativo mÃ©dico." oninput="actualizarVistaPreviaDocumento()" class="w-full bg-slate-900 border border-rose-900/60 rounded-lg p-2 text-xs text-white outline-none focus:border-rose-500">
                         </div>
                     </div>
                 </div>
@@ -1484,7 +1451,7 @@
             </div>
         </div>
 
-        <!-- MODAL GESTIÓN DE ENLACES E IMPRESIÓN AR-I -->
+        <!-- MODAL GESTIÃ“N DE ENLACES E IMPRESIÃ“N AR-I -->
         <div id="modal-gestion-ari" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
@@ -1497,7 +1464,7 @@
                     <input type="hidden" id="ari-modal-emp-id">
                     <div class="bg-slate-950 p-3.5 rounded-lg border border-slate-800 flex justify-between items-center">
                         <div>
-                            <span class="text-slate-400 text-[10px] uppercase font-bold block">Porcentaje de Retención Actual:</span>
+                            <span class="text-slate-400 text-[10px] uppercase font-bold block">Porcentaje de RetenciÃ³n Actual:</span>
                             <span id="ari-modal-pct-actual" class="text-lg font-black font-mono text-emerald-400">0.00%</span>
                         </div>
                         <button onclick="imprimirPlanillaARISENIAT()" class="bg-sky-600/20 hover:bg-sky-600/40 text-sky-400 border border-sky-500/30 px-3 py-1.5 rounded-lg font-bold transition">
@@ -1507,7 +1474,7 @@
                     <div class="space-y-2 border-t border-slate-800 pt-3">
                         <span class="font-bold text-white block">Generar Enlace Seguro de Un Solo Uso:</span>
                         <p class="text-[11px] text-slate-400 leading-tight">
-                            Genera un link temporal (72 horas) para que el trabajador llene sus datos desde su teléfono. Una vez enviado, el link se autodestruye.
+                            Genera un link temporal (72 horas) para que el trabajador llene sus datos desde su telÃ©fono. Una vez enviado, el link se autodestruye.
                         </p>
                         <div class="flex gap-2">
                             <button onclick="generarTokenYEnlaceARI()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-2 rounded-lg flex items-center space-x-1 transition shadow">
@@ -1534,7 +1501,7 @@
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
                     <div>
                         <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-file-excel text-emerald-400 mr-2"></i> Importar Marcaciones desde Excel</h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5" id="imp-asist-archivo">—</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5" id="imp-asist-archivo">â€”</p>
                     </div>
                     <button onclick="closeModal('modal-asistencia-import')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
@@ -1542,11 +1509,11 @@
                 <div class="p-4 space-y-4 overflow-y-auto custom-scrollbar">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
-                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Marcas leídas</span>
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Marcas leÃ­das</span>
                             <span id="imp-asist-marcas" class="text-lg font-black text-white font-mono">0</span>
                         </div>
                         <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
-                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Días con marcas</span>
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">DÃ­as con marcas</span>
                             <span id="imp-asist-dias" class="text-lg font-black text-sky-400 font-mono">0</span>
                         </div>
                         <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
@@ -1555,7 +1522,7 @@
                         </div>
                         <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
                             <span class="text-[10px] text-slate-400 uppercase font-bold block">Rango del archivo</span>
-                            <span id="imp-asist-rango" class="text-[11px] font-bold text-amber-400 font-mono">—</span>
+                            <span id="imp-asist-rango" class="text-[11px] font-bold text-amber-400 font-mono">â€”</span>
                         </div>
                     </div>
 
@@ -1572,7 +1539,7 @@
 
                     <p class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-lg p-3 leading-relaxed">
                         <i class="fa-solid fa-circle-info text-emerald-400 mr-1"></i>
-                        Se toma la <strong class="text-slate-200">primera</strong> y la <strong class="text-slate-200">última</strong> marcación de cada día como <strong class="text-emerald-300">entrada</strong> y <strong class="text-rose-300">salida</strong>. Un día con al menos una marca cuenta como <strong class="text-slate-200">asistido</strong>. El empleado se identifica por su <strong class="text-slate-200">ID Dahua</strong> registrado en Empleados; los IDs que no existan en el sistema se omiten. Las marcas que ya están en la base no se duplican.
+                        Se toma la <strong class="text-slate-200">primera</strong> y la <strong class="text-slate-200">Ãºltima</strong> marcaciÃ³n de cada dÃ­a como <strong class="text-emerald-300">entrada</strong> y <strong class="text-rose-300">salida</strong>. Un dÃ­a con al menos una marca cuenta como <strong class="text-slate-200">asistido</strong>. El empleado se identifica por su <strong class="text-slate-200">ID Dahua</strong> registrado en Empleados; los IDs que no existan en el sistema se omiten. Las marcas que ya estÃ¡n en la base no se duplican.
                     </p>
 
                     <div id="imp-asist-no-encontrados-wrap" class="hidden">
@@ -1616,7 +1583,7 @@
                     </div>
                     <div>
                         <label class="text-[11px] font-semibold text-slate-400 block mb-1">Motivo</label>
-                        <textarea id="just-motivo" rows="3" placeholder="Ej: Cita médica, permiso personal, duelo..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 resize-none"></textarea>
+                        <textarea id="just-motivo" rows="3" placeholder="Ej: Cita mÃ©dica, permiso personal, duelo..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 resize-none"></textarea>
                     </div>
                 </div>
                 <div class="p-4 border-t border-slate-800 flex justify-end space-x-2 bg-slate-950">
@@ -1639,7 +1606,7 @@
                 <input type="hidden" id="asist-det-emp-id">
                 <div class="p-4 bg-slate-950/60 border-b border-slate-800 grid grid-cols-2 sm:grid-cols-5 gap-3">
                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
-                        <span class="text-[10px] text-slate-400 uppercase font-bold block">Días Hábiles</span>
+                        <span class="text-[10px] text-slate-400 uppercase font-bold block">DÃ­as HÃ¡biles</span>
                         <span id="asist-det-habiles" class="text-base font-black text-white font-mono">0</span>
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
@@ -1656,14 +1623,14 @@
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
                         <span class="text-[10px] text-slate-400 uppercase font-bold block">ID Dahua</span>
-                        <span id="asist-det-device" class="text-base font-black text-amber-400 font-mono">—</span>
+                        <span id="asist-det-device" class="text-base font-black text-amber-400 font-mono">â€”</span>
                     </div>
                 </div>
                 <div class="p-4 overflow-y-auto custom-scrollbar flex-1">
                     <div class="overflow-x-auto border border-slate-800 rounded-lg">
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-10">
-                                <tr><th class="p-2.5">Fecha</th><th class="p-2.5">Día</th><th class="p-2.5 text-center">Entrada</th><th class="p-2.5 text-center">Salida</th><th class="p-2.5 text-center">Estado</th><th class="p-2.5 text-right">Acción</th></tr>
+                                <tr><th class="p-2.5">Fecha</th><th class="p-2.5">DÃ­a</th><th class="p-2.5 text-center">Entrada</th><th class="p-2.5 text-center">Salida</th><th class="p-2.5 text-center">Estado</th><th class="p-2.5 text-right">AcciÃ³n</th></tr>
                             </thead>
                             <tbody id="tabla-asistencia-detalle-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
@@ -1686,7 +1653,7 @@
         <div class="p-4 border-b border-slate-800 bg-slate-950/50 space-y-2">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <select id="exp-tipo-doc" class="bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white">
-                    <option value="cedula">Cédula de Identidad</option>
+                    <option value="cedula">CÃ©dula de Identidad</option>
                     <option value="rif">RIF</option>
                     <option value="planilla_ingreso">Planilla de Ingreso</option>
                     <option value="referencia">Referencia Personal/Laboral</option>
@@ -1694,7 +1661,7 @@
                     <option value="justificativo">Justificativo de Falta</option>
                     <option value="otro">Otro</option>
                 </select>
-                <input type="text" id="exp-nombre-doc" placeholder="Nombre descriptivo (ej: Cédula V-12345678)" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white">
+                <input type="text" id="exp-nombre-doc" placeholder="Nombre descriptivo (ej: CÃ©dula V-12345678)" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white">
             </div>
             <div class="flex items-center justify-between">
                 <label class="text-[11px] text-slate-400 flex items-center gap-1">
@@ -1721,11 +1688,11 @@
     </div>
 </div>
 
-     <!-- MODAL EDITAR NÓMINA PROCESADA -->
+     <!-- MODAL EDITAR NÃ“MINA PROCESADA -->
 <div id="modal-editar-nomina" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-[95vw] overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
-            <div><h3 class="font-bold text-sm text-white"><i class="fa-solid fa-pen text-amber-400 mr-2"></i> Editar Nómina Procesada <span id="edit-nom-fecha" class="text-sky-400"></span></h3></div>
+            <div><h3 class="font-bold text-sm text-white"><i class="fa-solid fa-pen text-amber-400 mr-2"></i> Editar NÃ³mina Procesada <span id="edit-nom-fecha" class="text-sky-400"></span></h3></div>
             <div class="flex space-x-2">
                 <button onclick="guardarEdicionNomina()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-2 rounded-lg font-bold shadow-lg"><i class="fa-solid fa-save mr-1"></i> Guardar Cambios</button>
                 <button onclick="closeModal('modal-editar-nomina')" class="text-slate-400 px-2"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -1736,7 +1703,7 @@
                 <thead class="bg-slate-950 text-slate-400 uppercase text-[9px] sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
                     <tr>
                         <th class="p-2">Empleado</th>
-                        <th class="p-2 text-center">Días Falt.</th>
+                        <th class="p-2 text-center">DÃ­as Falt.</th>
                         <th class="p-2 text-center">H. Ext</th>
                         <th class="p-2 text-center">H. Noct</th>
                         <th class="p-2 text-center">Feriados</th>
@@ -1744,7 +1711,7 @@
                         <th class="p-2 text-center">Hrs Desc.</th>
                         <th class="p-2">Otros Desc. ($)</th>
                         <th class="p-2">Adelantos ($)</th>
-                        <th class="p-2">Préstamos ($)</th>
+                        <th class="p-2">PrÃ©stamos ($)</th>
                         <th class="p-2 text-center">% ISLR</th>
                         <th class="p-2">Desc. Ley (Bs)</th>
                         <th class="p-2">Neto ($)</th>
@@ -1756,13 +1723,13 @@
         </div>
     </div>
 </div>   
-            <!-- MODAL GESTIÓN DE FIRMAS DIGITALES -->
+            <!-- MODAL GESTIÃ“N DE FIRMAS DIGITALES -->
 <div id="modal-gestion-firmas" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
             <div>
-                <h3 class="font-bold text-white text-sm"><i class="fa-solid fa-signature text-indigo-400 mr-2"></i> Firmas Digitales — <span id="firmas-fecha-titulo" class="text-indigo-300"></span></h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Generá un enlace único por empleado. Válido por 30 minutos.</p>
+                <h3 class="font-bold text-white text-sm"><i class="fa-solid fa-signature text-indigo-400 mr-2"></i> Firmas Digitales â€” <span id="firmas-fecha-titulo" class="text-indigo-300"></span></h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">GenerÃ¡ un enlace Ãºnico por empleado. VÃ¡lido por 30 minutos.</p>
             </div>
            <button onclick="cerrarModalFirmas()" class="text-slate-400 hover:text-white p-1" title="Cerrar"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
@@ -1798,7 +1765,7 @@
                     <h3 class="font-bold text-white text-sm flex items-center">
                         <i class="fa-solid fa-building-circle-plus text-indigo-400 mr-2"></i> Registrar Nueva Empresa
                     </h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Indique solo RIF y Razón Social. El resto de parámetros se completa al activar.</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Indique solo RIF y RazÃ³n Social. El resto de parÃ¡metros se completa al activar.</p>
                 </div>
                 <button onclick="closeModal('modal-nueva-empresa')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -1808,7 +1775,7 @@
                     <input type="text" id="nueva-empresa-rif" placeholder="Ej: J-50088879-1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500 font-mono">
                 </div>
                 <div>
-                    <label class="text-[11px] font-semibold text-slate-400 block mb-1">Razón Social / Nombre Comercial <span class="text-rose-400">*</span></label>
+                    <label class="text-[11px] font-semibold text-slate-400 block mb-1">RazÃ³n Social / Nombre Comercial <span class="text-rose-400">*</span></label>
                     <input type="text" id="nueva-empresa-nombre" placeholder="Ej: GRUPO EMPRESARIAL C.A." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500">
                 </div>
                 <div>
@@ -1845,11 +1812,9 @@
     </div> <!-- FIN APP WRAPPER -->
 
     <!-- ============================================================
-         CARGA DE MÓDULOS JS (ORDEN DE DEPENDENCIA ESTRICTO)
+         CARGA DE MÃ“DULOS JS (ORDEN DE DEPENDENCIA ESTRICTO)
          ============================================================ -->
     <script src="js/config.js"></script>
-    <script src="js/demo_client.js"></script>
-    <script src="js/db_schema.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/state.js"></script>
     <script src="js/auth.js"></script>
@@ -1877,7 +1842,7 @@
                     <h3 class="font-bold text-white text-sm flex items-center">
                         <i class="fa-solid fa-pen-to-square text-indigo-400 mr-2"></i> Editar Empresa
                     </h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Corrija el nombre o el RIF si se registró con un error.</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Corrija el nombre o el RIF si se registrÃ³ con un error.</p>
                 </div>
                 <button onclick="closeModal('modal-editar-empresa')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -1888,7 +1853,7 @@
                     <input type="text" id="editar-empresa-rif" placeholder="Ej: J-50088879-1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500 font-mono">
                 </div>
                 <div>
-                    <label class="text-[11px] font-semibold text-slate-400 block mb-1">Razón Social / Nombre Comercial <span class="text-rose-400">*</span></label>
+                    <label class="text-[11px] font-semibold text-slate-400 block mb-1">RazÃ³n Social / Nombre Comercial <span class="text-rose-400">*</span></label>
                     <input type="text" id="editar-empresa-nombre" placeholder="Ej: GRUPO EMPRESARIAL C.A." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500">
                 </div>
                 <p class="text-[10px] text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
@@ -1911,13 +1876,13 @@
         </div>
     </div>
 
-    <!-- BLOQUEO POR LICENCIA/SUSCRIPCIÓN -->
+    <!-- BLOQUEO POR LICENCIA/SUSCRIPCIÃ“N -->
     <div id="license-block-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-sm hidden items-center justify-center p-6 z-[100]">
         <div class="bg-slate-900 border border-rose-800/60 rounded-2xl p-6 max-w-lg w-full text-center shadow-2xl">
             <div class="w-14 h-14 rounded-full bg-rose-950 border border-rose-800 flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-lock text-rose-400 text-xl"></i></div>
             <h2 class="text-lg font-bold text-white mb-2">Servicio suspendido</h2>
             <p id="license-block-message" class="text-sm text-slate-300 mb-4">Servicio suspendido. Contacte al proveedor.</p>
-            <p class="text-[11px] text-slate-500">Si el sistema no seguirá siendo utilizado, solicite respaldo de su base de datos para sus archivos.</p>
+            <p class="text-[11px] text-slate-500">Si el sistema no seguirÃ¡ siendo utilizado, solicite respaldo de su base de datos para sus archivos.</p>
         </div>
     </div>
 
