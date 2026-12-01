@@ -297,7 +297,7 @@ async function fetchAllData() {
             const hayAdvertencias = !appState.esquemaOk && Array.isArray(appState.esquemaFaltantes) && appState.esquemaFaltantes.length > 0;
             if (!hayAdvertencias) {
                 establecerEstadoConexion('conectado',
-                    appState.parametros.supabase_url ? 'Conectado a Supabase' : 'Conectado (base por defecto)');
+                    (typeof window!=='undefined'&&typeof window.createApiShim==='function'&&!(typeof DEFAULT_SUPABASE_URL!=='undefined'&&DEFAULT_SUPABASE_URL&&/^https?:\/\//i.test(DEFAULT_SUPABASE_URL))) ? 'Conectado a Cloudflare D1' : (appState.parametros.supabase_url ? 'Conectado a Supabase' : 'Conectado (base por defecto)');
             }
         }
     }
