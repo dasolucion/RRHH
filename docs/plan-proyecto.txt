@@ -18,7 +18,7 @@ Tareas
 | 5.2 Runtime/auth | Gerente/Dev | Deploy prod | Login/sesión/cookies OK | 5.1 | COMPLETADO |
 | 5.3 E2E funcional | Usuario+Gerente | Prod auth OK | CRUD, nómina, PDF/TXT, R2, portal validados | 5.2 | COMPLETADO (validado por usuario) |
 | 5.4 Limpieza Cloudflare | Gerente/Dev | 5.3 OK | CDNs locales/self-host, legado Supabase reducido, config final | 5.3 | EN CURSO (legado inerte menor) |
-| 5.4 Hardening código | Gerente/Dev | Deploy estable | Headers seguridad + rate limit login/portal + fix upload firma | 5.3 | COMPLETADO (c57a32e) |
+| 5.4 Hardening código | Gerente/Dev | Deploy estable | Headers seguridad + rate limit login/portal + fix upload firma + _headers | 5.3 | COMPLETADO (c57a32e+) |
 | 5.4 Hardening dashboard | DevOps/Seguridad | Deploy estable | WAF/rate/logs/backups D1-R2/Access | 5.4 | PENDIENTE (requiere decisión) |
 
 Evidencias clave
