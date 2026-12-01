@@ -197,7 +197,7 @@ async function procesarUtilidadesGlobal() {
         detalle_calculo: x
     }));
 
-    const insertado = await safeQuery(supabaseClient.from('utilidades').insert(payloadSupabase).select(), 'insert_utilidades');
+    const insertado = await safeQuery(apiClient.from('utilidades').insert(payloadSupabase).select(), 'insert_utilidades');
     let registrosNuevos = [];
 
     if (insertado && insertado.length > 0) {
@@ -275,7 +275,7 @@ async function eliminarUtilidadesProcesadas(p, f) {
     if (appState.usuarioActual?.rol !== 'master') return showToast('No tiene permisos para eliminar registros', 'error');
     if (!confirm(`¿Eliminar el pago parcial de utilidades del período ${p} con fecha ${f}?`)) return;
 
-    await safeQuery(supabaseClient.from('utilidades').delete().eq('periodo', p).eq('fecha_pago', f), 'delete_utilidades');
+    await safeQuery(apiClient.from('utilidades').delete().eq('periodo', p).eq('fecha_pago', f), 'delete_utilidades');
 
     const antes = appState.utilidades.length;
     appState.utilidades = appState.utilidades.filter(u => !(String(u.periodo) === String(p) && String(u.fecha_pago) === String(f)));

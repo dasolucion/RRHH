@@ -40,7 +40,7 @@ async function cargarArchivosExpediente(empId) {
     const tbody = gId('tabla-expediente-body');
     tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4 text-slate-500">Cargando documentos...</td></tr>';
     
-    const { data, error } = await supabaseClient
+    const { data, error } = await apiClient
         .from('expediente_documentos')
         .select('*')
         .eq('empleado_id', empId)
@@ -108,16 +108,16 @@ async function subirDocumentoExpediente() {
     const sanitized = nombreDescriptivo.replace(/[^a-zA-Z0-9]/g, '_');
     const filePath = `${empleadoExpedienteActual.id}/${Date.now()}_${sanitized}.${file.name.split('.').pop()}`;
     
-    const { error: uploadError } = await supabaseClient.storage
+    const { error: uploadError } = await apiClient.storage
         .from('expediente')
         .upload(filePath, file);
     
     if (uploadError) return showToast('Error al subir: ' + uploadError.message, 'error');
     
-    const { data: urlData } = supabaseClient.storage.from('expediente').getPublicUrl(filePath);
+    const { data: urlData } = apiClient.storage.from('expediente').getPublicUrl(filePath);
     
     // Registrar en la tabla
-    const { error: dbError } = await supabaseClient.from('expediente_documentos').insert([{
+    const { error: dbError } = await apiClient.from('expediente_documentos').insert([{
         empleado_id: empleadoExpedienteActual.id,
         tipo_documento: tipo,
         nombre_descriptivo: nombreDescriptivo,
@@ -136,7 +136,7 @@ async function subirDocumentoExpediente() {
 }
 
 async function toggleVisibilidadDocumento(docId, nuevoEstado) {
-    await supabaseClient.from('expediente_documentos').update({ visible_empleado: nuevoEstado }).eq('id', docId);
+    await apiClient.from('expediente_documentos').update({ visible_empleado: nuevoEstado }).eq('id', docId);
     showToast(nuevoEstado ? 'Visible al empleado' : 'Oculto al empleado');
     await cargarArchivosExpediente(empleadoExpedienteActual.id);
 }
@@ -146,9 +146,9 @@ async function eliminarDocumentoExpediente(docId, urlArchivo) {
     
     // Extraer el path del archivo desde la URL
     const path = urlArchivo.split('/expediente/')[1];
-    if (path) await supabaseClient.storage.from('expediente').remove([decodeURIComponent(path)]);
+    if (path) await apiClient.storage.from('expediente').remove([decodeURIComponent(path)]);
     
-    await supabaseClient.from('expediente_documentos').delete().eq('id', docId);
+    await apiClient.from('expediente_documentos').delete().eq('id', docId);
     showToast('Documento eliminado');
     await cargarArchivosExpediente(empleadoExpedienteActual.id);
 }

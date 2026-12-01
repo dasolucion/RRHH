@@ -98,7 +98,7 @@
     </div>
 
     <script>
-        const supabaseClient = window.createApiShim();
+        const apiClient = window.createApiShim();
 
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('t');
@@ -119,11 +119,11 @@
                 if (!sres.ok) { document.getElementById('loading').classList.add('hidden'); document.getElementById('error-screen').classList.remove('hidden'); return; }
             } catch(e) { document.getElementById('loading').classList.add('hidden'); document.getElementById('error-screen').classList.remove('hidden'); return; }
             // 1. Obtener valor UT
-            const { data: params } = await supabaseClient.from('parametros_config').select('valor_ut').eq('id', 1).maybeSingle();
+            const { data: params } = await apiClient.from('parametros_config').select('valor_ut').eq('id', 1).maybeSingle();
             if (params && params.valor_ut) valorUT = Number(params.valor_ut);
 
             // 2. Validar token
-            const { data: sol, error } = await supabaseClient
+            const { data: sol, error } = await apiClient
                 .from('solicitudes_ari')
                 .select('*')
                 .eq('token', token)
@@ -146,7 +146,7 @@
             solicitudActual = sol;
 
             // 3. Obtener Empleado
-            const { data: emp } = await supabaseClient.from('empleados').select('*').eq('id', sol.empleado_id).single();
+            const { data: emp } = await apiClient.from('empleados').select('*').eq('id', sol.empleado_id).single();
             if (!emp) return;
             
             empleadoActual = emp;
@@ -239,8 +239,8 @@
                 valor_ut_aplicado: valorUT
             };
 
-            // 6. Guardar en Supabase (Solicitud)
-            const { error: errSol } = await supabaseClient.from('solicitudes_ari').update({
+            // 6. Guardar solicitud
+            const { error: errSol } = await apiClient.from('solicitudes_ari').update({
                 usado: true,
                 fecha_completado: new Date().toISOString(),
                 datos_declaracion: datosDeclaracion
@@ -253,8 +253,8 @@
                 return;
             }
 
-            // 7. Guardar en Supabase (Empleado)
-            await supabaseClient.from('empleados').update({
+            // 7. Guardar empleado
+            await apiClient.from('empleados').update({
                 islr_porcentaje: porcentajeRetencion
             }).eq('id', empleadoActual.id);
 

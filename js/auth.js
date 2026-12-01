@@ -92,7 +92,7 @@ async function iniciarSistemaAutenticado() {
         .filter(e => e && e.rif && (!appState.multiempresaActivo || e.id));
 
     if (appState.modoDatos === 'db' && appState.multiempresaActivo && empresasValidas.length === 0) {
-        if (typeof showToast === 'function') showToast('No hay empresas visibles en la base de datos. Ejecute SQL-FIX-EMPRESAS.sql en Supabase.', 'error');
+        if (typeof showToast === 'function') showToast('No hay empresas visibles en la base de datos.', 'error');
     }
 
     // Si sólo queda una empresa válida y la activa era una empresa local antigua,

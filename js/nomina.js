@@ -40,7 +40,7 @@ async function guardarBorradorNominaEnNube(mostrarAlerta = false) {
 
     const prenominaData = { id: 1, fecha_pago: f, tasa_bcv: t, salario_minimo: sM, lunes: lun, filas: filas, updated_at: new Date().toISOString() };
 
-    await safeQuery(supabaseClient.from('prenomina_borrador').upsert([prenominaData]), 'upsert_prenomina');
+    await safeQuery(apiClient.from('prenomina_borrador').upsert([prenominaData]), 'upsert_prenomina');
     lsSet('nomina_borrador_global', JSON.stringify(prenominaData));
 
     const badge = gId('txt-ultima-prenomina');
@@ -56,7 +56,7 @@ async function cargarBorradorParaFechaActual() {
 }
 
 async function cargarBorradorDesdeNube() {
-    const data = await safeQuery(supabaseClient.from('prenomina_borrador').select('*').eq('id', 1).maybeSingle(), 'fetch_prenomina');
+    const data = await safeQuery(apiClient.from('prenomina_borrador').select('*').eq('id', 1).maybeSingle(), 'fetch_prenomina');
     if (data && data.filas) {
         lsSet('nomina_borrador_global', JSON.stringify(data));
         return data;
@@ -70,7 +70,7 @@ async function cargarBorradorDesdeNube() {
 
 async function limpiarBorradorNomina() {
     if (!confirm('¿Desea restablecer todos los valores de la pre-nómina a cero?')) return;
-    await safeQuery(supabaseClient.from('prenomina_borrador').delete().eq('id', 1), 'delete_prenomina');
+    await safeQuery(apiClient.from('prenomina_borrador').delete().eq('id', 1), 'delete_prenomina');
     lsRemove('nomina_borrador_global');
     renderTablaNominaEditable();
     showToast('Valores de pre-nómina restablecidos');
@@ -330,7 +330,7 @@ async function procesarNominaGlobal() {
     }
 
       // ⚡ AQUÍ ESTÁ LA CORRECCIÓN: Validar si Supabase devuelve error
-       const { error: insertError } = await supabaseClient.from('nominas').insert(regs);
+       const { error: insertError } = await apiClient.from('nominas').insert(regs);
     
     if (insertError) {
         console.error('Error al insertar nómina:', insertError);
@@ -352,7 +352,7 @@ async function procesarNominaGlobal() {
         showToast(`Nómina guardada con ajustes: ${advertencias.join(' | ')}`, 'error');
     }
 
-    await safeQuery(supabaseClient.from('prenomina_borrador').delete().eq('id', 1), 'clear_prenomina');
+    await safeQuery(apiClient.from('prenomina_borrador').delete().eq('id', 1), 'clear_prenomina');
     lsRemove('nomina_borrador_global');
 
     const [yStr, mStr, dStr] = f.split('-');
@@ -365,7 +365,7 @@ async function procesarNominaGlobal() {
             bono_alimentacion: Number(e.bono_alimentacion) || 0,
             subsidio: Number(e.otros_ingresos) || 0
         }));
-        try { await supabaseClient.from('historico_salarios').upsert(salariosFinMes, { onConflict: 'empleado_id,mes' }); } catch (e) {}
+        try { await apiClient.from('historico_salarios').upsert(salariosFinMes, { onConflict: 'empleado_id,mes' }); } catch (e) {}
     }
 
     showToast('Nómina procesada definitivamente con éxito');
@@ -522,13 +522,13 @@ async function eliminarNominaProcesada(f) {
         const emp = appState.empleados.find(e => String(e.id) === empId);
         if (emp) {
             empReintegros.push(
-                supabaseClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id)
+                apiClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id)
             );
         }
     }
 
     if (empReintegros.length > 0) await Promise.all(empReintegros);
-    await supabaseClient.from('nominas').delete().eq('fecha_pago', f);
+    await apiClient.from('nominas').delete().eq('fecha_pago', f);
     showToast('Nómina eliminada y préstamos reintegrados');
     if (typeof fetchAllData === 'function') fetchAllData();
 }
@@ -817,7 +817,7 @@ async function abrirModalFirmas(fechaPago) {
     gId('tabla-firmas-body').innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Cargando estados...</td></tr>';
     openModal('modal-gestion-firmas');
 
-    const { data: firmasExistentes } = await supabaseClient
+    const { data: firmasExistentes } = await apiClient
         .from('firmas_recibos')
         .select('*')
         .eq('tipo_documento', 'nomina')
@@ -892,7 +892,7 @@ async function generarEnlaceIndividual(nominaId, empleadoId, tipoDoc = 'nomina',
     const token = generarUUID();
     const periodo = periodoLabel || formatearPeriodoNomina(firmaFechaActual);
 
-    const { error } = await supabaseClient.from('firmas_recibos').insert([{
+    const { error } = await apiClient.from('firmas_recibos').insert([{
         token: token,
         documento_id: nominaId,
         empleado_id: empleadoId,
@@ -904,7 +904,7 @@ async function generarEnlaceIndividual(nominaId, empleadoId, tipoDoc = 'nomina',
     }]);
 
     if (error) {
-        console.error('Error Supabase:', error);
+        console.error('Error base de datos:', error);
         return showToast('Error al generar enlace: ' + error.message, 'error');
     }
     showToast('Enlace generado (válido 30 min)');
@@ -955,7 +955,7 @@ async function anularEnlaceFirma(token) {
     console.log('[Anular] Token recibido:', token);
     
     // 1. Buscar la firma
-    const { data: firma, error: errFirma } = await supabaseClient
+    const { data: firma, error: errFirma } = await apiClient
         .from('firmas_recibos')
         .select('*')
         .eq('token', token)
@@ -983,7 +983,7 @@ async function anularEnlaceFirma(token) {
         fechaPagoRecarga = null; // Se recarga con abrirModalFirmaPrestamo(firma.periodo_nomina)
     } else if (!fechaPagoRecarga || !appState.nominas.find(n => n.fecha_pago === fechaPagoRecarga)) {
         // Fallback: buscar en nominas por documento_id
-        const { data: nom } = await supabaseClient
+        const { data: nom } = await apiClient
             .from('nominas')
             .select('fecha_pago')
             .eq('id', firma.documento_id)
@@ -997,9 +997,9 @@ async function anularEnlaceFirma(token) {
         try {
             const path = firma.url_pdf_firmado.split('/expediente/')[1];
             if (path) {
-                await supabaseClient.storage.from('expediente').remove([decodeURIComponent(path)]);
+                await apiClient.storage.from('expediente').remove([decodeURIComponent(path)]);
             }
-            await supabaseClient
+            await apiClient
                 .from('expediente_documentos')
                 .delete()
                 .eq('empleado_id', firma.empleado_id)
@@ -1009,7 +1009,7 @@ async function anularEnlaceFirma(token) {
     }
 
     // 4. Borrar la fila del token — CON manejo de error visible
-    const { error: delError, count } = await supabaseClient
+    const { error: delError, count } = await apiClient
         .from('firmas_recibos')
         .delete()
         .eq('token', token);
@@ -1036,7 +1036,7 @@ async function anularEnlaceFirma(token) {
 }
 async function generarTodosEnlacesFaltantes() {
     const regs = appState.nominas.filter(n => n.fecha_pago === firmaFechaActual);
-    const { data: existentes } = await supabaseClient
+    const { data: existentes } = await apiClient
         .from('firmas_recibos')
         .select('documento_id')
         .eq('tipo_documento', 'nomina')
@@ -1063,7 +1063,7 @@ async function abrirJustificativoFalta(empId) {
     const fechaFalta = prompt('Fecha de la falta (YYYY-MM-DD):', new Date().toISOString().split('T')[0]);
     if (!fechaFalta) return;
     
-    const { error } = await supabaseClient.from('justificativos_faltas').insert([{
+    const { error } = await apiClient.from('justificativos_faltas').insert([{
         empleado_id: empId,
         fecha_falta: fechaFalta,
         motivo: motivo
@@ -1110,7 +1110,7 @@ function formatearPeriodoNomina(fechaPago) {
 async function renovarEnlaceFirma(token) {
     if (!confirm('¿Renovar este enlace por 30 minutos más?')) return;
     const nuevaExp = new Date(Date.now() + 30 * 60 * 1000).toISOString();
-    const { error } = await supabaseClient
+    const { error } = await apiClient
         .from('firmas_recibos')
         .update({ expira_en: nuevaExp, estado: 'pendiente' })
         .eq('token', token);
@@ -1154,12 +1154,12 @@ async function abrirModalFirmaGenerico(tipo, docs) {
     const esPrestamo = tipo === 'prestamo';
 
     const { data: firmasExistentes } = esPrestamo
-        ? await supabaseClient
+        ? await apiClient
             .from('firmas_recibos')
             .select('*')
             .eq('tipo_documento', tipo)
             .in('periodo_nomina', docs.map(d => String(d.id)))
-        : await supabaseClient
+        : await apiClient
             .from('firmas_recibos')
             .select('*')
             .eq('tipo_documento', tipo)
@@ -1221,7 +1221,7 @@ async function generarEnlaceGenerico(tipo, docId) {
         fecha_emision: new Date().toISOString()
     };
 
-    const { error } = await supabaseClient.from('firmas_recibos').insert([filaFirma]);
+    const { error } = await apiClient.from('firmas_recibos').insert([filaFirma]);
 
     if (error) {
         console.error(error);
@@ -1445,7 +1445,7 @@ async function guardarEdicionNomina() {
             neto_usd: r._new_netoU, neto_bs: r._new_netoB
         };
         
-        await supabaseClient.from('nominas').update(updateData).eq('id', r.id);
+        await apiClient.from('nominas').update(updateData).eq('id', r.id);
 
         if (prDiff !== 0) {
             const lote = (typeof obtenerLoteNominaUUID === 'function') ? obtenerLoteNominaUUID(r) : null;
@@ -1470,7 +1470,7 @@ async function guardarEdicionNomina() {
                 if (emp) {
                     const nuevoSaldo = Math.max(0, (Number(emp.saldo_prestamo) || 0) - prDiff);
                     emp.saldo_prestamo = nuevoSaldo;
-                    empUpdates.push(supabaseClient.from('empleados').update({ saldo_prestamo: nuevoSaldo }).eq('id', emp.id));
+                    empUpdates.push(apiClient.from('empleados').update({ saldo_prestamo: nuevoSaldo }).eq('id', emp.id));
                 }
             }
             r.prestamos = r._new_pr;

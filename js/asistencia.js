@@ -1,7 +1,7 @@
 /* ============================================================
    js/asistencia.js
    Integración con el dispositivo Dahua. Lee `asistencia_registros`
-   en Supabase y calcula los días faltantes en la nómina.
+   en la base de datos y calcula los días faltantes en la nómina.
    ============================================================ */
 
 async function aplicarAsistenciaANomina() {
@@ -29,7 +29,7 @@ async function aplicarAsistenciaANomina() {
 
     showToast(`Leyendo asistencia del ${isoIni} al ${isoFin}...`);
 
-    const { data: asistencia, error } = await supabaseClient
+    const { data: asistencia, error } = await apiClient
         .from('asistencia_registros')
         .select('device_user_id, cedula, fecha_hora, tipo')
         .gte('fecha_hora', isoIni + 'T00:00:00')
@@ -37,10 +37,10 @@ async function aplicarAsistenciaANomina() {
 
     if (error) {
         console.error('Error leyendo asistencia:', error);
-        return showToast('Error al leer asistencia de Supabase', 'error');
+        return showToast('Error al leer asistencia de la base de datos', 'error');
     }
 
-    const { data: justificativos } = await supabaseClient
+    const { data: justificativos } = await apiClient
         .from('justificativos_faltas')
         .select('empleado_id, fecha_falta')
         .gte('fecha_falta', isoIni)
@@ -200,7 +200,7 @@ async function cargarAsistenciaMes(mes, force = false) {
     const isoFin = fechaLocalISO(fin);
     const habiles = diasHabilesEnRango(ini, fin);
 
-    const { data: registros, error } = await supabaseClient
+    const { data: registros, error } = await apiClient
         .from('asistencia_registros')
         .select('device_user_id, cedula, fecha_hora, tipo')
         .gte('fecha_hora', isoIni + 'T00:00:00')
@@ -209,11 +209,11 @@ async function cargarAsistenciaMes(mes, force = false) {
 
     if (error) {
         console.error('Error leyendo asistencia:', error);
-        showToast('Error al leer asistencia de Supabase', 'error');
+        showToast('Error al leer asistencia de la base de datos', 'error');
         return null;
     }
 
-    const { data: justificativos } = await supabaseClient
+    const { data: justificativos } = await apiClient
         .from('justificativos_faltas')
         .select('id, empleado_id, fecha_falta, motivo')
         .gte('fecha_falta', isoIni)
@@ -493,7 +493,7 @@ async function guardarJustificativoFalta() {
     if (!empId || !fecha) return showToast('Indique la fecha de la falta', 'error');
     if (!motivo) return showToast('Indique el motivo del justificativo', 'error');
 
-    const { error } = await supabaseClient.from('justificativos_faltas').insert([{
+    const { error } = await apiClient.from('justificativos_faltas').insert([{
         empleado_id: parseInt(empId),
         fecha_falta: fecha,
         motivo: motivo
@@ -516,7 +516,7 @@ async function quitarJustificativoAsistencia(justId) {
     }
     if (!confirm('¿Quitar este justificativo? La falta volverá a contar.')) return;
 
-    const { error } = await supabaseClient.from('justificativos_faltas').delete().eq('id', justId);
+    const { error } = await apiClient.from('justificativos_faltas').delete().eq('id', justId);
     if (error) return showToast('Error al quitar justificativo: ' + error.message, 'error');
 
     await cargarAsistenciaMes(_asistMesCache, true);
@@ -766,7 +766,7 @@ async function _asistRegistrosExistentes(desde, hasta) {
     let from = 0;
 
     while (true) {
-        const { data, error } = await supabaseClient
+        const { data, error } = await apiClient
             .from('asistencia_registros')
             .select('id, device_user_id, fecha_hora')
             .gte('fecha_hora', desde + 'T00:00:00')
@@ -871,7 +871,7 @@ async function confirmarImportacionAsistencia() {
 
         for (let i = 0; i < aInsertar.length; i += lote) {
             const batch = aInsertar.slice(i, i + lote);
-            const { error } = await supabaseClient.from('asistencia_registros').insert(batch);
+            const { error } = await apiClient.from('asistencia_registros').insert(batch);
             if (error) throw new Error(`Error al guardar (lote ${Math.floor(i / lote) + 1}): ${error.message}`);
 
             insertadas += batch.length;

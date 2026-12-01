@@ -18,7 +18,7 @@
     <div id="portal" class="max-w-2xl mx-auto hidden"></div>
 
     <script>
-        const supabaseClient = window.createApiShim();
+        const apiClient = window.createApiShim();
 
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('t');
@@ -52,7 +52,7 @@
             }
 
             // 1. Buscar token
-            const { data: tokenData, error: tokenError } = await supabaseClient
+            const { data: tokenData, error: tokenError } = await apiClient
                 .from('tokens_portal_empleado')
                 .select('*')
                 .eq('token', token)
@@ -81,7 +81,7 @@
             }
 
             // 2. Buscar empleado manualmente
-            const { data: empData } = await supabaseClient
+            const { data: empData } = await apiClient
                 .from('empleados')
                 .select('*')
                 .eq('id', tokenData.empleado_id)
@@ -99,9 +99,9 @@
             }
 
             const emp = empData;
-            await supabaseClient.from('tokens_portal_empleado').update({ last_access: new Date().toISOString() }).eq('token', token);
+            await apiClient.from('tokens_portal_empleado').update({ last_access: new Date().toISOString() }).eq('token', token);
 
-            const { data: pendientes } = await supabaseClient
+            const { data: pendientes } = await apiClient
                 .from('firmas_recibos')
                 .select('*')
                 .eq('empleado_id', emp.id)
@@ -114,7 +114,7 @@
                 const idsPrestamo = pendientes.filter(p => p.tipo_documento === 'prestamo' && p.periodo_nomina).map(p => p.periodo_nomina);
                 if (idsPrestamo.length > 0) {
                     try {
-                        const { data: ps } = await supabaseClient
+                        const { data: ps } = await apiClient
                             .from('prestamos_anticipos')
                             .select('id, tipo, monto_total, fecha_otorgamiento')
                             .in('id', idsPrestamo);
@@ -204,7 +204,7 @@ function mostrarPantallaBloqueo(emp, pendientes, prestamosMap = {}) {
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('portal').classList.remove('hidden');
 
-            const { data: docs } = await supabaseClient
+            const { data: docs } = await apiClient
                 .from('expediente_documentos')
                 .select('*')
                 .eq('empleado_id', emp.id)

@@ -219,7 +219,7 @@ function _sqlIdent(name) { return `"${String(name).replace(/"/g, '""')}"`; }
 
 function generarSqlEsquemaCompleto() {
     const lines = [];
-    lines.push('-- Esquema base del sistema (generado). Ejecutar en Supabase SQL Editor.');
+    lines.push('-- Esquema base del sistema (generado). Ejecutar en la base de datos SQL Editor.');
     lines.push('-- Nota: revisa tipos/constraints según tu política; este script es idempotente en lo posible.');
     lines.push('');
     for (const [table, def] of Object.entries(DB_SCHEMA_EXPECTED)) {
@@ -257,12 +257,12 @@ WHERE NOT EXISTS (SELECT 1 FROM public."usuarios" WHERE usuario = 'master');`);
 function generarSqlMultiEmpresa() {
     const L = [];
     L.push('-- ============================================================');
-    L.push('-- SCRIPT SQL — MULTIEMPRESA (mismo proyecto Supabase / misma base)');
+    L.push('-- SCRIPT SQL — MULTIEMPRESA (misma base Cloudflare D1 / misma base)');
     L.push('-- Generado para: sistema RRHH / Nómina (esquema base compartido).');
     L.push('-- Objetivo: habilitar varias empresas operando con empresa_id');
     L.push('-- dentro de la MISMA base de datos del proyecto Supabase.');
     L.push('--');
-    L.push('-- NOTA: ejecutar en Supabase → SQL Editor → proyecto correspondiente,');
+    L.push('-- NOTA: ejecutar en Cloudflare D1 → proyecto correspondiente,');
     L.push('--       luego volver a "Verificar esquema" y conectar.');
     L.push('-- ============================================================');
     L.push('');
@@ -317,7 +317,7 @@ function generarSqlMultiEmpresa() {
 async function verificarEsquemaDb() {
     const faltantes = [];
     const errores = [];
-    if (!supabaseClient || esModoDemoActivo && esModoDemoActivo()) {
+    if (!apiClient || esModoDemoActivo && esModoDemoActivo()) {
         return { ok: false, faltantes: ['Modo demo: no hay conexión a base de datos'], errores: [] };
     }
     const cred = (typeof _obtenerCredencialesDb === 'function')

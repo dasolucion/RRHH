@@ -97,11 +97,11 @@ async function cargarPrestamosYAbonos(force = false) {
 
     const [pres, abonos] = await Promise.all([
         safeQuery(
-            supabaseClient.from('prestamos_anticipos').select('*').order('fecha_otorgamiento', { ascending: false }),
+            apiClient.from('prestamos_anticipos').select('*').order('fecha_otorgamiento', { ascending: false }),
             'prestamos_anticipos'
         ),
         safeQuery(
-            supabaseClient.from('prestamos_abonos').select('*').order('fecha_pago', { ascending: false }),
+            apiClient.from('prestamos_abonos').select('*').order('fecha_pago', { ascending: false }),
             'prestamos_abonos'
         )
     ]);
@@ -140,7 +140,7 @@ async function migrarSaldoLegadoEmpleado(empId) {
     };
 
     const insertado = await safeQuery(
-        supabaseClient.from('prestamos_anticipos').insert([fila]).select(),
+        apiClient.from('prestamos_anticipos').insert([fila]).select(),
         'migrar_saldo_legado'
     );
 
@@ -193,7 +193,7 @@ async function migrarSaldosInicialesTodos() {
     if (filas.length === 0) return { creados: 0 };
 
     const insertados = await safeQuery(
-        supabaseClient.from('prestamos_anticipos').insert(filas).select(),
+        apiClient.from('prestamos_anticipos').insert(filas).select(),
         'migrar_saldos_iniciales'
     );
 
@@ -222,7 +222,7 @@ async function sincronizarSaldoEmpleado(empId) {
     const nuevoSaldo = saldoPrestamosEmpleado(empId);
     emp.saldo_prestamo = nuevoSaldo;
     await safeQuery(
-        supabaseClient.from('empleados').update({ saldo_prestamo: nuevoSaldo }).eq('id', empId),
+        apiClient.from('empleados').update({ saldo_prestamo: nuevoSaldo }).eq('id', empId),
         'sync_saldo_prestamo'
     );
 }
@@ -340,7 +340,7 @@ async function guardarNuevoPrestamo() {
     };
 
     const insertado = await safeQuery(
-        supabaseClient.from('prestamos_anticipos').insert([fila]).select(),
+        apiClient.from('prestamos_anticipos').insert([fila]).select(),
         'insert_prestamo_anticipo'
     );
 
@@ -348,7 +348,7 @@ async function guardarNuevoPrestamo() {
     if (!Array.isArray(appState.prestamos)) appState.prestamos = [];
     appState.prestamos.unshift(registro);
 
-    // Solo sincronizamos el saldo si el préstamo quedó realmente en Supabase.
+    // Solo sincronizamos el saldo si el préstamo quedó realmente en la base de datos.
     if (!registro._local) await sincronizarSaldoEmpleado(empId);
     persistirPrestamosLocal();
 
@@ -466,7 +466,7 @@ function abrirModalAbono(prestamoId) {
 
     const p = (appState.prestamos || []).find(x => String(x.id) === String(prestamoId));
     if (!p) return showToast('Préstamo no encontrado', 'error');
-    if (p._local) return showToast('Este préstamo aún no está sincronizado con Supabase. Use "Sincronizar" antes de abonar.', 'error');
+    if (p._local) return showToast('Este préstamo aún no está sincronizado con la base de datos. Use "Sincronizar" antes de abonar.', 'error');
 
     const emp = appState.empleados.find(e => String(e.id) === String(p.empleado_id));
     const saldo = Math.max(0, Number(p.saldo_pendiente) || 0);
@@ -492,7 +492,7 @@ async function guardarAbonoPrestamo() {
 
     const p = (appState.prestamos || []).find(x => String(x.id) === String(prestamoId));
     if (!p) return showToast('Préstamo no encontrado', 'error');
-    if (p._local) return showToast('Este préstamo aún no está sincronizado con Supabase. No se puede abonar todavía.', 'error');
+    if (p._local) return showToast('Este préstamo aún no está sincronizado con la base de datos. No se puede abonar todavía.', 'error');
     if (monto <= 0) return showToast('El monto del abono debe ser mayor a 0', 'error');
     if (!fecha) return showToast('Indique la fecha del abono', 'error');
 
@@ -512,14 +512,14 @@ async function guardarAbonoPrestamo() {
     };
 
     const insertado = await safeQuery(
-        supabaseClient.from('prestamos_abonos').insert([abono]).select(),
+        apiClient.from('prestamos_abonos').insert([abono]).select(),
         'insert_abono_prestamo'
     );
     const registro = (insertado && insertado[0]) ? insertado[0] : null;
 
     // Si el abono no se pudo guardar, NO se toca el saldo del préstamo.
     if (!registro) {
-        return showToast('No se pudo guardar el abono en Supabase. El saldo del préstamo no fue modificado.', 'error');
+        return showToast('No se pudo guardar el abono en la base de datos. El saldo del préstamo no fue modificado.', 'error');
     }
 
     if (!Array.isArray(appState.prestamosAbonos)) appState.prestamosAbonos = [];
@@ -530,7 +530,7 @@ async function guardarAbonoPrestamo() {
     p.estado = p.saldo_pendiente <= 0.009 ? 'pagado' : 'activo';
 
     await safeQuery(
-        supabaseClient.from('prestamos_anticipos').update({
+        apiClient.from('prestamos_anticipos').update({
             monto_abonado: p.monto_abonado,
             saldo_pendiente: p.saldo_pendiente,
             estado: p.estado
@@ -560,7 +560,7 @@ async function eliminarAbonoPrestamo(abonoId) {
     }
     if (!confirm(`¿Eliminar el abono de $${Number(a.monto || 0).toFixed(2)} del ${a.fecha_pago}?`)) return;
 
-    await safeQuery(supabaseClient.from('prestamos_abonos').delete().eq('id', abonoId), 'delete_abono_prestamo');
+    await safeQuery(apiClient.from('prestamos_abonos').delete().eq('id', abonoId), 'delete_abono_prestamo');
 
     const p = (appState.prestamos || []).find(x => String(x.id) === String(a.prestamo_id));
     if (p) {
@@ -568,7 +568,7 @@ async function eliminarAbonoPrestamo(abonoId) {
         p.saldo_pendiente = (Number(p.saldo_pendiente) || 0) + Number(a.monto || 0);
         p.estado = 'activo';
         await safeQuery(
-            supabaseClient.from('prestamos_anticipos').update({
+            apiClient.from('prestamos_anticipos').update({
                 monto_abonado: p.monto_abonado,
                 saldo_pendiente: p.saldo_pendiente,
                 estado: p.estado
@@ -623,7 +623,7 @@ async function aplicarAbonosNomina(regs, loteUUID, tasa, fechaPago) {
             const emp = appState.empleados.find(e => String(e.id) === String(empId));
             if (emp) {
                 emp.saldo_prestamo = Math.max(0, (Number(emp.saldo_prestamo) || 0) - pr);
-                updates.push(supabaseClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id));
+                updates.push(apiClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id));
             }
             continue;
         }
@@ -648,7 +648,7 @@ async function aplicarAbonosNomina(regs, loteUUID, tasa, fechaPago) {
             p.saldo_pendiente = Math.max(0, saldo - monto);
             p.estado = p.saldo_pendiente <= 0.009 ? 'pagado' : 'activo';
 
-            updates.push(supabaseClient.from('prestamos_anticipos').update({
+            updates.push(apiClient.from('prestamos_anticipos').update({
                 monto_abonado: p.monto_abonado,
                 saldo_pendiente: p.saldo_pendiente,
                 estado: p.estado
@@ -661,14 +661,14 @@ async function aplicarAbonosNomina(regs, loteUUID, tasa, fechaPago) {
         const emp = appState.empleados.find(e => String(e.id) === String(empId));
         if (emp) {
             emp.saldo_prestamo = saldoPrestamosEmpleado(empId);
-            updates.push(supabaseClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id));
+            updates.push(apiClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id));
             empsTocados.add(String(empId));
         }
     }
 
     if (abonos.length > 0) {
         const insertados = await safeQuery(
-            supabaseClient.from('prestamos_abonos').insert(abonos).select(),
+            apiClient.from('prestamos_abonos').insert(abonos).select(),
             'insert_abonos_nomina'
         );
         if (Array.isArray(insertados) && insertados.length > 0) {
@@ -708,7 +708,7 @@ async function revertirAbonosNomina(nomina, empId = null) {
 
     const ids = abonos.map(a => a.id);
     await safeQuery(
-        supabaseClient.from('prestamos_abonos').delete().in('id', ids),
+        apiClient.from('prestamos_abonos').delete().in('id', ids),
         'delete_abonos_nomina'
     );
 
@@ -722,7 +722,7 @@ async function revertirAbonosNomina(nomina, empId = null) {
         p.monto_abonado = Math.max(0, (Number(p.monto_abonado) || 0) - monto);
         p.saldo_pendiente = (Number(p.saldo_pendiente) || 0) + monto;
         p.estado = p.saldo_pendiente <= 0.009 ? 'pagado' : 'activo';
-        updates.push(supabaseClient.from('prestamos_anticipos').update({
+        updates.push(apiClient.from('prestamos_anticipos').update({
             monto_abonado: p.monto_abonado,
             saldo_pendiente: p.saldo_pendiente,
             estado: p.estado
@@ -734,7 +734,7 @@ async function revertirAbonosNomina(nomina, empId = null) {
         const emp = appState.empleados.find(e => String(e.id) === empId);
         if (emp) {
             emp.saldo_prestamo = saldoPrestamosEmpleado(empId);
-            updates.push(supabaseClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id));
+            updates.push(apiClient.from('empleados').update({ saldo_prestamo: emp.saldo_prestamo }).eq('id', emp.id));
         }
     }
 
@@ -1002,7 +1002,7 @@ async function abrirModalFirmaPrestamo(prestamoId) {
     }
     const p = (appState.prestamos || []).find(x => String(x.id) === String(prestamoId));
     if (!p) return showToast('Préstamo no encontrado', 'error');
-    if (p._local) return showToast('Este préstamo aún no está sincronizado con Supabase. Sincronice antes de firmar.', 'error');
+    if (p._local) return showToast('Este préstamo aún no está sincronizado con la base de datos. Sincronice antes de firmar.', 'error');
 
     const emp = appState.empleados.find(e => String(e.id) === String(p.empleado_id));
     if (!emp) return showToast('Empleado no encontrado', 'error');

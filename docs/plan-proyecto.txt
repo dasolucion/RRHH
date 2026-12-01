@@ -9,7 +9,7 @@ Hitos / Criterios
 - H2 Frontend/deploy Cloudflare desde rama update: COMPLETADO (5.1 merge a update, prod dc01497d/b5c1ce48/...).
 - H3 Auth/runtime: COMPLETADO (5.2, login API cookie, /api/auth/*, sessionSecret OK).
 - H4 E2E funcional: COMPLETADO con validación usuario (5.3: depto/cargo, empleado, nómina/PDF/TXT, expediente R2, portal/tokens).
-- H5 Cierre 100% Cloudflare: EN CURSO (5.4 limpieza CDNs/legado, hardening básico).
+- H5 Cierre 100% Cloudflare: EN CURSO (5.4 self-host JS hecho; queda limpieza legacy mayor + hardening).
 
 Tareas
 | Tarea | Responsable | Entrada | Salida | Dependencia | Estado |
@@ -17,16 +17,16 @@ Tareas
 | 5.1 Frontend deploy desde update | Gerente/Dev | RRHH@update + bocanada-cloudflare | Rama update con D1/R2+shim desplegada | H1 | COMPLETADO |
 | 5.2 Runtime/auth | Gerente/Dev | Deploy prod | Login/sesión/cookies OK | 5.1 | COMPLETADO |
 | 5.3 E2E funcional | Usuario+Gerente | Prod auth OK | CRUD, nómina, PDF/TXT, R2, portal validados | 5.2 | COMPLETADO (validado por usuario) |
-| 5.4 Limpieza Cloudflare | Gerente/Dev | 5.3 OK | CDNs locales, legado Supabase reducido, config final | 5.3 | EN CURSO |
+| 5.4 Limpieza Cloudflare | Gerente/Dev | 5.3 OK | CDNs locales/self-host, legado Supabase reducido, config final | 5.3 | EN CURSO (self-host JS desplegado) |
 | 5.4 Hardening | DevOps/Seguridad | Deploy estable | Checklist WAF/rate/logs/backups/secretos | 5.4 | PENDIENTE |
 
 Evidencias clave
-- Producción: bocanada.pages.dev (branch update, repo dasolucion/RRHH). Deploys: 75f77f29, 6d358eed, etc.
+- Producción: bocanada.pages.dev (branch update, repo dasolucion/RRHH). Último deploy 5.4: c6f186c (self-host JS).
 - D1: bocanada-db (088e894c-e6a9-47bf-b1e8-290104bb00e3). R2: bocanada-expediente.
-- Fixes: auth API login, boolean filter 1/0, portal session, nomina NOT NULL fields, conexion.js syntax.
+- 5.4: xlsx/html2pdf/signature_pad locales; limpieza parcial textos/IDs/alias `apiClient` (compat `supabaseClient` mantenida).
 
 Pendientes / Riesgos
-- Legado supabase en nombres/vars JS (shim) - no dependencia SDK; limpieza mayor requiere refactor controlado.
-- CDNs externos eliminados de HTML (Tailwind/FA locales); verificar rendering.
+- Legado supabase: sin SDK/URL/dependencia activa; quedan nombres de propiedades/vars y alias compat (`supabaseClient`, `supabase_*` en params). Limpieza mayor = refactor controlado.
+- CDNs externos eliminados de HTML (Tailwind/FA/xlsx/html2pdf/signature_pad locales); verificar rendering.
 - Hardening Cloudflare (WAF/rate limits/Access/logs/backups D1/R2) pendiente coordinación.
 - No exponer PII/credenciales; no modificar datos de personal sin instrucción.

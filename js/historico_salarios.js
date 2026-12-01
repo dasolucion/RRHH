@@ -93,7 +93,7 @@ async function guardarHistoricoMeses() {
         subsidio: m.subsidio
     }));
 
-    try { await supabaseClient.from('historico_salarios').upsert(registros, { onConflict: 'empleado_id,mes' }); } catch (e) {}
+    try { await apiClient.from('historico_salarios').upsert(registros, { onConflict: 'empleado_id,mes' }); } catch (e) {}
 
     registros.forEach(r => {
         const idx = appState.historicoSalarios.findIndex(x => String(x.empleado_id) === String(r.empleado_id) && x.mes === r.mes);

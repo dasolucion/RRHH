@@ -11,7 +11,7 @@ let appState = {
     utilidades: [], antiguedad: [], prestaciones: [], historicoSalarios: [],
     anticipos: [], prestamos: [], prestamosAbonos: [],
     tasasMensuales: [], usuarios: [], usuarioActual: null, mesesEditablesActuales: [],
-    rolesPermisos: [], // Matriz de permisos desde Supabase
+    rolesPermisos: [], // Matriz de permisos desde la base de datos
     parametros: {
         nombre_empresa: 'DEMOSTRATIVA',
         rif_empresa: 'J-00000000-0',
@@ -73,7 +73,7 @@ const PERMISOS_COLUMNAS = [
     { key: 'firmar',   label: 'Firmar',   icon: 'fa-signature' }
 ];
 
-// Permisos por defecto por rol (se usan si no hay fila en Supabase)
+// Permisos por defecto por rol (se usan si no hay fila en la base de datos)
 const PERMISOS_DEFAULT_POR_ROL = {
     administrador: {
         dashboard:               { ver: true,  imprimir: true },
@@ -178,7 +178,7 @@ async function guardarFeatureFlagsConfig() {
     appState.features = nuevasFlags;
     lsSet('nomina_features_config', JSON.stringify(nuevasFlags));
     await safeQuery(
-        supabaseClient.from('parametros_config').upsert([{ id: 1, features_config: nuevasFlags }]),
+        apiClient.from('parametros_config').upsert([{ id: 1, features_config: nuevasFlags }]),
         'save_features_config'
     );
     aplicarFeatureFlagsDOM();
@@ -191,7 +191,7 @@ async function guardarFeatureFlagsConfig() {
 
 async function cargarRolesPermisos() {
     try {
-        const { data, error } = await supabaseClient.from('roles_permisos').select('*');
+        const { data, error } = await apiClient.from('roles_permisos').select('*');
         if (error) throw error;
         appState.rolesPermisos = data || [];
         try {
@@ -332,7 +332,7 @@ function cargarCacheLocal() {
         };
         appState.usuarios = Array.isArray(appState.usuarios) && appState.usuarios.length ? appState.usuarios : [...USUARIOS_DEFAULT];
         limpiarEstadoNegocio();
-        if (typeof actualizarClienteSupabase === 'function') actualizarClienteSupabase();
+        if (typeof actualizarClienteApi === 'function') actualizarClienteApi();
         establecerEstadoConexion('conectado', 'Conectado a Cloudflare D1');
         aplicarParametrosEnVista();
         if (typeof renderPanelFeatureFlags === 'function') renderPanelFeatureFlags();
@@ -354,7 +354,7 @@ function cargarCacheLocal() {
             supabase_url: prefillUrl,
             supabase_anon_key: prefillKey
         };
-        // En modo BD el registro de empresas SIEMPRE se carga desde Supabase.
+        // En modo BD el registro de empresas SIEMPRE se carga desde la base de datos.
         // No se restauran empresas de localStorage para evitar "fantasmas" en el login.
         appState.empresas = [];
         appState.empresaActiva = lsGet('nomina_empresa_activa') || rifGuardado || null;
@@ -362,7 +362,7 @@ function cargarCacheLocal() {
         appState.empresaRecienCreada = !!lsGet('nomina_empresa_recien_creada');
         appState.usuarios = [...USUARIOS_DEFAULT];
         limpiarEstadoNegocio();
-        if (typeof actualizarClienteSupabase === 'function') actualizarClienteSupabase();
+        if (typeof actualizarClienteApi === 'function') actualizarClienteApi();
         establecerEstadoConexion('sinverificar', 'Reconectando a base de datos...');
         aplicarParametrosEnVista();
         if (typeof renderPanelFeatureFlags === 'function') renderPanelFeatureFlags();
@@ -387,7 +387,7 @@ function cargarCacheLocal() {
     };
     appState.usuarios = [...USUARIOS_DEFAULT];
 
-    if (typeof actualizarClienteSupabase === 'function') actualizarClienteSupabase();
+    if (typeof actualizarClienteApi === 'function') actualizarClienteApi();
 
     limpiarEstadoNegocio();
     // No cargar datos demo visibles ni caches de BD; mantener demostrativo en blanco
@@ -401,9 +401,9 @@ function cargarCacheLocal() {
 
 function cargarDatosDemoLocal() {
     if (typeof createDemoSupabaseClient !== 'function') return;
-    // Asegurar que supabaseClient sea demo en modo demo
-    if (esModoDemo() && typeof actualizarClienteSupabase === 'function') {
-        actualizarClienteSupabase();
+    // Asegurar que apiClient sea demo en modo demo
+    if (esModoDemo() && typeof actualizarClienteApi === 'function') {
+        actualizarClienteApi();
     }
     const g = (t) => (typeof _demoReadTable === 'function' ? _demoReadTable(t) : []);
     appState.departamentos = g('departamentos');
@@ -517,8 +517,8 @@ function aplicarParametrosEnVista() {
     if (gId('param-riesgo-ivss')) gId('param-riesgo-ivss').value = String(appState.parametros.riesgo_ivss || 9);
     if (gId('param-aplica-lpp')) gId('param-aplica-lpp').checked = appState.parametros.aplica_lpp !== false;
     // Campos de conexión: prellenar con guardado/default si existen
-    if (gId('param-supabase-url')) gId('param-supabase-url').value = appState.parametros.supabase_url || '';
-    if (gId('param-supabase-key')) gId('param-supabase-key').value = appState.parametros.supabase_anon_key || '';
+    if (gId('param-db-url')) gId('param-db-url').value = appState.parametros.supabase_url || '';
+    if (gId('param-db-key')) gId('param-db-key').value = appState.parametros.supabase_anon_key || '';
 
     if (typeof renderSelectorEmpresas === 'function') renderSelectorEmpresas();
 
@@ -553,8 +553,8 @@ async function guardarParametrosGenerales() {
     appState.parametros.valor_ut = parseFloat(gId('param-valor-ut').value) || 43.00;
     appState.parametros.riesgo_ivss = parseFloat(gId('param-riesgo-ivss').value) || 9;
     appState.parametros.aplica_lpp = gId('param-aplica-lpp').checked;
-    appState.parametros.supabase_url = (gId('param-supabase-url') ? gId('param-supabase-url').value.trim() : '') || '';
-    appState.parametros.supabase_anon_key = (gId('param-supabase-key') ? gId('param-supabase-key').value.trim() : '') || '';
+    appState.parametros.supabase_url = (gId('param-db-url') ? gId('param-db-url').value.trim() : '') || '';
+    appState.parametros.supabase_anon_key = (gId('param-db-key') ? gId('param-db-key').value.trim() : '') || '';
 
     // Persistencia local de configuración
     lsSet('nomina_parametros', JSON.stringify(appState.parametros));
@@ -589,7 +589,7 @@ async function guardarParametrosGenerales() {
     }
 
     // Recrear cliente si aplica
-    if (typeof actualizarClienteSupabase === 'function') actualizarClienteSupabase();
+    if (typeof actualizarClienteApi === 'function') actualizarClienteApi();
 
     // En multiempresa cada empresa tiene su propia fila de parámetros (empresa_id).
     // La empresa inicial conserva id=1 para no romper despliegues de una sola empresa.
@@ -597,14 +597,14 @@ async function guardarParametrosGenerales() {
     const empresaId = obtenerEmpresaIdActiva();
     if (appState.multiempresaActivo && empresaId) {
         const cfgEmpresa = await safeQuery(
-            supabaseClient.from('parametros_config').select('id').eq('empresa_id', empresaId).maybeSingle(),
+            apiClient.from('parametros_config').select('id').eq('empresa_id', empresaId).maybeSingle(),
             'config_empresa'
         );
         if (cfgEmpresa && cfgEmpresa.id) {
             idConfig = cfgEmpresa.id;
         } else {
             const maxCfg = await safeQuery(
-                supabaseClient.from('parametros_config').select('id').order('id', { ascending: false }).limit(1).maybeSingle(),
+                apiClient.from('parametros_config').select('id').order('id', { ascending: false }).limit(1).maybeSingle(),
                 'config_max_id'
             );
             idConfig = (maxCfg && maxCfg.id ? Number(maxCfg.id) : 1) + 1;
@@ -629,7 +629,7 @@ async function guardarParametrosGenerales() {
 
     if (esModoDemo()) {
         // Guardar en demo DB local
-        try { await supabaseClient.from('parametros_config').upsert([payloadConexion]); } catch (e) {}
+        try { await apiClient.from('parametros_config').upsert([payloadConexion]); } catch (e) {}
         aplicarParametrosEnVista();
         showToast('Parámetros guardados en modo demo (este equipo)');
         return;
@@ -643,9 +643,9 @@ async function guardarParametrosGenerales() {
     }
 
     try {
-        const res = await supabaseClient.from('parametros_config').upsert([payloadConexion]);
+        const res = await apiClient.from('parametros_config').upsert([payloadConexion]);
         if (res && res.error) {
-            await supabaseClient.from('parametros_config').upsert([payload]);
+            await apiClient.from('parametros_config').upsert([payload]);
         }
     } catch (e) {}
 
@@ -661,7 +661,7 @@ async function guardarParametrosGenerales() {
 }
 
 // ============================================================
-// MULTIEMPRESA — Registro en Supabase + selector + creación rápida
+// MULTIEMPRESA — Registro en la base de datos + selector + creación rápida
 // ============================================================
 
 const CACHES_NEGOCIO = [
@@ -690,7 +690,7 @@ let _empresasSinColumnaLogo = false;
 let _empresasSinTabla = false;
 
 async function cargarEmpresasDesdeDb() {
-    if (esModoDemo() || !supabaseClient || !appState.esquemaOk) return false;
+    if (esModoDemo() || !apiClient || !appState.esquemaOk) return false;
     try {
         // Compatibilidad: si la columna "logo" aún no existe en public.empresas,
         // se reintenta sin ella en lugar de dejar el sistema sin empresas.
@@ -699,11 +699,11 @@ async function cargarEmpresasDesdeDb() {
             res = { data: [] };
         } else {
             const cols = _empresasSinColumnaLogo ? 'id, nombre, rif, activo' : 'id, nombre, rif, activo, logo';
-            res = await supabaseClient.from('empresas').select(cols).order('id');
+            res = await apiClient.from('empresas').select(cols).order('id');
             if (res && res.error) {
                 console.warn('public.empresas sin columna logo, reintentando sin logo:', res.error.message || res.error);
                 _empresasSinColumnaLogo = true;
-                res = await supabaseClient.from('empresas').select('id, nombre, rif, activo').order('id');
+                res = await apiClient.from('empresas').select('id, nombre, rif, activo').order('id');
             }
         }
         // Si public.empresas no existe (PGRST205) se usa el modo empresa única de
@@ -721,7 +721,7 @@ async function cargarEmpresasDesdeDb() {
         const filas = Array.isArray(res && res.data) ? res.data : [];
 
         // La BD es la única fuente de empresas. De localStorage sólo se recuperan los
-        // parámetros de empresas que también existan en Supabase (para no perder configuración).
+        // parámetros de empresas que también existan en la base de datos (para no perder configuración).
         const locales = {};
         try {
             const raw = lsGet('nomina_empresas');
@@ -740,7 +740,7 @@ async function cargarEmpresasDesdeDb() {
         if (!filas.length) {
             let p = null;
             try {
-                const pr = await supabaseClient.from('parametros_config').select('*').eq('id', 1).maybeSingle();
+                const pr = await apiClient.from('parametros_config').select('*').eq('id', 1).maybeSingle();
                 p = pr && pr.data ? pr.data : null;
             } catch (e) {
                 console.warn('No se pudo leer parametros_config para el modo empresa única:', e);
@@ -815,29 +815,29 @@ async function cargarEmpresasDesdeDb() {
 async function guardarEmpresaEnDb(nombre, rif, logo) {
     // Se permite crear la primera empresa adicional incluso si el despliegue venía
     // en modo empresa única (multiempresaActivo = false).
-    if (esModoDemo() || !supabaseClient || !appState.esquemaOk) return null;
+    if (esModoDemo() || !apiClient || !appState.esquemaOk) return null;
     const fila = { nombre, rif, activo: true };
     if (logo && !_empresasSinColumnaLogo) fila.logo = logo;
 
     // Intento principal: upsert por RIF.
-    let res = await supabaseClient.from('empresas')
+    let res = await apiClient.from('empresas')
         .upsert([fila], { onConflict: 'rif' })
         .select();
     if (res && res.error && fila.logo && /logo/i.test(String(res.error.message || ''))) {
         // Columna logo aún no creada: se guarda la empresa sin logo.
         _empresasSinColumnaLogo = true;
         delete fila.logo;
-        res = await supabaseClient.from('empresas').upsert([fila], { onConflict: 'rif' }).select();
+        res = await apiClient.from('empresas').upsert([fila], { onConflict: 'rif' }).select();
     }
 
     if (res && res.error) {
         // Sin restricción única en rif (o upsert no permitido): buscar + actualizar / insertar.
-        const busq = await supabaseClient.from('empresas').select('id').eq('rif', rif).maybeSingle();
+        const busq = await apiClient.from('empresas').select('id').eq('rif', rif).maybeSingle();
         if (busq && busq.data && busq.data.id) {
             await actualizarEmpresaEnDb(busq.data.id, nombre, rif, logo);
             return busq.data.id;
         }
-        const ins = await supabaseClient.from('empresas').insert([fila]).select();
+        const ins = await apiClient.from('empresas').insert([fila]).select();
         if (ins && ins.error) throw ins.error;
         const d = Array.isArray(ins && ins.data) ? ins.data : [];
         return d.length && d[0].id ? d[0].id : null;
@@ -845,7 +845,7 @@ async function guardarEmpresaEnDb(nombre, rif, logo) {
 
     const datos = Array.isArray(res && res.data) ? res.data : [];
     if (datos.length && datos[0].id) return datos[0].id;
-    const busq = await supabaseClient.from('empresas').select('id').eq('rif', rif).maybeSingle();
+    const busq = await apiClient.from('empresas').select('id').eq('rif', rif).maybeSingle();
     return busq && busq.data ? busq.data.id : null;
 }
 
@@ -921,7 +921,7 @@ function abrirSelectorEmpresaDb() {
         .filter(e => e && e.rif && (!appState.multiempresaActivo || e.id));
     if (!lista.length) {
         closeModal('modal-selector-empresa');
-        if (typeof showToast === 'function') showToast('No hay empresas visibles en la base de datos. Ejecute SQL-FIX-EMPRESAS.sql en Supabase.', 'error');
+        if (typeof showToast === 'function') showToast('No hay empresas visibles en la base de datos.', 'error');
         return;
     }
     // Este modal es SOLO de selección: crear/editar empresas se hace en Parámetros (master).
@@ -1004,19 +1004,19 @@ async function abrirModalEditarEmpresaActiva() {
 }
 
 async function actualizarEmpresaEnDb(id, nombre, rif, logo) {
-    if (esModoDemo() || !supabaseClient || !appState.esquemaOk || !id) return { ok: false, logoGuardado: false };
+    if (esModoDemo() || !apiClient || !appState.esquemaOk || !id) return { ok: false, logoGuardado: false };
     const datos = { nombre, rif };
     const incluirLogo = logo !== undefined && !_empresasSinColumnaLogo;
     if (incluirLogo) datos.logo = logo;
     let logoGuardado = incluirLogo;
-    let res = await supabaseClient.from('empresas').update(datos).eq('id', id);
+    let res = await apiClient.from('empresas').update(datos).eq('id', id);
     if (res && res.error && datos.logo !== undefined && /logo/i.test(String(res.error.message || ''))) {
         // Columna logo aún no creada: guardar al menos nombre/RIF.
         console.warn('public.empresas sin columna logo; se guarda sin logo:', res.error.message || res.error);
         _empresasSinColumnaLogo = true;
         delete datos.logo;
         logoGuardado = false;
-        res = await supabaseClient.from('empresas').update(datos).eq('id', id);
+        res = await apiClient.from('empresas').update(datos).eq('id', id);
     }
     if (res && res.error) throw res.error;
     return { ok: true, logoGuardado };
@@ -1025,7 +1025,7 @@ async function actualizarEmpresaEnDb(id, nombre, rif, logo) {
 // Respaldo del logo cuando public.empresas no tiene columna "logo" (bases antiguas).
 // Se guarda por RIF dentro de parametros_config.features_config.logos_empresa.
 async function persistirLogoEmpresaFallback(rif, logo, empresaId) {
-    if (!logo || esModoDemo() || !supabaseClient || !appState.esquemaOk) return false;
+    if (!logo || esModoDemo() || !apiClient || !appState.esquemaOk) return false;
     const clave = String(rif || appState.parametros?.rif_empresa || '').trim().toUpperCase();
     if (!clave) return false;
     const features = { ...(appState.features || {}) };
@@ -1036,7 +1036,7 @@ async function persistirLogoEmpresaFallback(rif, logo, empresaId) {
     appState.features = features;
     lsSet('nomina_features_config', JSON.stringify(features));
     try {
-        const upd = supabaseClient.from('parametros_config').update({ features_config: features });
+        const upd = apiClient.from('parametros_config').update({ features_config: features });
         const objetivo = empresaId || appState.empresaActivaId || null;
         const res = await (objetivo ? upd.eq('empresa_id', objetivo) : upd.eq('id', 1));
         if (res && res.error) throw res.error;
@@ -1050,9 +1050,9 @@ async function persistirLogoEmpresaFallback(rif, logo, empresaId) {
 // Registra la empresa en public.empresas cuando el despliegue venía en modo
 // empresa única (sin fila/id). Devuelve el id real de la empresa.
 async function registrarOActualizarEmpresaPorRif(rifBusqueda, nombre, rif, logo) {
-    if (esModoDemo() || !supabaseClient || !appState.esquemaOk) return null;
+    if (esModoDemo() || !apiClient || !appState.esquemaOk) return null;
     try {
-        const busq = await supabaseClient.from('empresas').select('id').eq('rif', rifBusqueda || rif).maybeSingle();
+        const busq = await apiClient.from('empresas').select('id').eq('rif', rifBusqueda || rif).maybeSingle();
         const existente = busq && busq.data ? busq.data.id : null;
         if (existente) {
             await actualizarEmpresaEnDb(existente, nombre, rif, logo);
@@ -1112,7 +1112,7 @@ async function guardarEdicionEmpresa() {
     let idFinal = id;
     let logoPersistido = false;
     let parametrosOk = false;
-    if (!esModoDemo() && appState.esquemaOk && supabaseClient) {
+    if (!esModoDemo() && appState.esquemaOk && apiClient) {
         mostrarCargando('Guardando cambios de la empresa...');
         try {
             if (idFinal) {
@@ -1134,7 +1134,7 @@ async function guardarEdicionEmpresa() {
     }
 
     // Si la tabla/columna de empresas no pudo guardar el logo, respaldo en parametros_config.
-    if (!logoPersistido && logoEditar !== undefined && !esModoDemo() && appState.esquemaOk && supabaseClient) {
+    if (!logoPersistido && logoEditar !== undefined && !esModoDemo() && appState.esquemaOk && apiClient) {
         logoPersistido = await persistirLogoEmpresaFallback(rif, logoEditar, idFinal || id);
     }
 
@@ -1162,9 +1162,9 @@ async function guardarEdicionEmpresa() {
         appState.empresaActivaId = idFinal || appState.empresaActivaId || null;
         lsSet('nomina_parametros', JSON.stringify(appState.parametros));
         lsSet('nomina_empresa_activa', rif);
-        if (!esModoDemo() && appState.esquemaOk && supabaseClient) {
+        if (!esModoDemo() && appState.esquemaOk && apiClient) {
             try {
-                const upd = supabaseClient.from('parametros_config').update({
+                const upd = apiClient.from('parametros_config').update({
                     nombre_empresa: nombre,
                     rif_empresa: rif
                 });
@@ -1234,7 +1234,7 @@ async function crearNuevaEmpresa() {
         } catch (e) {
             console.warn('Error creando empresa en BD:', e);
             ocultarCargando();
-            return showToast('No se pudo escribir en public.empresas. Ejecute SQL-REPARAR-TODO.sql en Supabase → SQL Editor y vuelva a intentar.', 'error');
+            return showToast('No se pudo escribir en public.empresas. Verifique la configuración de la base de datos y vuelva a intentar.', 'error');
         } finally {
             ocultarCargando();
         }
@@ -1281,7 +1281,7 @@ async function cambiarEmpresaActiva(rif) {
     const entrada = (appState.empresas || []).find(e => String(e.rif).toUpperCase() === String(rif).toUpperCase());
     if (!entrada) return showToast('Empresa no encontrada en el registro', 'error');
 
-    // En multiempresa sólo se pueden activar empresas registradas en Supabase.
+    // En multiempresa sólo se pueden activar empresas registradas en la base de datos.
     if (appState.multiempresaActivo && !entrada.id) {
         appState.empresas = (appState.empresas || []).filter(e => String(e.rif).toUpperCase() !== String(rif).toUpperCase());
         lsSet('nomina_empresas', JSON.stringify(appState.empresas));
@@ -1305,7 +1305,7 @@ async function cambiarEmpresaActiva(rif) {
     appState.empresaActivaId = entrada.id || null;
     lsSet('nomina_parametros', JSON.stringify(appState.parametros));
     lsSet('nomina_empresa_activa', entrada.rif);
-    if (typeof actualizarClienteSupabase === 'function') actualizarClienteSupabase();
+    if (typeof actualizarClienteApi === 'function') actualizarClienteApi();
     if (typeof renderLogoEmpresa === 'function') renderLogoEmpresa();
     aplicarParametrosEnVista();
     showToast(`Empresa activa: ${appState.parametros.nombre_empresa}`);
@@ -1326,7 +1326,7 @@ async function cambiarEmpresaActiva(rif) {
 function establecerEstadoConexion(estado, detalle) {
     appState.estadoConexion = estado || 'sinverificar';
     const mapa = {
-        conectado:    { color: 'bg-emerald-500', text: 'Conectado a Supabase',           cls: 'text-emerald-400' },
+        conectado:    { color: 'bg-emerald-500', text: 'Conectado a Cloudflare D1',           cls: 'text-emerald-400' },
         comprobando:  { color: 'bg-amber-500',   text: 'Comprobando conexión...',        cls: 'text-amber-400' },
         cache:        { color: 'bg-sky-500',     text: 'Sin conexión (caché local)',     cls: 'text-sky-400' },
         desconectado: { color: 'bg-rose-500',    text: 'Desconectado',                   cls: 'text-rose-400' },
@@ -1334,9 +1334,9 @@ function establecerEstadoConexion(estado, detalle) {
         demo:         { color: 'bg-violet-500',  text: 'Modo Demo (datos en este equipo)', cls: 'text-violet-400' }
     };
     const m = mapa[appState.estadoConexion] || mapa.sinverificar;
-    const dot = gId('supabase-status-dot');
-    const txt = gId('supabase-status');
-    const txtParam = gId('supabase-status-param');
+    const dot = gId('db-status-dot');
+    const txt = gId('db-status');
+    const txtParam = gId('db-status-param');
     if (dot) dot.className = 'w-2 h-2 rounded-full ' + m.color;
     if (txt) { txt.innerText = detalle || m.text; txt.className = 'text-[11px] font-semibold ' + m.cls; }
     if (txtParam) { txtParam.innerText = detalle || m.text; txtParam.className = 'font-bold ' + m.cls; }
@@ -1348,14 +1348,14 @@ async function verificarConexionInicial() {
         appState.modoDatos = 'db';
         appState.esquemaOk = true;
         establecerEstadoConexion('conectado', 'Conectado a Cloudflare D1');
-        actualizarClienteSupabase();
+        actualizarClienteApi();
         aplicarParametrosEnVista();
         if (typeof renderDashboard === 'function') renderDashboard();
         return;
     }
     if (esModoDemo()) {
         establecerEstadoConexion('demo', 'Modo Demo (datos en este equipo)');
-        actualizarClienteSupabase();
+        actualizarClienteApi();
         aplicarParametrosEnVista();
         if (typeof renderDashboard === 'function') renderDashboard();
         return;
@@ -1365,7 +1365,7 @@ async function verificarConexionInicial() {
     if (!creds.url || !creds.key) {
         appState.modoDatos = 'demo';
         establecerEstadoConexion('demo', 'Modo Demo (datos en este equipo)');
-        actualizarClienteSupabase();
+        actualizarClienteApi();
         aplicarParametrosEnVista();
         return;
     }
@@ -1395,7 +1395,7 @@ async function verificarConexionInicial() {
     }
 
     // Conexión alcanzable: verificar esquema
-    actualizarClienteSupabase();
+    actualizarClienteApi();
     const verif = (typeof verificarEsquemaDb === 'function') ? await verificarEsquemaDb() : { ok: true, faltantes: [], errores: [] };
     appState.esquemaOk = !!verif.ok;
     appState.esquemaFaltantes = verif.faltantes || [];
@@ -1437,7 +1437,7 @@ async function verificarConexionInicial() {
     appState.modoDatos = 'db';
     lsSet('nomina_modo_datos', 'db');
     limpiarDatosDemoLocal();
-    establecerEstadoConexion('conectado', creds.url === DEFAULT_SUPABASE_URL ? 'Conectado (base por defecto)' : 'Conectado a Supabase');
+    establecerEstadoConexion('conectado', creds.url === DEFAULT_SUPABASE_URL ? 'Conectado (base por defecto)' : 'Conectado a Cloudflare D1');
 
     if (typeof fetchAllData === 'function') {
         try {
@@ -1452,7 +1452,7 @@ async function verificarConexionInicial() {
     if (typeof renderDashboard === 'function') renderDashboard();
 }
 
-async function probarConexionSupabase() {
+async function probarConexionDB() {
     const esCloudflare = (typeof window !== 'undefined' && typeof window.createApiShim === 'function' && !(typeof DEFAULT_SUPABASE_URL !== 'undefined' && DEFAULT_SUPABASE_URL && /^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
     if (esCloudflare) {
         appState.modoDatos = 'db';
@@ -1462,8 +1462,8 @@ async function probarConexionSupabase() {
         return;
     }
 
-    const urlInput = (gId('param-supabase-url')?.value || '').trim();
-    const keyInput = (gId('param-supabase-key')?.value || '').trim();
+    const urlInput = (gId('param-db-url')?.value || '').trim();
+    const keyInput = (gId('param-db-key')?.value || '').trim();
 
     // Si el usuario borra credenciales y no hay defaults, volver a modo demo
     if (!urlInput && !keyInput && !DEFAULT_SUPABASE_URL) {
@@ -1482,7 +1482,7 @@ async function probarConexionSupabase() {
         appState.esquemaFaltantes = [];
         lsSet('nomina_parametros', JSON.stringify(appState.parametros));
         lsSet('nomina_modo_datos', 'demo');
-        actualizarClienteSupabase();
+        actualizarClienteApi();
         limpiarEstadoNegocio();
         establecerEstadoConexion('demo', 'Modo Demo (empresa demostrativa, sin datos)');
         aplicarParametrosEnVista();
@@ -1495,7 +1495,7 @@ async function probarConexionSupabase() {
 
     if (!/^https?:\/\//i.test(url)) {
         establecerEstadoConexion('desconectado');
-        return showToast('URL de Supabase inválida (debe iniciar con https://)', 'error');
+        return showToast('URL de base de datos inválida', 'error');
     }
     if (!key) {
         establecerEstadoConexion('desconectado');
@@ -1522,7 +1522,7 @@ async function probarConexionSupabase() {
         }
     } catch (e) {
         reachable = false;
-        showToast('No se pudo conectar con Supabase. Verifique URL y conexión a internet.', 'error');
+        showToast('No se pudo conectar con la base de datos. Verifique la conexión.', 'error');
     }
 
     if (!reachable) {
@@ -1541,7 +1541,7 @@ async function probarConexionSupabase() {
     if (keyInput) appState.parametros.supabase_anon_key = keyInput;
     lsSet('nomina_parametros', JSON.stringify(appState.parametros));
     appState.modoDatos = 'db';
-    actualizarClienteSupabase();
+    actualizarClienteApi();
 
     establecerEstadoConexion('conectado', 'Conectado. Verificando esquema de base de datos...');
     showToast('Conexión verificada. Revisando tablas y campos...');
@@ -1585,13 +1585,13 @@ async function probarConexionSupabase() {
     // Esquema listo: activar modo DB y quitar datos demo locales
     lsSet('nomina_modo_datos', 'db');
     limpiarDatosDemoLocal();
-    establecerEstadoConexion('conectado', 'Conectado a Supabase (esquema listo)');
+    establecerEstadoConexion('conectado', 'Conectado a Cloudflare D1');
     if (typeof fetchAllData === 'function') {
         try {
             await fetchAllData();
             if (typeof cargarRolesPermisos === 'function') cargarRolesPermisos().catch(console.warn);
             aplicarParametrosEnVista();
-            showToast('Base de datos lista. Datos cargados desde Supabase.');
+            showToast('Base de datos lista. Datos cargados desde Cloudflare D1.');
         } catch (e) {
             console.warn(e);
             showToast('Conectado, pero no se pudieron cargar todos los datos', 'error');
@@ -1635,7 +1635,7 @@ function actualizarEstadoEsquemaUI(verif) {
             const errItems = errs.slice(0,3).map(x => `<li class="text-amber-400">${x}</li>`).join('');
             el.innerHTML = `<div class="text-rose-400 font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Esquema incompleto o faltante</div>
                 <ul class="list-disc ml-4 text-[11px] text-slate-300 space-y-0.5">${items}${more}${errItems}</ul>
-                <p class="text-[11px] text-slate-400 mt-2">Genere el SQL y ejecútelo en Supabase (SQL Editor), luego verifique nuevamente. El sistema trabajará con la base de datos cuando el esquema esté completo.</p>`;
+                <p class="text-[11px] text-slate-400 mt-2">Genere el SQL y ejecútelo en la base de datos (SQL Editor), luego verifique nuevamente. El sistema trabajará con la base de datos cuando el esquema esté completo.</p>`;
         }
     }
     if (btn) {
@@ -1652,7 +1652,7 @@ function actualizarEstadoEsquemaUI(verif) {
 }
 
 async function verificarEsquemaUI() {
-    if (esModoDemo()) return showToast('Conecte una base de datos Supabase para verificar el esquema', 'error');
+    if (esModoDemo()) return showToast('La base de datos está gestionada por Cloudflare D1', 'error');
     establecerEstadoConexion('comprobando', 'Verificando esquema...');
     const verif = (typeof verificarEsquemaDb === 'function') ? await verificarEsquemaDb() : { ok: false, faltantes: ['Verificador no disponible'], errores: [] };
     appState.esquemaOk = !!verif.ok;
@@ -1660,7 +1660,7 @@ async function verificarEsquemaUI() {
     actualizarEstadoEsquemaUI(verif);
 
     if (verif.ok) {
-        establecerEstadoConexion('conectado', 'Conectado a Supabase (esquema listo)');
+        establecerEstadoConexion('conectado', 'Conectado a Cloudflare D1');
         lsSet('nomina_modo_datos', 'db');
         limpiarDatosDemoLocal();
         if (typeof fetchAllData === 'function') await fetchAllData();
@@ -1687,7 +1687,7 @@ async function verificarEsquemaUI() {
     establecerEstadoConexion('conectado', 'Conectado (esquema pendiente)');
     limpiarEstadoNegocio();
     aplicarParametrosEnVista();
-    showToast('Faltan tablas esenciales. Genere y ejecute el SQL en Supabase, luego verifique nuevamente.', 'error');
+    showToast('Faltan tablas esenciales. Genere y ejecute el SQL en la base de datos, luego verifique nuevamente.', 'error');
 }
 
 function abrirModalEsquemaSql() {
@@ -1700,7 +1700,7 @@ function abrirModalEsquemaSql() {
         modal.className = 'fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50';
         modal.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl">
           <div class="flex justify-between items-center p-4 border-b border-slate-800"><h3 class="text-base font-bold text-white"><i class="fa-solid fa-database text-sky-400 mr-2"></i>SQL de creación/actualización de tablas</h3><button onclick="closeModal('modal-esquema-sql')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-          <div class="p-4 overflow-auto flex-1"><p class="text-[11px] text-slate-400 mb-2">Copie este script y ejecútelo en <strong>Supabase → SQL Editor</strong>. Luego pulse "Verificar esquema".</p><textarea id="esquema-sql-text" readonly class="w-full h-[50vh] bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] font-mono text-slate-200"></textarea></div>
+          <div class="p-4 overflow-auto flex-1"><p class="text-[11px] text-slate-400 mb-2">Copie este script y ejecútelo en la consola Cloudflare D1. Luego pulse "Verificar esquema".</p><textarea id="esquema-sql-text" readonly class="w-full h-[50vh] bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] font-mono text-slate-200"></textarea></div>
           <div class="p-4 border-t border-slate-800 flex justify-end gap-2"><button onclick="copiarSqlEsquema()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-4 py-2 rounded-lg font-bold"><i class="fa-solid fa-copy mr-1"></i>Copiar SQL</button><button onclick="closeModal('modal-esquema-sql')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-4 py-2 rounded-lg font-bold">Cerrar</button></div>
         </div>`;
         document.body.appendChild(modal);
@@ -1730,7 +1730,7 @@ function abrirModalEsquemaSqlMulti() {
         modal.className = 'fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50';
         modal.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl">
           <div class="flex justify-between items-center p-4 border-b border-slate-800"><h3 class="text-base font-bold text-white"><i class="fa-solid fa-layer-group text-indigo-400 mr-2"></i>SQL Multiempresa: varias empresas en la misma base</h3><button onclick="closeModal('modal-esquema-sql-multi')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-          <div class="p-4 overflow-auto flex-1"><p class="text-[11px] text-slate-400 mb-2">Script para habilitar el uso multiempresa con <code>empresa_id</code> en la misma base de datos (mismo proyecto Supabase). Copie y ejecútelo en <strong>Supabase → SQL Editor</strong>, luego use "Verificar esquema". Si al crear empresas sigue saliendo el aviso de RLS, ejecute también el archivo <code>SQL-FIX-EMPRESAS.sql</code> incluido en la entrega.</p><textarea id="esquema-sql-multi-text" readonly class="w-full h-[55vh] bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] font-mono text-slate-200"></textarea></div>
+          <div class="p-4 overflow-auto flex-1"><p class="text-[11px] text-slate-400 mb-2">Script para habilitar el uso multiempresa con <code>empresa_id</code> en la misma base de datos (misma base Cloudflare D1). Copie y ejecútelo en la consola Cloudflare D1, luego use "Verificar esquema". Si al crear empresas sigue saliendo el aviso de RLS, ejecute también el archivo <code>SQL-FIX-EMPRESAS.sql</code> incluido en la entrega.</p><textarea id="esquema-sql-multi-text" readonly class="w-full h-[55vh] bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] font-mono text-slate-200"></textarea></div>
           <div class="p-4 border-t border-slate-800 flex justify-end gap-2"><button onclick="copiarSqlMulti()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-lg"><i class="fa-solid fa-copy mr-1"></i>Copiar SQL</button><button onclick="closeModal('modal-esquema-sql-multi')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-4 py-2 rounded-lg">Cerrar</button></div>
         </div>`;
         document.body.appendChild(modal);

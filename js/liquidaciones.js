@@ -128,7 +128,7 @@ async function guardarPrestaciones() {
         total_usd: p.total_usd, total_bs: p.total_bs, detalle_calculo: p
     };
 
-    await safeQuery(supabaseClient.from('prestaciones').insert([pay]));
+    await safeQuery(apiClient.from('prestaciones').insert([pay]));
     fetchAllData();
     showToast('Liquidación guardada en el histórico');
 }
@@ -155,7 +155,7 @@ async function firmarLiquidacionActual() {
             dias_pagar: r.dias_pagar, salario_base: r.salario_base, tasa_bcv: r.tasa_bcv,
             total_usd: r.total_usd, total_bs: r.total_bs, detalle_calculo: r
         };
-        await safeQuery(supabaseClient.from('prestaciones').insert([pay]));
+        await safeQuery(apiClient.from('prestaciones').insert([pay]));
         fetchAllData();
         liq = appState.prestaciones.find(x => String(x.empleado_id) === String(r.empleado.id) && x.fecha_calculo === r.fecha_calculo) || null;
         if (!liq) return showToast('No se pudo persistir la liquidación calculada', 'error');
@@ -191,7 +191,7 @@ function renderHistoricoPrestaciones() {
 async function eliminarPrestacionesProcesadas(id) {
     if (appState.usuarioActual?.rol !== 'master') return showToast('No tiene permisos para eliminar registros', 'error');
     if (confirm('¿Eliminar liquidación?')) {
-        await safeQuery(supabaseClient.from('prestaciones').delete().eq('id', id));
+        await safeQuery(apiClient.from('prestaciones').delete().eq('id', id));
         fetchAllData();
     }
 }

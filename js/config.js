@@ -1,10 +1,15 @@
 ﻿/* ============================================================
-   js/config.js - Cloudflare/D1/R2 (migrado desde Supabase)
-   Mantiene API de compatibilidad para módulos existentes.
+   js/config.js - Cloudflare/D1/R2
+   Cliente API y configuración de la app.
    ============================================================ */
 
 const APP_ID = 'bocanada';
 
+const DEFAULT_DB_URL = '';
+const DEFAULT_DB_ANON_KEY = '';
+const DB_URL = '';
+const DB_ANON_KEY = '';
+// Alias legacy (vacíos, sin uso)
 const DEFAULT_SUPABASE_URL = '';
 const DEFAULT_SUPABASE_ANON_KEY = '';
 const SUPABASE_URL = '';
@@ -15,30 +20,38 @@ function lsGet(key) { try { return localStorage.getItem(storageKey(key)); } catc
 function lsSet(key, value) { try { localStorage.setItem(storageKey(key), value); } catch (e) {} }
 function lsRemove(key) { try { localStorage.removeItem(storageKey(key)); } catch (e) {} }
 
-// Cliente API (shim compatible con interfaz Supabase usada por el frontend)
-let supabaseClient = null;
+// Cliente API (Cloudflare D1/R2 via Functions)
+let apiClient = null;
 let _sbConfig = { mode: 'cloudflare' };
 
-function crearClienteSupabase() { return window.createApiShim(); }
+function crearClienteApi() { return window.createApiShim(); }
+function crearClienteSupabase() { return crearClienteApi(); }
 function _obtenerCredencialesDb() { return { url: '', key: '' }; }
 function tieneCredencialesDb() { return true; }
 function esModoDemoActivo() { return false; }
 
-function getSupabaseClient() {
-  if (!supabaseClient) {
-    supabaseClient = window.createApiShim();
+function getApiClient() {
+  if (!apiClient) {
+    apiClient = window.createApiShim();
     _sbConfig = { mode: 'cloudflare' };
   }
-  return supabaseClient;
+  return apiClient;
 }
 
-function actualizarClienteSupabase() {
-  supabaseClient = window.createApiShim();
+function actualizarClienteApi() {
+  apiClient = window.createApiShim();
   _sbConfig = { mode: 'cloudflare' };
-  return supabaseClient;
+  return apiClient;
 }
 
-supabaseClient = getSupabaseClient();
+apiClient = getApiClient();
+// Exponer globales y alias legacy
+window.apiClient = apiClient;
+window.getApiClient = getApiClient;
+window.actualizarClienteApi = actualizarClienteApi;
+window.getSupabaseClient = getApiClient;
+window.actualizarClienteSupabase = actualizarClienteApi;
+window.supabaseClient = apiClient;
 
 // --- Usuarios de respaldo local (deshabilitado: auth contra D1) ---
 const USUARIOS_DEFAULT = [];

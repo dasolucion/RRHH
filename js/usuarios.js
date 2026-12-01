@@ -98,11 +98,11 @@ async function guardarUsuario() {
             usuarioData.rol = 'master';
             usuarioData.activo = true;
         }
-        await safeQuery(supabaseClient.from('usuarios').update(usuarioData).eq('id', id), 'update_usuario');
+        await safeQuery(apiClient.from('usuarios').update(usuarioData).eq('id', id), 'update_usuario');
         if (idx >= 0) appState.usuarios[idx] = { ...appState.usuarios[idx], ...usuarioData };
     } else {
         const nuevo = await safeQuery(
-            supabaseClient.from('usuarios').insert([usuarioData]).select(),
+            apiClient.from('usuarios').insert([usuarioData]).select(),
             'insert_usuario'
         );
         if (nuevo && nuevo[0]) {
@@ -116,7 +116,7 @@ async function guardarUsuario() {
     lsSet('nomina_usuarios', JSON.stringify(appState.usuarios));
     closeModal('modal-usuario');
     renderTablaUsuarios();
-    showToast('Usuario guardado exitosamente en Supabase');
+    showToast('Usuario guardado exitosamente');
 }
 
 async function toggleEstadoUsuario(id, estadoActual) {
@@ -130,7 +130,7 @@ async function toggleEstadoUsuario(id, estadoActual) {
     if (u) {
         u.activo = !estadoActual;
         await safeQuery(
-            supabaseClient.from('usuarios').update({ activo: u.activo }).eq('id', id),
+            apiClient.from('usuarios').update({ activo: u.activo }).eq('id', id),
             'toggle_usuario'
         );
         lsSet('nomina_usuarios', JSON.stringify(appState.usuarios));
@@ -148,11 +148,11 @@ async function eliminarUsuario(id) {
         return showToast('No es posible eliminar el usuario Master', 'error');
     }
     if (confirm(`¿Está seguro de eliminar al usuario ${u?.nombre}?`)) {
-        await safeQuery(supabaseClient.from('usuarios').delete().eq('id', id), 'delete_usuario');
+        await safeQuery(apiClient.from('usuarios').delete().eq('id', id), 'delete_usuario');
         appState.usuarios = appState.usuarios.filter(x => String(x.id) !== String(id));
         lsSet('nomina_usuarios', JSON.stringify(appState.usuarios));
         renderTablaUsuarios();
-        showToast('Usuario eliminado de Supabase');
+        showToast('Usuario eliminado');
     }
 }
 
@@ -266,9 +266,9 @@ async function guardarMatrizPermisos() {
         return showToast('No hay módulos para guardar', 'error');
     }
 
-    // 2. Upsert en Supabase (onConflict por rol+modulo)
+    // 2. Upsert en la base de datos (onConflict por rol+modulo)
     const resultado = await safeQuery(
-        supabaseClient.from('roles_permisos').upsert(rows, { onConflict: 'rol,modulo' }).select(),
+        apiClient.from('roles_permisos').upsert(rows, { onConflict: 'rol,modulo' }).select(),
         'upsert_roles_permisos'
     );
 
@@ -300,7 +300,7 @@ async function guardarMatrizPermisos() {
     renderTablaUsuarios();
 
     if (resultado && Array.isArray(resultado) && resultado.length > 0) {
-        showToast(`Matriz de permisos actualizada para "${rol}" en Supabase`);
+        showToast(`Matriz de permisos actualizada para "${rol}" en la base de datos`);
     } else {
         showToast(`Matriz guardada LOCAL para "${rol}" (Supabase no respondió, revise conexión)`, 'error');
     }

@@ -48,7 +48,7 @@
     </div>
 
     <script>
-        const supabaseClient = window.createApiShim();
+        const apiClient = window.createApiShim();
 
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('token');
@@ -74,7 +74,7 @@
                 const sres = await fetch('/api/portal/session', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({token, tipo:'firma'}) });
                 if (!sres.ok) { document.getElementById('loading').innerText = 'Enlace inválido o expirado.'; return; }
             } catch(e) { document.getElementById('loading').innerText = 'Error de conexión.'; return; }
-            const { data: firmaData, error } = await supabaseClient.from('firmas_recibos').select('*').eq('token', token).single();
+            const { data: firmaData, error } = await apiClient.from('firmas_recibos').select('*').eq('token', token).single();
 
             if (error || !firmaData) {
                 document.getElementById('loading').innerText = 'Enlace inválido o expirado.';
@@ -88,7 +88,7 @@
             firmaDataGlobal = firmaData;
 
             try {
-                const { data: params } = await supabaseClient.from('parametros_config').select('*').eq('id', 1).maybeSingle();
+                const { data: params } = await apiClient.from('parametros_config').select('*').eq('id', 1).maybeSingle();
                 if (params) {
                     paramsEmpresa.nombre_empresa = params.nombre_empresa || 'EMPRESA';
                     paramsEmpresa.rif_empresa = params.rif_empresa || 'J-00000000-0';
@@ -109,8 +109,8 @@
 
             const colId = firmaData.tipo_documento === 'prestamo' ? 'periodo_nomina' : 'documento_id';
             const valId = firmaData.tipo_documento === 'prestamo' ? firmaData.periodo_nomina : firmaData.documento_id;
-            const { data: docData } = await supabaseClient.from(tablaOrigen).select('*').eq('id', valId).single();
-            const { data: empData } = await supabaseClient.from('empleados').select('*, cargos: cargo_id(id, nombre)').eq('id', firmaData.empleado_id).single();
+            const { data: docData } = await apiClient.from(tablaOrigen).select('*').eq('id', valId).single();
+            const { data: empData } = await apiClient.from('empleados').select('*, cargos: cargo_id(id, nombre)').eq('id', firmaData.empleado_id).single();
 
             empDataGlobal = empData;
             docDataGlobal = docData;
@@ -639,16 +639,16 @@
             const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
 
             const storagePath = `${firmaDataGlobal.empleado_id}/${nombreArchivo.replace(/\s/g, '_')}`;
-            const { error: uploadError } = await supabaseClient.storage.from('expediente').upload(storagePath, pdfBlob, { upsert: true });
+            const { error: uploadError } = await apiClient.storage.from('expediente').upload(storagePath, pdfBlob, { upsert: true });
             
             if (uploadError) {
                 alert('Error al subir: ' + uploadError.message);
                 btn.disabled = false; return;
             }
 
-            const { data: urlData } = supabaseClient.storage.from('expediente').getPublicUrl(storagePath);
+            const { data: urlData } = apiClient.storage.from('expediente').getPublicUrl(storagePath);
 
-            await supabaseClient.from('expediente_documentos').insert([{
+            await apiClient.from('expediente_documentos').insert([{
                 empleado_id: firmaDataGlobal.empleado_id,
                 tipo_documento: firmaDataGlobal.tipo_documento,
                 nombre_descriptivo: nombreDescriptivo,
@@ -658,7 +658,7 @@
                 subido_por: 'empleado'
             }]);
 
-            await supabaseClient.from('firmas_recibos').update({
+            await apiClient.from('firmas_recibos').update({
                 estado: 'firmado',
                 url_pdf_firmado: urlData.publicUrl,
                 hash_sha256_pdf: hashHex,

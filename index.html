@@ -215,9 +215,9 @@
                         <i class="fa-solid fa-building text-indigo-400 text-xs"></i>
                         <select id="header-empresa-selector" onchange="cambiarEmpresaActiva(this.value)" class="bg-transparent text-[11px] font-bold text-indigo-300 outline-none max-w-[14rem] cursor-pointer"></select>
                     </div>
-                    <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2" title="Estado de la conexiÃ³n con la base de datos Supabase">
-                        <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
-                        <span id="supabase-status" class="text-[11px] font-semibold text-slate-400">Sin verificar</span>
+                    <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2" title="Estado de la conexión con Cloudflare D1">
+                        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+                        <span id="db-status" class="text-[11px] font-semibold text-slate-400">Sin verificar</span>
                     </div>
                 </div>
             </header>
@@ -1002,10 +1002,10 @@
                             </h4>
                         </div>
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-300">
-                            <div class="flex items-center justify-between"><span>ConexiÃ³n gestionada por Cloudflare (D1 + R2).</span><span class="text-slate-500">Estado: <span id="supabase-status-param" class="font-bold text-emerald-400">Conectado</span></span></div>
+                            <div class="flex items-center justify-between"><span>ConexiÃ³n gestionada por Cloudflare (D1 + R2).</span><span class="text-slate-500">Estado: <span id="db-status-param" class="font-bold text-emerald-400">Conectado</span></span></div>
                         </div>
-                        <input type="hidden" id="param-supabase-url" value="">
-                        <input type="hidden" id="param-supabase-key" value="">
+                        <input type="hidden" id="param-db-url" value="">
+                        <input type="hidden" id="param-db-key" value="">
                         <div id="db-schema-status" class="hidden"></div>
                     </div>
                     <!-- SecciÃ³n Tasas (Ahora ocupa todo el ancho) -->

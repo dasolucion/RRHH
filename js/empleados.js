@@ -117,8 +117,8 @@ async function guardarEmpleado() {
     };
     if (!p.cedula || !p.nombre) return showToast('Faltan datos obligatorios', 'error');
     try {
-        if (id) { await supabaseClient.from('empleados').update(p).eq('id', id); }
-        else { await supabaseClient.from('empleados').insert([p]); }
+        if (id) { await apiClient.from('empleados').update(p).eq('id', id); }
+        else { await apiClient.from('empleados').insert([p]); }
     } catch (e) { console.warn('Error al guardar empleado:', e); }
     closeModal('modal-empleado');
     if (typeof fetchAllData === 'function') fetchAllData();
@@ -126,7 +126,7 @@ async function guardarEmpleado() {
 }
 
 async function toggleEstadoEmpleado(id, v) {
-    try { await supabaseClient.from('empleados').update({ activo: !v }).eq('id', id); }
+    try { await apiClient.from('empleados').update({ activo: !v }).eq('id', id); }
     catch (e) {}
     const emp = appState.empleados.find(x => String(x.id) === String(id));
     if (emp) emp.activo = !v;
@@ -135,7 +135,7 @@ async function toggleEstadoEmpleado(id, v) {
 
 async function eliminarEmpleado(id) {
     if (!confirm('¿Eliminar empleado?')) return;
-    try { await supabaseClient.from('empleados').delete().eq('id', id); }
+    try { await apiClient.from('empleados').delete().eq('id', id); }
     catch (e) {}
     appState.empleados = appState.empleados.filter(x => String(x.id) !== String(id));
     if (typeof fetchAllData === 'function') fetchAllData();
@@ -164,8 +164,8 @@ async function guardarDepartamento() {
     if (!n) return;
     try {
         await (id
-            ? supabaseClient.from('departamentos').update({ nombre: n }).eq('id', id)
-            : supabaseClient.from('departamentos').insert([{ nombre: n }]));
+            ? apiClient.from('departamentos').update({ nombre: n }).eq('id', id)
+            : apiClient.from('departamentos').insert([{ nombre: n }]));
     } catch (e) {}
     closeModal('modal-departamento');
     if (typeof fetchAllData === 'function') fetchAllData();
@@ -173,7 +173,7 @@ async function guardarDepartamento() {
 
 async function eliminarDepartamento(id) {
     if (!confirm('¿Eliminar depto?')) return;
-    try { await supabaseClient.from('departamentos').delete().eq('id', id); }
+    try { await apiClient.from('departamentos').delete().eq('id', id); }
     catch (e) {}
     appState.departamentos = appState.departamentos.filter(x => String(x.id) !== String(id));
     if (typeof fetchAllData === 'function') fetchAllData();
@@ -202,8 +202,8 @@ async function guardarCargo() {
     if (!n) return;
     try {
         await (id
-            ? supabaseClient.from('cargos').update({ nombre: n }).eq('id', id)
-            : supabaseClient.from('cargos').insert([{ nombre: n }]));
+            ? apiClient.from('cargos').update({ nombre: n }).eq('id', id)
+            : apiClient.from('cargos').insert([{ nombre: n }]));
     } catch (e) {}
     closeModal('modal-cargo');
     if (typeof fetchAllData === 'function') fetchAllData();
@@ -211,7 +211,7 @@ async function guardarCargo() {
 
 async function eliminarCargo(id) {
     if (!confirm('¿Eliminar cargo?')) return;
-    try { await supabaseClient.from('cargos').delete().eq('id', id); }
+    try { await apiClient.from('cargos').delete().eq('id', id); }
     catch (e) {}
     appState.cargos = appState.cargos.filter(x => String(x.id) !== String(id));
     if (typeof fetchAllData === 'function') fetchAllData();
@@ -226,7 +226,7 @@ async function generarEnlacePortal(empId) {
     if (!emp) return;
     
     // 1. Buscar si ya tiene un token activo
-    let { data: tokenData } = await supabaseClient
+    let { data: tokenData } = await apiClient
         .from('tokens_portal_empleado')
         .select('*')
         .eq('empleado_id', empId)
@@ -235,7 +235,7 @@ async function generarEnlacePortal(empId) {
     
     // 2. Si no tiene, crear uno nuevo
     if (!tokenData) {
-        const { data: nuevo, error } = await supabaseClient
+        const { data: nuevo, error } = await apiClient
             .from('tokens_portal_empleado')
             .insert([{ empleado_id: empId, activo: 1 }])
             .select()
@@ -441,7 +441,7 @@ async function generarTokenYEnlaceARI() {
       });
     const expiraEn = new Date(Date.now() + (72 * 60 * 60 * 1000)).toISOString(); // 72 horas
 
-    const { error } = await supabaseClient
+    const { error } = await apiClient
         .from('solicitudes_ari')
         .insert([{
             token: token,
@@ -493,7 +493,7 @@ async function imprimirPlanillaARISENIAT() {
 
     const utVigente = Number(appState.parametros?.valor_ut || 9.00);
 
-    const { data } = await supabaseClient
+    const { data } = await apiClient
         .from('solicitudes_ari')
         .select('*')
         .eq('empleado_id', emp.id)

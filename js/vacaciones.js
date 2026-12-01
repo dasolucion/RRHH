@@ -150,7 +150,7 @@ async function guardarVacaciones() {
         total_bs: Number(v.granTotalBs) || 0, detalle_calculo: calculoLimpio
     };
 
-    const insertado = await safeQuery(supabaseClient.from('vacaciones').insert([p]).select(), 'insert_vacaciones');
+    const insertado = await safeQuery(apiClient.from('vacaciones').insert([p]).select(), 'insert_vacaciones');
     let registroLocal = { ...p, id: Date.now(), created_at: new Date().toISOString() };
 
     if (insertado && insertado[0]) {
@@ -208,7 +208,7 @@ function renderHistoricoVacaciones() {
 async function eliminarVacacionProcesada(id) {
     if (appState.usuarioActual?.rol !== 'master') return showToast('No tiene permisos para eliminar registros', 'error');
     if (confirm('¿Desea eliminar este registro de vacaciones?')) {
-        await safeQuery(supabaseClient.from('vacaciones').delete().eq('id', id), 'delete_vacaciones');
+        await safeQuery(apiClient.from('vacaciones').delete().eq('id', id), 'delete_vacaciones');
         appState.vacaciones = appState.vacaciones.filter(x => String(x.id) !== String(id));
         lsSet('nomina_vacaciones_cache', JSON.stringify(appState.vacaciones));
         renderHistoricoVacaciones();

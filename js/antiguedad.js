@@ -289,7 +289,7 @@ async function guardarAntiguedad() {
         tasa_bcv: a.tasa_bcv, detalle_calculo: a
     };
 
-    await safeQuery(supabaseClient.from('antiguedad').insert([reg]));
+    await safeQuery(apiClient.from('antiguedad').insert([reg]));
     const list = JSON.parse(lsGet('nomina_antiguedad_cache') || '[]');
     reg.id = Date.now();
     list.unshift(reg);
@@ -318,7 +318,7 @@ async function guardarAntiguedad() {
             concepto: `Pago de prestaciones al ${a.fecha_corte} (${a.criterio_favorable})`
         };
 
-        const insertado = await safeQuery(supabaseClient.from('anticipos_prestaciones').insert([anticipoData]).select(), 'insert_anticipo_pago_prestaciones');
+        const insertado = await safeQuery(apiClient.from('anticipos_prestaciones').insert([anticipoData]).select(), 'insert_anticipo_pago_prestaciones');
 
         if (insertado && insertado[0]) {
             appState.anticipos.push(insertado[0]);
@@ -458,7 +458,7 @@ async function eliminarAntiguedadProcesada(id) {
     if (appState.usuarioActual?.rol !== 'master') return showToast('No tiene permisos para eliminar registros', 'error');
     if (!confirm('¿Eliminar registro de prestaciones de antigüedad?')) return;
 
-    await safeQuery(supabaseClient.from('antiguedad').delete().eq('id', id));
+    await safeQuery(apiClient.from('antiguedad').delete().eq('id', id));
     const list = JSON.parse(lsGet('nomina_antiguedad_cache') || '[]').filter(x => String(x.id) !== String(id));
     lsSet('nomina_antiguedad_cache', JSON.stringify(list));
     appState.antiguedad = list;

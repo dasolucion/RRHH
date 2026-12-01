@@ -19,19 +19,19 @@ async function guardarTasasMensualesPermanente() {
     const chunkSize = 40;
     for (let i = 0; i < payloadSupabase.length; i += chunkSize) {
         const chunk = payloadSupabase.slice(i, i + chunkSize);
-        let { error } = await supabaseClient.from('tasas_mensuales').upsert(chunk, { onConflict: 'mes' });
+        let { error } = await apiClient.from('tasas_mensuales').upsert(chunk, { onConflict: 'mes' });
         if (error) {
             const chunkAlt = chunk.map(x => ({ mes: x.mes, tasa_promedio: x.tasa_promedio, tasa_mensual: x.tasa_mensual, tasa_dolar: x.tasa_dolar }));
-            const retry = await supabaseClient.from('tasas_mensuales').upsert(chunkAlt, { onConflict: 'mes' });
+            const retry = await apiClient.from('tasas_mensuales').upsert(chunkAlt, { onConflict: 'mes' });
             if (retry.error) errorDetectado = retry.error;
         }
     }
 
     renderTablaTasasMensuales();
     if (errorDetectado) {
-        showToast(`Guardado en Local. Supabase: ${errorDetectado.message || 'error'}`, 'error');
+        showToast(`Guardado en local. Base de datos: ${errorDetectado.message || 'error'}`, 'error');
     } else {
-        showToast(`${appState.tasasMensuales.length} tasas guardadas en Supabase`);
+        showToast(`${appState.tasasMensuales.length} tasas guardadas en Cloudflare D1`);
     }
 }
 
@@ -56,7 +56,7 @@ async function eliminarTasaMensual(mes) {
     if (appState.usuarioActual?.rol !== 'master') return showToast('No tiene permisos para eliminar tasas', 'error');
     appState.tasasMensuales = appState.tasasMensuales.filter(x => x.mes !== mes);
     lsSet('nomina_tasas_mensuales', JSON.stringify(appState.tasasMensuales));
-    try { await supabaseClient.from('tasas_mensuales').delete().eq('mes', mes); } catch (e) {}
+    try { await apiClient.from('tasas_mensuales').delete().eq('mes', mes); } catch (e) {}
     renderTablaTasasMensuales();
     showToast('Tasa eliminada');
 }

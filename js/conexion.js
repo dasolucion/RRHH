@@ -1,10 +1,10 @@
 /* ============================================================
    js/conexion.js
-   Capa de conexión y carga de datos desde Supabase.
+   Capa de conexión y carga de datos desde la base de datos.
    
    NOTA ARQUITECTÓNICA:
    En el monolito original, la creación del cliente Supabase vive en
-   config.js (const supabaseClient = supabase.createClient(...)).
+   config.js (const apiClient = supabase.createClient(...)).
    Este archivo alberga fetchAllData(), que es la pieza real de
    sincronización entre Supabase y appState + localStorage.
    
@@ -23,7 +23,7 @@ async function prepararMultiempresaParaCarga() {
     const esCloudflare = (typeof window !== 'undefined' && typeof window.createApiShim === 'function' && !(typeof DEFAULT_SUPABASE_URL !== 'undefined' && DEFAULT_SUPABASE_URL && /^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
     if (esCloudflare) {
         try {
-            const r = await supabaseClient.from('empresas').select('id,nombre,rif,activo').limit(1);
+            const r = await apiClient.from('empresas').select('id,nombre,rif,activo').limit(1);
             appState.multiempresaActivo = !r.error;
         } catch (e) { appState.multiempresaActivo = false; }
         if (appState.multiempresaActivo && typeof cargarEmpresasDesdeDb === 'function') {
@@ -50,7 +50,7 @@ async function prepararMultiempresaParaCarga() {
 async function fetchAllData() {
     await prepararMultiempresaParaCarga();
 
-    // En multiempresa no se cargan datos si la empresa activa no existe en Supabase.
+    // En multiempresa no se cargan datos si la empresa activa no existe en la base de datos.
     // Así se evita mostrar datos de Recordplast bajo una empresa local "fantasma".
     if (appState.multiempresaActivo) {
         const rifActivo = String((appState.parametros && appState.parametros.rif_empresa) || '').toUpperCase();
@@ -64,7 +64,7 @@ async function fetchAllData() {
 
     // --- Departamentos ---
     const deptos = await safeQuery(
-        supabaseClient.from('departamentos').select('*').order('nombre'),
+        apiClient.from('departamentos').select('*').order('nombre'),
         'departamentos'
     );
     if (deptos && deptos.length > 0) {
@@ -77,7 +77,7 @@ async function fetchAllData() {
 
     // --- Cargos ---
     const cargos = await safeQuery(
-        supabaseClient.from('cargos').select('*').order('nombre'),
+        apiClient.from('cargos').select('*').order('nombre'),
         'cargos'
     );
     if (cargos && cargos.length > 0) {
@@ -90,14 +90,14 @@ async function fetchAllData() {
 
     // --- Empleados (con join a deptos/cargos) ---
     let emps = await safeQuery(
-        supabaseClient.from('empleados')
+        apiClient.from('empleados')
             .select('*, departamentos(nombre), cargos(nombre)')
             .order('id', { ascending: false }),
         'empleados_join'
     );
     if (!emps) {
         emps = await safeQuery(
-            supabaseClient.from('empleados').select('*').order('id', { ascending: false }),
+            apiClient.from('empleados').select('*').order('id', { ascending: false }),
             'empleados_simple'
         );
     }
@@ -115,7 +115,7 @@ async function fetchAllData() {
 
     // --- Nóminas procesadas ---
     const nominas = await safeQuery(
-        supabaseClient.from('nominas').select('*').order('id', { ascending: false }),
+        apiClient.from('nominas').select('*').order('id', { ascending: false }),
         'nominas'
     );
     if (nominas && nominas.length > 0) {
@@ -128,7 +128,7 @@ async function fetchAllData() {
 
     // --- Histórico salarial ---
     const histSal = await safeQuery(
-        supabaseClient.from('historico_salarios').select('*').order('mes', { ascending: false }),
+        apiClient.from('historico_salarios').select('*').order('mes', { ascending: false }),
         'historico_salarios'
     );
     if (histSal && histSal.length > 0) {
@@ -144,7 +144,7 @@ async function fetchAllData() {
 
     // --- Vacaciones ---
     const vacs = await safeQuery(
-        supabaseClient.from('vacaciones').select('*').order('id', { ascending: false }),
+        apiClient.from('vacaciones').select('*').order('id', { ascending: false }),
         'vacaciones'
     );
     if (vacs && vacs.length > 0) {
@@ -173,7 +173,7 @@ async function fetchAllData() {
 
     // --- Utilidades ---
     const utis = await safeQuery(
-        supabaseClient.from('utilidades').select('*').order('id', { ascending: false }),
+        apiClient.from('utilidades').select('*').order('id', { ascending: false }),
         'utilidades'
     );
     if (utis && utis.length > 0) {
@@ -191,7 +191,7 @@ async function fetchAllData() {
 
     // --- Prestaciones (liquidaciones) ---
     const prest = await safeQuery(
-        supabaseClient.from('prestaciones').select('*').order('id', { ascending: false }),
+        apiClient.from('prestaciones').select('*').order('id', { ascending: false }),
         'prestaciones'
     );
     if (prest && prest.length > 0) {
@@ -204,7 +204,7 @@ async function fetchAllData() {
 
     // --- Anticipos de prestaciones ---
     const anticipos = await safeQuery(
-        supabaseClient.from('anticipos_prestaciones').select('*').order('fecha', { ascending: false }),
+        apiClient.from('anticipos_prestaciones').select('*').order('fecha', { ascending: false }),
         'anticipos_prestaciones'
     );
     if (anticipos && anticipos.length > 0) {
@@ -222,7 +222,7 @@ async function fetchAllData() {
 
     // --- Antigüedad procesada ---
     const antProcesadas = await safeQuery(
-        supabaseClient.from('antiguedad').select('*').order('id', { ascending: false }),
+        apiClient.from('antiguedad').select('*').order('id', { ascending: false }),
         'antiguedad'
     );
     if (antProcesadas && antProcesadas.length > 0) {
@@ -238,7 +238,7 @@ async function fetchAllData() {
 
     // --- Usuarios ---
     const usrs = await safeQuery(
-        supabaseClient.from('usuarios').select('*').order('id'),
+        apiClient.from('usuarios').select('*').order('id'),
         'usuarios'
     );
     if (usrs && usrs.length > 0) {
@@ -250,7 +250,7 @@ async function fetchAllData() {
     // En multiempresa cada empresa tiene su propia fila; en despliegues de una sola empresa se usa id=1.
     const empresaIdActiva = (typeof obtenerEmpresaIdActiva === 'function') ? obtenerEmpresaIdActiva() : null;
     const rifActivo = String((appState.parametros && appState.parametros.rif_empresa) || '').toUpperCase();
-    let queryParams = supabaseClient.from('parametros_config').select('*');
+    let queryParams = apiClient.from('parametros_config').select('*');
     if (appState.multiempresaActivo && empresaIdActiva) {
         queryParams = queryParams.eq('empresa_id', empresaIdActiva);
     } else if (appState.multiempresaActivo && rifActivo && rifActivo !== 'J-00000000-0') {
@@ -297,7 +297,7 @@ async function fetchAllData() {
             const hayAdvertencias = !appState.esquemaOk && Array.isArray(appState.esquemaFaltantes) && appState.esquemaFaltantes.length > 0;
             if (!hayAdvertencias) {
                 const esCF = (typeof window!=='undefined'&&typeof window.createApiShim==='function'&&!(typeof DEFAULT_SUPABASE_URL!=='undefined'&&DEFAULT_SUPABASE_URL&&/^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
-                establecerEstadoConexion('conectado', esCF ? 'Conectado a Cloudflare D1' : (appState.parametros.supabase_url ? 'Conectado a Supabase' : 'Conectado (base por defecto)'));
+                establecerEstadoConexion('conectado', esCF ? 'Conectado a Cloudflare D1' : (appState.parametros.supabase_url ? 'Conectado a Cloudflare D1' : 'Conectado (base por defecto)'));
             }
         }
     }
@@ -310,7 +310,7 @@ async function fetchAllData() {
 
     // --- Tasas mensuales BCV ---
     const tasas = await safeQuery(
-        supabaseClient.from('tasas_mensuales').select('*').order('mes', { ascending: false }),
+        apiClient.from('tasas_mensuales').select('*').order('mes', { ascending: false }),
         'tasas_mensuales'
     );
     if (tasas && tasas.length > 0) {
@@ -335,7 +335,7 @@ async function fetchAllData() {
 
     // --- Préstamos y abonos (Bloque 2C) ---
     const prestamosDb = await safeQuery(
-        supabaseClient.from('prestamos_anticipos').select('*').order('fecha_otorgamiento', { ascending: false }),
+        apiClient.from('prestamos_anticipos').select('*').order('fecha_otorgamiento', { ascending: false }),
         'prestamos_anticipos'
     );
     if (Array.isArray(prestamosDb)) {
@@ -352,7 +352,7 @@ async function fetchAllData() {
     }
 
     const abonosDb = await safeQuery(
-        supabaseClient.from('prestamos_abonos').select('*').order('fecha_pago', { ascending: false }),
+        apiClient.from('prestamos_abonos').select('*').order('fecha_pago', { ascending: false }),
         'prestamos_abonos'
     );
     if (Array.isArray(abonosDb)) {
