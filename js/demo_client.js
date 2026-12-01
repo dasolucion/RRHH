@@ -1,6 +1,6 @@
 /* ============================================================
    js/demo_client.js
-   Cliente Supabase simulado para MODO DEMO (localStorage).
+   Cliente Cloudflare D1 simulado para MODO DEMO (localStorage).
    Permite que el sistema funcione sin conexión a base de datos,
    guardando toda la información en localStorage (namespaced por APP_ID).
    ============================================================ */
@@ -84,7 +84,7 @@ function _demoPopulateRelations(table, rows) {
     }));
 }
 
-function createDemoSupabaseClient() {
+function createDemoApiClient() {
     function makeQuery(table) {
         const q = {
             _table: table,
@@ -99,7 +99,7 @@ function createDemoSupabaseClient() {
             _upsertOpts: null,
             select(cols) {
                 this._select = cols || '*';
-                // in supabase, select() can be chained after insert/update/upsert/delete to return rows
+                // in db, select() can be chained after insert/update/upsert/delete to return rows
                 if (this._op === 'select') this._op = 'select';
                 return this;
             },

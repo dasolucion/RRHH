@@ -1,11 +1,11 @@
 /* ============================================================
    js/db_schema.js
    Definición de esquema esperado (RRHH) y utilidades de verificación/generación SQL.
-   Usado para validar y preparar la base de datos Supabase del cliente.
+   Usado para validar y preparar la base de datos Cloudflare D1 del cliente.
    ============================================================ */
 
 // Esquema mínimo esperado por el sistema (tablas y columnas clave)
-// Tipos sugeridos para PostgreSQL/Supabase; la verificación se basa en existencia de tabla/columna.
+// Tipos sugeridos para PostgreSQL/Cloudflare D1; la verificación se basa en existencia de tabla/columna.
 const DB_SCHEMA_EXPECTED = {
     parametros_config: {
         columns: {
@@ -18,8 +18,8 @@ const DB_SCHEMA_EXPECTED = {
             aplica_lpp: 'boolean default true',
             features_config: 'jsonb',
             updated_at: 'timestamptz default now()',
-            supabase_url: 'text',
-            supabase_anon_key: 'text',
+            db_url: 'text',
+            db_anon_key: 'text',
             licencia_estado: 'text',
             licencia_bloqueada: 'boolean default false',
             licencia_vencimiento: 'date',
@@ -260,7 +260,7 @@ function generarSqlMultiEmpresa() {
     L.push('-- SCRIPT SQL — MULTIEMPRESA (misma base Cloudflare D1 / misma base)');
     L.push('-- Generado para: sistema RRHH / Nómina (esquema base compartido).');
     L.push('-- Objetivo: habilitar varias empresas operando con empresa_id');
-    L.push('-- dentro de la MISMA base de datos del proyecto Supabase.');
+    L.push('-- dentro de la MISMA base de datos del proyecto Cloudflare D1.');
     L.push('--');
     L.push('-- NOTA: ejecutar en Cloudflare D1 → proyecto correspondiente,');
     L.push('--       luego volver a "Verificar esquema" y conectar.');
@@ -325,7 +325,7 @@ async function verificarEsquemaDb() {
         : { url: (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''), key: (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '') };
     const headers = { apikey: cred.key, Authorization: `Bearer ${cred.key}` };
     const baseUrl = String(cred.url || '').replace(/\/+$/, '');
-    if (!baseUrl) return { ok: false, faltantes: ['Sin URL de Supabase configurada'], errores: [] };
+    if (!baseUrl) return { ok: false, faltantes: ['Sin URL de Cloudflare D1 configurada'], errores: [] };
 
     for (const [table, def] of Object.entries(DB_SCHEMA_EXPECTED)) {
         const cols = Object.keys((def && def.columns) || {});
