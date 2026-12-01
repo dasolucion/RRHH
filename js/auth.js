@@ -4,16 +4,20 @@
    Depende de: config.js (USUARIOS_DEFAULT), utils.js, state.js (appState).
    ============================================================ */
 
-function verificarSesionInicial() {
+async function verificarSesionInicial() {
     const ses = sessionStorage.getItem(APP_ID + '__' + 'nomina_usuario_activo');
     if (ses) {
         try {
             const u = JSON.parse(ses);
-            appState.usuarioActual = u;
-            // Sesión restaurada: no se fuerza el modal de empresa en cada recarga.
-            appState.sesionRestaurada = true;
-            iniciarSistemaAutenticado();
-            return;
+            const r = await fetch('/api/auth/me', { credentials: 'include' });
+            if (r.ok) {
+                const d = await r.json().catch(() => null);
+                appState.usuarioActual = (d && d.user) ? d.user : u;
+                appState.sesionRestaurada = true;
+                iniciarSistemaAutenticado();
+                return;
+            }
+            sessionStorage.removeItem(APP_ID + '__' + 'nomina_usuario_activo');
         } catch (e) {}
     }
     appState.sesionRestaurada = false;
@@ -27,56 +31,36 @@ async function ejecutarLogin(e) {
     const usr = gId('login-username').value.trim();
     const pass = gId('login-password').value;
     const errDiv = gId('login-error');
-
-    let coincidencia = appState.usuarios.find(
-        u => u.usuario.toLowerCase() === usr.toLowerCase() && String(u.clave) === String(pass)
-    );
-
-    // En ventanas sin caché local, consultar Supabase antes de rechazar el acceso.
-    if (!coincidencia) {
-        const usrs = await safeQuery(
-            supabaseClient.from('usuarios').select('*').order('id'),
-            'login-usuarios'
-        );
-        if (usrs && usrs.length > 0) {
-            appState.usuarios = usrs;
-            try { lsSet('nomina_usuarios', JSON.stringify(usrs)); } catch (err) {}
-            coincidencia = appState.usuarios.find(
-                u => u.usuario.toLowerCase() === usr.toLowerCase() && String(u.clave) === String(pass)
-            );
-        }
-    }
-
-    if (!coincidencia) {
-        errDiv.innerText = 'Usuario o contraseña incorrectos.';
-        errDiv.classList.remove('hidden');
-        return;
-    }
-    if (!coincidencia.activo) {
-        errDiv.innerText = 'El usuario se encuentra inactivo. Contacte al Administrador.';
-        errDiv.classList.remove('hidden');
-        return;
-    }
-
     errDiv.classList.add('hidden');
-    appState.usuarioActual = coincidencia;
-    // Login explícito: sí se debe preguntar la empresa cuando hay más de una.
-    appState.sesionRestaurada = false;
 
-    const sesionSegura = {
-        id: coincidencia.id,
-        nombre: coincidencia.nombre,
-        usuario: coincidencia.usuario,
-        rol: coincidencia.rol,
-        activo: coincidencia.activo
-    };
-    sessionStorage.setItem(APP_ID + '__' + 'nomina_usuario_activo', JSON.stringify(sesionSegura));
-
-    showToast(`Bienvenido(a), ${coincidencia.nombre}`);
-    iniciarSistemaAutenticado();
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ usuario: usr, clave: pass })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+            errDiv.innerText = data.error || 'Usuario o contraseña incorrectos.';
+            errDiv.classList.remove('hidden');
+            return;
+        }
+        const u = data.user || {};
+        appState.usuarioActual = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true };
+        appState.sesionRestaurada = false;
+        const sesionSegura = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true };
+        sessionStorage.setItem(APP_ID + '__' + 'nomina_usuario_activo', JSON.stringify(sesionSegura));
+        showToast(`Bienvenido(a), ${u.nombre || u.usuario}`);
+        iniciarSistemaAutenticado();
+    } catch (err) {
+        errDiv.innerText = 'No se pudo conectar. Intente de nuevo.';
+        errDiv.classList.remove('hidden');
+    }
 }
 
-function cerrarSesion() {
+async function cerrarSesion() {
+    try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch(e) {}
     sessionStorage.removeItem(APP_ID + '__' + 'nomina_usuario_activo');
     appState.usuarioActual = null;
     gId('login-username').value = '';
