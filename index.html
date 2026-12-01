@@ -8,7 +8,8 @@
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('rrhh_tema')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api_client.js"></script>
+    <script src="js/api_shim.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="css/estilos.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,7 +310,7 @@
                                 <i class="fa-solid fa-file-excel"></i><span>Importar Excel</span>
                                 <input type="file" id="input-asistencia-excel" accept=".xlsx,.xls" class="hidden" onchange="importarExcelAsistencia(event)">
                             </label>
-                            <button onclick="recargarAsistencia()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition" title="Volver a leer los registros de Supabase"><i class="fa-solid fa-rotate"></i><span>Actualizar</span></button>
+                            <button onclick="recargarAsistencia()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition" title="Volver a leer los registros de la base de datos"><i class="fa-solid fa-rotate"></i><span>Actualizar</span></button>
                             <button onclick="aplicarAsistenciaDesdeModulo()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-amber-600/20" title="Aplicar los días faltantes a la nómina en curso"><i class="fa-solid fa-calculator"></i><span>Aplicar a Nómina</span></button>
                         </div>
                     </div>
@@ -450,14 +451,14 @@
                             <input type="text" id="nom-total-usd" value="$0.00" readonly class="w-28 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-emerald-400 font-bold outline-none cursor-not-allowed"></div>
                             <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Total a Pagar (Bs)</label>
                             <input type="text" id="nom-total-bs" value="Bs. 0.00" readonly class="w-32 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-emerald-400 font-bold outline-none cursor-not-allowed"></div>
-                            <button onclick="aplicarAsistenciaANomina()" class="w-full sm:w-auto bg-amber-600/20 hover:bg-amber-600/40 text-amber-400 border border-amber-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition xl:mt-5" title="Lee asistencia_registros de Supabase y calcula días faltantes"><i class="fa-solid fa-fingerprint"></i><span>Aplicar Asistencia</span></button>
+                            <button onclick="aplicarAsistenciaANomina()" class="w-full sm:w-auto bg-amber-600/20 hover:bg-amber-600/40 text-amber-400 border border-amber-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition xl:mt-5" title="Lee asistencia_registros de la base de datos y calcula días faltantes"><i class="fa-solid fa-fingerprint"></i><span>Aplicar Asistencia</span></button>
                             <button onclick="guardarBorradorNominaManual()" class="w-full sm:w-auto bg-sky-600/20 hover:bg-sky-600/40 text-sky-400 border border-sky-500/40 text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition xl:mt-5" title="Guarda en la nube los valores para acceder desde cualquier dispositivo"><i class="fa-solid fa-cloud-arrow-up"></i><span>Guardar Pre-Nómina</span></button>
                             <button onclick="limpiarBorradorNomina()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400 border border-slate-700 text-xs px-3 py-2.5 rounded-lg font-medium flex items-center justify-center transition xl:mt-5" title="Limpiar los datos introducidos"><i class="fa-solid fa-eraser"></i></button>
                             <button onclick="procesarNominaGlobal()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-5 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition shadow-lg shadow-emerald-600/20 xl:mt-5"><i class="fa-solid fa-file-invoice-dollar"></i><span>Procesar Definitivo</span></button>
                         </div>
                     </div>
                     <div id="badge-estado-prenomina" class="text-xs px-3 py-1.5 rounded-lg bg-sky-950/40 border border-sky-800/60 text-sky-300 flex items-center justify-between">
-                        <span><i class="fa-solid fa-cloud mr-1.5"></i> <strong>Pre-Nómina en la Nube:</strong> Cualquier ajuste que hagas queda almacenado en Supabase y disponible en cualquier dispositivo.</span>
+                        <span><i class="fa-solid fa-cloud mr-1.5"></i> <strong>Pre-Nómina en la Nube:</strong> Cualquier ajuste que hagas queda almacenado en la nube (Cloudflare D1) y disponible en cualquier dispositivo.</span>
                         <span id="txt-ultima-prenomina" class="text-[11px] font-mono text-slate-400">Sin borrador guardado</span>
                     </div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] border border-slate-800 rounded-xl custom-scrollbar shadow-inner">
@@ -920,7 +921,7 @@
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
 <div class="p-4 border-b border-slate-800 flex justify-between items-center gap-2 flex-wrap">
     <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-users-gear text-indigo-400 mr-2"></i> Control de Usuarios y Permisos</h3>
-    <p class="text-[11px] text-slate-400">Usuarios sincronizados en la nube de Supabase (Accesibles desde cualquier dispositivo)</p></div>
+    <p class="text-[11px] text-slate-400">Usuarios sincronizados en la nube (Cloudflare D1)</p></div>
     <div class="flex items-center space-x-2">
         <button onclick="abrirMatrizPermisos()" class="bg-slate-700 hover:bg-slate-600 text-indigo-300 border border-indigo-500/40 text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition" title="Configurar qué puede ver/hacer cada rol en cada módulo">
             <i class="fa-solid fa-shield-halved"></i><span>Matriz de Permisos</span>
@@ -1006,12 +1007,12 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800 items-end">
                             <div class="sm:col-span-5">
-                                <label class="text-[11px] text-slate-400 block mb-1">URL Supabase (https://ref.supabase.co)</label>
-                                <input type="url" id="param-supabase-url" placeholder="https://xyz.supabase.co" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 font-mono">
+                                <label class="text-[11px] text-slate-400 block mb-1">URL (gestionada por Cloudflare)</label>
+                                <input type="url" id="param-supabase-url" placeholder="Gestionado por Cloudflare D1" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 font-mono">
                             </div>
                             <div class="sm:col-span-5">
                                 <label class="text-[11px] text-slate-400 block mb-1">Clave Anónima (Anon Key / JWT)</label>
-                                <input type="password" id="param-supabase-key" placeholder="eyJhbGci..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 font-mono">
+                                <input type="password" id="param-supabase-key" placeholder="Gestionado por Cloudflare" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-sky-500 font-mono">
                             </div>
                             <div class="sm:col-span-2">
                                 <button onclick="probarConexionSupabase()" class="w-full bg-sky-600 hover:bg-sky-500 text-white text-xs px-3 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-1.5 transition">
@@ -1022,13 +1023,13 @@
                         </div>
                         <div class="flex items-center justify-between text-[11px] px-1">
                             <span class="text-slate-500">Estado: <span id="supabase-status-param" class="font-bold text-slate-400">Sin verificar</span></span>
-                            <span class="text-slate-600">Modo demo: datos en este equipo. Con base de datos: datos en Supabase.</span>
+                            <span class="text-slate-600">Modo Cloudflare: datos en D1/R2.</span>
                         </div>
 
                         <!-- Esquema de Base de Datos -->
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-3">
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                                <h5 class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center"><i class="fa-solid fa-sitemap mr-1.5"></i> Esquema de Base de Datos (Supabase)</h5>
+                                <h5 class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center"><i class="fa-solid fa-sitemap mr-1.5"></i> Esquema de Base de Datos (Cloudflare D1)</h5>
                                 <div class="flex items-center gap-2">
                                     <button onclick="verificarEsquemaUI()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition"><i class="fa-solid fa-magnifying-glass"></i><span>Verificar esquema</span></button>
                                     <button id="btn-crear-esquema" onclick="abrirModalEsquemaSql()" class="bg-sky-600 hover:bg-sky-500 text-white text-[11px] px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition"><i class="fa-solid fa-database"></i><span>Generar SQL de tablas</span></button>
@@ -1581,7 +1582,7 @@
 
                     <div id="imp-asist-progress-wrap" class="hidden">
                         <div class="flex justify-between items-center mb-1">
-                            <span class="text-[11px] text-slate-400">Guardando en Supabase...</span>
+                            <span class="text-[11px] text-slate-400">Guardando en Cloudflare D1...</span>
                             <span id="imp-asist-progress-txt" class="text-[11px] text-emerald-400 font-mono font-bold">0%</span>
                         </div>
                         <div class="w-full h-2 bg-slate-950 border border-slate-800 rounded-full overflow-hidden">

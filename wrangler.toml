@@ -1,0 +1,16 @@
+﻿name = "bocanada"
+compatibility_date = "2026-11-25"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bocanada-db"
+database_id = "088e894c-e6a9-47bf-b1e8-290104bb00e3"
+
+[[r2_buckets]]
+binding = "EXPEDIENTE"
+bucket_name = "bocanada-expediente"
+
+[vars]
+APP_ID = "bocanada"
+ENVIRONMENT = "production"

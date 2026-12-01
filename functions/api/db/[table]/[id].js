@@ -1,0 +1,120 @@
+import { error, ok } from '../../../_lib/response.js';
+import { ALLOWED_TABLES, canWrite, SENSITIVE_COLUMNS, UPDATED_AT_TABLES } from '../../../_lib/db.js';
+import { filterFields, isPortal, portalWriteScope } from '../../../_lib/portal.js';
+import { hashPassword } from '../../../_lib/crypto.js';
+
+function isIdent(name) { return /^[a-zA-Z0-9_]+$/.test(name); }
+
+function stripSensitive(table, row) {
+  const blocked = SENSITIVE_COLUMNS[table];
+  if (!blocked || !row || typeof row !== 'object') return row;
+  const out = { ...row };
+  for (const c of blocked) delete out[c];
+  return out;
+}
+
+function normalizeValue(v) {
+  return typeof v === 'object' && v !== null ? JSON.stringify(v) : v;
+}
+
+export async function onRequestGet(context) {
+  const { env, params, data } = context;
+  const table = params.table, id = params.id;
+  if (!ALLOWED_TABLES.has(table)) return error('Tabla no permitida', 400);
+  if (!env.DB) return error('DB binding no configurado', 500);
+
+  if (isPortal(data.session)) {
+    const policy = portalWriteScope(data.session, table);
+    // Reutiliza los filtros de escritura como alcance de lectura por id.
+    const portal = data.session;
+    const allowed =
+      (portal.scope === 'expediente' && table === 'empleados') ||
+      (portal.scope === 'firma' && ['empleados', 'nominas', 'vacaciones', 'utilidades', 'antiguedad', 'prestaciones', 'firmas_recibos'].includes(table)) ||
+      (portal.scope === 'ari' && ['empleados', 'solicitudes_ari'].includes(table));
+    if (!allowed) return error('No autorizado', 403);
+    if (table === 'empleados' && String(id) !== String(portal.empleado_id)) return error('No autorizado', 403);
+    if (table === 'firmas_recibos') {
+      const row = await env.DB.prepare('SELECT token FROM "firmas_recibos" WHERE "id" = ? LIMIT 1').bind(id).first();
+      if (!row || row.token !== portal.token) return error('No autorizado', 403);
+    }
+    if (table !== 'empleados' && table !== 'firmas_recibos' && String(id) !== String(portal.documento_id)) {
+      return error('No autorizado', 403);
+    }
+  }
+
+  const res = await env.DB.prepare(`SELECT * FROM "${table}" WHERE "id" = ? LIMIT 1`).bind(id).first();
+  if (!res) return error('No encontrado', 404);
+  return ok({ data: stripSensitive(table, res) });
+}
+
+export async function onRequestPatch(context) {
+  const { env, params, request, data } = context;
+  const table = params.table, id = params.id;
+  if (!ALLOWED_TABLES.has(table)) return error('Tabla no permitida', 400);
+  if (!env.DB) return error('DB binding no configurado', 500);
+
+  const session = data.session;
+  let policy = null;
+  if (isPortal(session)) {
+    policy = portalWriteScope(session, table);
+    if (!policy || policy.denied || policy.insert) return error('No autorizado', 403);
+    const idFilter = policy.filters.find(([col]) => col === 'id');
+    if (!idFilter || String(idFilter[1]) !== String(id)) return error('No autorizado', 403);
+  } else if (!canWrite(session, table)) {
+    return error('No autorizado', 403);
+  }
+
+  let body;
+  try { body = await request.json(); } catch { return error('JSON inválido', 400); }
+  if (!body || typeof body !== 'object') return error('Body inválido', 400);
+
+  const allowed = policy ? policy.fields : null;
+  const entries = [];
+  for (const [k, v] of Object.entries(body)) {
+    if (!isIdent(k) || k === 'id') continue;
+    if (allowed && !allowed.includes(k)) continue;
+    if (k === 'clave') {
+      if (!(table === 'usuarios' && session?.rol === 'master')) continue;
+    }
+    entries.push([k, normalizeValue(v)]);
+  }
+  if (table === 'usuarios') {
+    const idx = entries.findIndex(([k]) => k === 'clave');
+    if (idx >= 0) {
+      const value = String(entries[idx][1] || '');
+      if (value && !value.startsWith('pbkdf2$')) entries[idx][1] = await hashPassword(value);
+    }
+  }
+  if (UPDATED_AT_TABLES.has(table) && !entries.some(([k]) => k === 'updated_at')) {
+    entries.push(['updated_at', new Date().toISOString()]);
+  }
+  if (!entries.length) return error('Sin campos válidos', 400);
+
+  const sets = entries.map(([k]) => `"${k}" = ?`);
+  const vals = entries.map(([, v]) => v);
+  vals.push(id);
+
+  let sql = `UPDATE "${table}" SET ${sets.join(', ')} WHERE "id" = ?`;
+  if (policy) {
+    const extra = policy.filters.filter(([col]) => col !== 'id');
+    if (extra.length) {
+      sql += ' AND ' + extra.map(([col]) => `"${col}" = ?`).join(' AND ');
+      for (const [, v] of extra) vals.push(v);
+    }
+  }
+  const res = await env.DB.prepare(sql + ' RETURNING *').bind(...vals).first();
+  if (!res) return error('No encontrado', 404);
+  return ok({ data: stripSensitive(table, res) });
+}
+
+export async function onRequestDelete(context) {
+  const { env, params, data } = context;
+  const table = params.table, id = params.id;
+  if (!ALLOWED_TABLES.has(table)) return error('Tabla no permitida', 400);
+  if (!env.DB) return error('DB binding no configurado', 500);
+  if (isPortal(data.session) || !canWrite(data.session, table)) return error('No autorizado', 403);
+
+  const res = await env.DB.prepare(`DELETE FROM "${table}" WHERE "id" = ? RETURNING "id"`).bind(id).first();
+  if (!res) return error('No encontrado', 404);
+  return ok({ deleted: res.id });
+}

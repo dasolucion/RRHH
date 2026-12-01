@@ -1,5 +1,8 @@
 export function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers } });
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers },
+  });
 }
 
 export function error(message, status = 400, extra = {}) {
@@ -7,5 +10,6 @@ export function error(message, status = 400, extra = {}) {
 }
 
 export function ok(data = {}, status = 200) {
-  return json(Array.isArray(data) ? { ok: true, data } : { ok: true, ...data }, status);
+  if (Array.isArray(data)) return json({ ok: true, data }, status);
+  return json({ ok: true, ...data }, status);
 }
