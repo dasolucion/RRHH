@@ -296,8 +296,8 @@ async function fetchAllData() {
         if (!esModoDemo() && typeof establecerEstadoConexion === 'function') {
             const hayAdvertencias = !appState.esquemaOk && Array.isArray(appState.esquemaFaltantes) && appState.esquemaFaltantes.length > 0;
             if (!hayAdvertencias) {
-                establecerEstadoConexion('conectado',
-                    (typeof window!=='undefined'&&typeof window.createApiShim==='function'&&!(typeof DEFAULT_SUPABASE_URL!=='undefined'&&DEFAULT_SUPABASE_URL&&/^https?:\/\//i.test(DEFAULT_SUPABASE_URL))) ? 'Conectado a Cloudflare D1' : (appState.parametros.supabase_url ? 'Conectado a Supabase' : 'Conectado (base por defecto)');
+                const esCF = (typeof window!=='undefined'&&typeof window.createApiShim==='function'&&!(typeof DEFAULT_SUPABASE_URL!=='undefined'&&DEFAULT_SUPABASE_URL&&/^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
+                establecerEstadoConexion('conectado', esCF ? 'Conectado a Cloudflare D1' : (appState.parametros.supabase_url ? 'Conectado a Supabase' : 'Conectado (base por defecto)'));
             }
         }
     }
