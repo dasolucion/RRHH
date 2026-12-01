@@ -39,8 +39,10 @@ function parseFilters(url, table) {
     else if (raw.startsWith('<=')) { op = '<='; v = raw.slice(2); }
     else if (raw.startsWith('>')) { op = '>'; v = raw.slice(1); }
     else if (raw.startsWith('<')) { op = '<'; v = raw.slice(1); }
-    filters.push({ column: k, op, value: v });
-    if (Array.isArray(v)) values.push(...v); else values.push(v);
+    const coerce = (x) => (x === 'true' ? 1 : x === 'false' ? 0 : x);
+    const cv = Array.isArray(v) ? v.map(coerce) : coerce(v);
+    filters.push({ column: k, op, value: cv });
+    if (Array.isArray(cv)) values.push(...cv); else values.push(cv);
   }
   return { filters, values };
 }
