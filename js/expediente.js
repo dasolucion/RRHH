@@ -78,7 +78,7 @@ async function cargarArchivosExpediente(empId) {
             <td class="p-2 text-center">${badge}</td>
             <td class="p-2 text-right space-x-1">
                 <a href="${doc.url_archivo}" target="_blank" class="text-sky-400 hover:text-sky-300 p-1" title="Ver"><i class="fa-solid fa-eye"></i></a>
-                <button onclick="toggleVisibilidadDocumento('${doc.id}', ${!doc.visible_empleado})" class="text-${doc.visible_empleado ? 'amber' : 'emerald'}-400 hover:opacity-70 p-1" title="Cambiar visibilidad"><i class="fa-solid fa-eye${doc.visible_empleado ? '-slash' : ''}"></i></button>
+                <button onclick="toggleVisibilidadDocumento('${doc.id}', ${!doc.visible_empleado})" class="text-${doc.visible_empleado ? 'emerald' : 'slate'}-400 hover:opacity-70 p-1" title="${doc.visible_empleado ? 'Ocultar al empleado' : 'Mostrar al empleado'}"><i class="fa-solid fa-eye${doc.visible_empleado ? '' : '-slash'}"></i></button>
                 <button onclick="eliminarDocumentoExpediente('${doc.id}', '${doc.url_archivo}')" class="text-rose-400 hover:text-rose-300 p-1" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>`;
