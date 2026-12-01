@@ -30,7 +30,28 @@
         }
 
         async function cargarPortal() {
-            // 1. Buscar token (SIN JOIN para evitar error de relación)
+            // Autenticar portal (cookie de sesión portal)
+            try {
+                const sres = await fetch('/api/portal/session', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include', body: JSON.stringify({ token, tipo: 'expediente' })
+                });
+                if (!sres.ok) {
+                    const e = await sres.json().catch(() => ({}));
+                    document.getElementById('loading').innerHTML = `
+                        <div class="bg-white p-6 rounded-lg text-center max-w-md mx-auto">
+                            <i class="fa-solid fa-link-slash text-rose-500 text-4xl mb-3"></i>
+                            <h2 class="font-bold text-lg">Enlace inválido o desactivado</h2>
+                            <p class="text-sm text-slate-600">${e.error || 'Este enlace no es válido o fue desactivado.'}</p>
+                        </div>`;
+                    return;
+                }
+            } catch (e) {
+                document.getElementById('loading').innerHTML = '<div class="text-center text-rose-500 mt-10">Error de conexión.</div>';
+                return;
+            }
+
+            // 1. Buscar token
             const { data: tokenData, error: tokenError } = await supabaseClient
                 .from('tokens_portal_empleado')
                 .select('*')

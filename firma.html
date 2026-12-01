@@ -70,6 +70,10 @@
         }
 
         async function iniciarFirma() {
+            try {
+                const sres = await fetch('/api/portal/session', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({token, tipo:'firma'}) });
+                if (!sres.ok) { document.getElementById('loading').innerText = 'Enlace inválido o expirado.'; return; }
+            } catch(e) { document.getElementById('loading').innerText = 'Error de conexión.'; return; }
             const { data: firmaData, error } = await supabaseClient.from('firmas_recibos').select('*').eq('token', token).single();
 
             if (error || !firmaData) {

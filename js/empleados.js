@@ -237,7 +237,7 @@ async function generarEnlacePortal(empId) {
     if (!tokenData) {
         const { data: nuevo, error } = await supabaseClient
             .from('tokens_portal_empleado')
-            .insert([{ empleado_id: empId }])
+            .insert([{ empleado_id: empId, activo: 1 }])
             .select()
             .single();
             

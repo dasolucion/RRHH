@@ -114,6 +114,10 @@
         }
 
         async function cargarFormulario() {
+            try {
+                const sres = await fetch('/api/portal/session', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({token, tipo:'ari'}) });
+                if (!sres.ok) { document.getElementById('loading').classList.add('hidden'); document.getElementById('error-screen').classList.remove('hidden'); return; }
+            } catch(e) { document.getElementById('loading').classList.add('hidden'); document.getElementById('error-screen').classList.remove('hidden'); return; }
             // 1. Obtener valor UT
             const { data: params } = await supabaseClient.from('parametros_config').select('valor_ut').eq('id', 1).maybeSingle();
             if (params && params.valor_ut) valorUT = Number(params.valor_ut);
