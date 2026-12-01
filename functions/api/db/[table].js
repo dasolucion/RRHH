@@ -125,6 +125,7 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPost(context) {
+  try {
   const { env, params, request, data } = context;
   const table = params.table;
   if (!ALLOWED_TABLES.has(table)) return error('Tabla no permitida', 400);
@@ -177,6 +178,9 @@ export async function onRequestPost(context) {
     return ok({ data: stripSensitive(table, res) }, 201);
   } catch (e) {
     return error('DB insert: ' + (e && e.message ? e.message : String(e)), 500);
+  }
+  } catch (e) {
+    return error('POST: ' + (e && e.message ? e.message : String(e)), 500);
   }
 }
 
