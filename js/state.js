@@ -711,7 +711,7 @@ async function cargarEmpresasDesdeDb() {
         if (res && res.error) {
             const msgError = String(res.error.message || '');
             const faltaTabla = res.error.code === 'PGRST205'
-                || /could not find the table|does not exist|no existe la relaci/i.test(msgError);
+                || /could not find the table|does not exist|no existe la relaci|no such table|tabla no permitida/i.test(msgError);
             if (!faltaTabla) return false;
             console.warn('public.empresas no existe; se usa la empresa de parametros_config:', msgError);
             _empresasSinTabla = true;
