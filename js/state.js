@@ -285,21 +285,20 @@ function cargarCacheLocal() {
         try { savedParams = JSON.parse(p); } catch (e) { savedParams = null; }
     }
 
+    // Modo Cloudflare (D1/R2): sin Supabase, conexión gestionada por plataforma
+    const esCloudflare = (typeof window !== 'undefined' && typeof window.createApiShim === 'function' && !(typeof DEFAULT_SUPABASE_URL !== 'undefined' && DEFAULT_SUPABASE_URL && /^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
     const modoGuardado = lsGet('nomina_modo_datos');
     const prefillUrl = (savedParams && savedParams.supabase_url) || (typeof DEFAULT_SUPABASE_URL !== 'undefined' ? DEFAULT_SUPABASE_URL : '') || '';
     const prefillKey = (savedParams && savedParams.supabase_anon_key) || (typeof DEFAULT_SUPABASE_ANON_KEY !== 'undefined' ? DEFAULT_SUPABASE_ANON_KEY : '') || '';
     const tieneCreds = !!(prefillUrl && prefillKey && /^https?:\/\//i.test(prefillUrl));
     const tieneCredsGuardados = !!(savedParams && savedParams.supabase_url && savedParams.supabase_anon_key && /^https?:\/\//i.test(String(savedParams.supabase_url || '')) && String(savedParams.supabase_anon_key || '').trim().length > 10);
-    // El despliegue puede traer credenciales preconfiguradas (DEFAULT_SUPABASE_URL / DEFAULT_SUPABASE_ANON_KEY).
-    // Son válidas en CUALQUIER PC aunque el localStorage esté vacío (equipo nuevo, se cerró sesión, otro navegador).
-    // Si están registradas, se conecta directo sin exigir que se haya presionado "Conectar" aquí.
     const tieneCredsDespliegue = !!(
         typeof DEFAULT_SUPABASE_URL !== 'undefined' &&
         typeof DEFAULT_SUPABASE_ANON_KEY !== 'undefined' &&
         /^https?:\/\//i.test(String(DEFAULT_SUPABASE_URL || '')) &&
         String(DEFAULT_SUPABASE_ANON_KEY || '').trim().length > 10
     );
-    const autoConectar = (modoGuardado === 'db') || tieneCredsGuardados || tieneCredsDespliegue;
+    const autoConectar = esCloudflare || (modoGuardado === 'db') || tieneCredsGuardados || tieneCredsDespliegue;
 
     appState.esquemaOk = false;
     appState.esquemaFaltantes = [];
@@ -311,6 +310,36 @@ function cargarCacheLocal() {
     appState.features = (typeof DEFAULT_FEATURES !== 'undefined') ? { ...DEFAULT_FEATURES } : (appState.features || {});
 
     // Si ya fue conectado/configurado a BD, reconectar automáticamente (sin mostrar datos de cliente hasta verificar)
+    if (esCloudflare) {
+        appState.modoDatos = 'db';
+        appState.esquemaOk = true;
+        appState.esquemaFaltantes = [];
+        appState.licenciaBloqueada = false;
+        appState.licenciaMensaje = '';
+        appState.empresas = [];
+        appState.empresaActiva = lsGet('nomina_empresa_activa') || (savedParams && savedParams.rif_empresa) || null;
+        appState.rolesPermisos = [];
+        appState.features = (typeof DEFAULT_FEATURES !== 'undefined') ? { ...DEFAULT_FEATURES } : (appState.features || {});
+        appState.parametros = {
+            ...appState.parametros,
+            nombre_empresa: (savedParams && savedParams.nombre_empresa) || appState.parametros.nombre_empresa || 'BOCANADA',
+            rif_empresa: (savedParams && savedParams.rif_empresa) || appState.parametros.rif_empresa || 'J-00000000-0',
+            dias_utilidades: (savedParams && savedParams.dias_utilidades) || appState.parametros.dias_utilidades || 30,
+            valor_ut: (savedParams && savedParams.valor_ut) != null ? Number(savedParams.valor_ut) : (appState.parametros.valor_ut || 43.00),
+            riesgo_ivss: (savedParams && savedParams.riesgo_ivss) != null ? Number(savedParams.riesgo_ivss) : (appState.parametros.riesgo_ivss || 9),
+            aplica_lpp: savedParams && savedParams.aplica_lpp === false ? false : true,
+            supabase_url: '', supabase_anon_key: ''
+        };
+        appState.usuarios = Array.isArray(appState.usuarios) && appState.usuarios.length ? appState.usuarios : [...USUARIOS_DEFAULT];
+        limpiarEstadoNegocio();
+        if (typeof actualizarClienteSupabase === 'function') actualizarClienteSupabase();
+        establecerEstadoConexion('conectado', 'Conectado a Cloudflare D1');
+        aplicarParametrosEnVista();
+        if (typeof renderPanelFeatureFlags === 'function') renderPanelFeatureFlags();
+        if (typeof renderDashboard === 'function') renderDashboard();
+        return;
+    }
+
     if (autoConectar && tieneCreds) {
         appState.modoDatos = 'db';
         const rifGuardado = (savedParams && savedParams.rif_empresa) ? String(savedParams.rif_empresa).trim().toUpperCase() : '';
@@ -1314,6 +1343,16 @@ function establecerEstadoConexion(estado, detalle) {
 }
 
 async function verificarConexionInicial() {
+    const esCloudflare = (typeof window !== 'undefined' && typeof window.createApiShim === 'function' && !(typeof DEFAULT_SUPABASE_URL !== 'undefined' && DEFAULT_SUPABASE_URL && /^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
+    if (esCloudflare) {
+        appState.modoDatos = 'db';
+        appState.esquemaOk = true;
+        establecerEstadoConexion('conectado', 'Conectado a Cloudflare D1');
+        actualizarClienteSupabase();
+        aplicarParametrosEnVista();
+        if (typeof renderDashboard === 'function') renderDashboard();
+        return;
+    }
     if (esModoDemo()) {
         establecerEstadoConexion('demo', 'Modo Demo (datos en este equipo)');
         actualizarClienteSupabase();
@@ -1414,6 +1453,15 @@ async function verificarConexionInicial() {
 }
 
 async function probarConexionSupabase() {
+    const esCloudflare = (typeof window !== 'undefined' && typeof window.createApiShim === 'function' && !(typeof DEFAULT_SUPABASE_URL !== 'undefined' && DEFAULT_SUPABASE_URL && /^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
+    if (esCloudflare) {
+        appState.modoDatos = 'db';
+        appState.esquemaOk = true;
+        establecerEstadoConexion('conectado', 'Conectado a Cloudflare D1');
+        if (typeof showToast === 'function') showToast('Conectado a Cloudflare D1/R2');
+        return;
+    }
+
     const urlInput = (gId('param-supabase-url')?.value || '').trim();
     const keyInput = (gId('param-supabase-key')?.value || '').trim();
 

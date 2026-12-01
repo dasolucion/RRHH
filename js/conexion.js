@@ -20,6 +20,17 @@ async function prepararMultiempresaParaCarga() {
         appState.multiempresaActivo = false;
         return;
     }
+    const esCloudflare = (typeof window !== 'undefined' && typeof window.createApiShim === 'function' && !(typeof DEFAULT_SUPABASE_URL !== 'undefined' && DEFAULT_SUPABASE_URL && /^https?:\/\//i.test(DEFAULT_SUPABASE_URL)));
+    if (esCloudflare) {
+        try {
+            const r = await supabaseClient.from('empresas').select('id,nombre,rif,activo').limit(1);
+            appState.multiempresaActivo = !r.error;
+        } catch (e) { appState.multiempresaActivo = false; }
+        if (appState.multiempresaActivo && typeof cargarEmpresasDesdeDb === 'function') {
+            await cargarEmpresasDesdeDb();
+        }
+        return;
+    }
     const cred = (typeof _obtenerCredencialesDb === 'function')
         ? _obtenerCredencialesDb()
         : { url: SUPABASE_URL, key: SUPABASE_ANON_KEY };
@@ -27,7 +38,6 @@ async function prepararMultiempresaParaCarga() {
         const resp = await fetch(`${cred.url}/rest/v1/empresas?select=id,nombre,rif,activo&limit=1`, {
             headers: { apikey: cred.key, Authorization: `Bearer ${cred.key}` }
         });
-        // 200/206 = tabla empresas disponible (aunque esté vacía); 404 = despliegue de una sola empresa.
         appState.multiempresaActivo = resp.status === 200 || resp.status === 206;
     } catch (e) {
         appState.multiempresaActivo = false;
