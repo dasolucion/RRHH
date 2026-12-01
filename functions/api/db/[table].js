@@ -170,11 +170,14 @@ export async function onRequestPost(context) {
 
   const cols = entries.map(([k]) => `${k}`);
   const vals = entries.map(([, v]) => v);
-  const res = await env.DB.prepare(
-    `INSERT INTO "${table}" (${cols.join(', ')}) VALUES (${entries.map(() => '?').join(',')}) RETURNING *`
-  ).bind(...vals).first();
-
-  return ok({ data: stripSensitive(table, res) }, 201);
+  try {
+    const res = await env.DB.prepare(
+      `INSERT INTO "${table}" (${cols.join(', ')}) VALUES (${entries.map(() => '?').join(',')}) RETURNING *`
+    ).bind(...vals).first();
+    return ok({ data: stripSensitive(table, res) }, 201);
+  } catch (e) {
+    return error('DB insert: ' + (e && e.message ? e.message : String(e)), 500);
+  }
 }
 
 // Upsert
