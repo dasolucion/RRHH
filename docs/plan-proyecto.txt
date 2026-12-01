@@ -29,5 +29,11 @@ Evidencias clave
 Pendientes / Riesgos
 - Legado supabase: sin SDK/URL/dependencia activa; quedan nombres de propiedades/vars y alias compat (`supabaseClient`, `supabase_*` en params). Limpieza mayor = refactor controlado.
 - CDNs externos eliminados de HTML (Tailwind/FA/xlsx/html2pdf/signature_pad locales); verificar rendering.
-- Hardening Cloudflare (WAF/rate limits/Access/logs/backups D1/R2) pendiente coordinación.
+- Hardening Cloudflare pendiente (RIESGO si se aplica sin plan, no ejecutar por ahora):
+  - WAF/rate limit gestionado: en `*.pages.dev` limitado; cambiar reglas puede bloquear tráfico legítimo.
+  - Access/Zero Trust: puede dejar fuera a usuarios/admins si se configura mal.
+  - Alertas/logs: bajo riesgo técnico, pero requiere destino/reglas definidas.
+  - Backup D1 automático: export manual hecho; automatización depende de plan/config.
+  - R2 expiración: NO aplicar a expedientes/PII; riesgo de pérdida documental.
+- Legado `state.js` (`supabase_url/supabase_anon_key`): persistido; refactor mayor con riesgo de romper datos locales/config.
 - No exponer PII/credenciales; no modificar datos de personal sin instrucción.
