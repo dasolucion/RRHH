@@ -2,6 +2,7 @@ const ApiClient = {
   async request(path, options = {}) {
     const opts = {
       credentials: 'include',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
       ...options,
     };
