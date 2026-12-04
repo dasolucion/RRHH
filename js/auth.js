@@ -69,14 +69,17 @@ async function cerrarSesion() {
     gId('login-error').classList.add('hidden');
     gId('app-wrapper').classList.add('hidden');
     gId('app-wrapper').classList.remove('flex');
+    const sm=gId('screen-modulos'); if(sm) sm.classList.add('hidden');
     gId('login-screen').classList.remove('hidden');
     showToast('Sesión cerrada correctamente');
 }
 
 async function iniciarSistemaAutenticado() {
+    // Flujo: tras login/sesión restaurada mostrar SIEMPRE selector de módulos; app oculta hasta elegir módulo.
     gId('login-screen').classList.add('hidden');
-    gId('app-wrapper').classList.remove('hidden');
-    gId('app-wrapper').classList.add('flex');
+    const sm=gId('screen-modulos'); if(sm) sm.classList.add('hidden');
+    gId('app-wrapper').classList.add('hidden');
+    gId('app-wrapper').classList.remove('flex');
 
     // En modo BD, esperar a que el esquema esté verificado y cargar las empresas reales
     // de Supabase antes de decidir qué empresa usar. Nunca usar empresas de localStorage.
@@ -219,8 +222,9 @@ function aplicarPermisosSegunRol() {
     });
 
     if (typeof aplicarPermisosUI === 'function') aplicarPermisosUI();
-    if (primerModuloVisible && typeof switchTab === 'function') switchTab(primerModuloVisible);
-    else if (!primerModuloVisible) showToast('Su usuario no tiene acceso a ningún módulo. Contacte al administrador.', 'error');
+    // No entrar directo: mostrar selector de módulos siempre (usuario>rol>default ya calculado).
+    if (typeof mostrarSelectorModulos === 'function') mostrarSelectorModulos();
+    if (!primerModuloVisible) showToast('Su usuario no tiene acceso a ningún módulo. Contacte al administrador.', 'error');
 }
 
 function moduloDePermisoPara(control) {
@@ -399,7 +403,13 @@ function entrarModuloNomina(){
   const m = mods.mod_nomina;
   if(!m || !m.ver){ showToast('No tienes acceso a Nómina','error'); return; }
   const scr = gId('screen-modulos'); if(scr) scr.classList.add('hidden');
-  iniciarSistemaAutenticado();
+  const app = gId('app-wrapper'); if(app){ app.classList.remove('hidden'); app.classList.add('flex'); }
+  if (typeof switchTab === 'function') switchTab('dashboard');
 }
+function volverASelectorModulos(){
+  const app = gId('app-wrapper'); if(app){ app.classList.add('hidden'); app.classList.remove('flex'); }
+  if (typeof mostrarSelectorModulos === 'function') mostrarSelectorModulos();
+}
+window.volverASelectorModulos = volverASelectorModulos;
 window.mostrarSelectorModulos = mostrarSelectorModulos;
 window.entrarModuloNomina = entrarModuloNomina;
