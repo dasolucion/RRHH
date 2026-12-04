@@ -209,3 +209,36 @@ table { border-top-left-radius:0 !important; border-top-right-radius:0 !importan
 #brand-sidebar-rif i, .brand-company-icon, i.fa-building-columns.header-company, .header-brand .fa-building { display:none !important; }
 /* hide theme toggle */
 .tema-toggle, button[onclick*="alternarTema"], #btn-tema, .theme-toggle { display:none !important; }
+/* V5 definitivo: cabecera limpia tipo Procesar Nomina, sin banda fucsia */
+section > .flex.items-center.justify-between, 
+section > div:first-child.flex,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b,
+.section-header, .card-header {
+  background:transparent !important;
+  border-color:rgba(23,36,59,.08) !important;
+}
+section > .flex.items-center.justify-between h2,
+section > .flex.items-center.justify-between h3,
+section > div:first-child.flex h2,
+section > div:first-child.flex h3,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b h2,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b h3,
+section h2.text-lg, section h2.text-xl { color:#17243B !important; text-align:left !important; }
+section > .flex.items-center.justify-between i,
+section > div:first-child.flex i,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b i,
+section h2 i, section h3 i { color:#3E5C76 !important; }
+/* keep action button icons white */
+section > .flex.items-center.justify-between button i,
+section > div:first-child.flex button i, button i { color:inherit !important; }
+/* section header layout like nomina */
+.sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.sec-head .steps{display:flex;gap:18px;align-items:flex-start;margin-left:auto}
+.sec-head .step{min-width:84px}
+.sec-head .step .n{font-family:"Playfair Display",Georgia,serif;font-size:24px;line-height:1;font-weight:700;color:#CFC6BA;letter-spacing:-.03em}
+.sec-head .step.active .n{color:#3E5C76}
+.sec-head .step .label{margin-top:6px;font-size:11px;font-weight:700;color:#2B2B2B}
+.sec-head .step .sub{font-size:10px;color:#6F6A63;margin-top:2px}
+.sec-head .step .dot{width:7px;height:7px;border-radius:999px;background:#D8D0C5;display:inline-block;margin:6px 0}
+.sec-head .step.active .dot{background:#ED0F7B;box-shadow:0 0 0 4px rgba(237,15,123,.10)}
+@media (max-width:900px){.sec-head{flex-direction:column}.sec-head .steps{margin-left:0;width:100%;flex-wrap:wrap}}
