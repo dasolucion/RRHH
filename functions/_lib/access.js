@@ -57,21 +57,18 @@ export async function getEffectiveModules(env, user) {
   for (const m of PRODUCT_MODULES) {
     const userRow = rows.find(x => Number(x.usuario_id) === uid && x.modulo === m.key);
     const roleRow = rows.find(x => (x.usuario_id == null || x.usuario_id === undefined) && x.rol === rol && x.modulo === m.key);
-    const eff = userRow || roleRow || defaultForRole(rol, m.key);
-    const ver = rol === 'master' ? true : rowAllows(eff, 'read');
-    const escribir = rol === 'master' ? true : rowAllows(eff, 'write');
-    out[m.key] = { ver, escribir, status: m.status };
-  }
-  // master always full access (including future modules visibility control)
-  if (rol === 'master') {
-    for (const m of PRODUCT_MODULES) out[m.key] = { ver: true, escribir: true, status: m.status, master: true };
+    const explicit = userRow || roleRow || null;
+    const eff = explicit || defaultForRole(rol, m.key); // sin fila => default compatibilidad por rol (nomina); filas expl?citas ganan
+    const ver = rowAllows(eff, 'read');
+    const escribir = rowAllows(eff, 'write');
+    out[m.key] = { ver, escribir, status: m.status, source: explicit ? (userRow ? 'user' : 'role') : 'default' };
   }
   return out;
 }
 
 export async function canAccessTable(env, session, table, mode) {
   if (!session || session.kind === 'portal') return { ok:false, reason:'No autenticado' };
-  if (session.rol === 'master') return { ok:true };
+
   const mod = moduleForTable(table);
   if (!mod) return { ok:true }; // no mapeada (admin tables controladas por canWrite)
   const mods = await getEffectiveModules(env, { id: session.sub ?? session.id, rol: session.rol });

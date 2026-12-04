@@ -6,8 +6,16 @@ const PRODUCT_MODULES_UI = [
 ];
 
 function moduloEstado(key){
-  const m = (appState.modulos||{})[key] || {};
-  return { ver: !!m.ver, escribir: !!m.escribir, status: m.status || (key==='mod_nomina'?'active':'soon') };
+  const mods = appState.modulos || (appState.usuarioActual && appState.usuarioActual.modulos) || {};
+  const m = mods[key];
+  if (m) return { ver: !!m.ver, escribir: !!m.escribir, status: m.status || (key==='mod_nomina'?'active':'soon') };
+  // Compatibilidad: sin filas/sin datos => default por rol solo para n?mina; ventas/producci?n cerrados
+  const rol = (appState.usuarioActual && appState.usuarioActual.rol) || 'consulta';
+  if (key === 'mod_nomina') {
+    if (rol === 'master' || rol === 'administrador') return { ver:true, escribir:true, status:'active' };
+    if (rol === 'consulta') return { ver:true, escribir:false, status:'active' };
+  }
+  return { ver:false, escribir:false, status:'soon' };
 }
 
 function renderSelectorModulos(){

@@ -12,7 +12,9 @@ async function verificarSesionInicial() {
             const r = await fetch('/api/auth/me', { credentials: 'include' });
             if (r.ok) {
                 const d = await r.json().catch(() => null);
-                appState.usuarioActual = (d && d.user) ? d.user : u;
+                const usr = (d && d.user) ? d.user : u;
+                appState.usuarioActual = usr;
+                appState.modulos = usr.modulos || appState.modulos || null;
                 appState.sesionRestaurada = true;
                 iniciarSistemaAutenticado();
                 return;
@@ -48,9 +50,10 @@ async function ejecutarLogin(e) {
             return;
         }
         const u = data.user || {};
-        appState.usuarioActual = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true };
+        appState.usuarioActual = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true, modulos: u.modulos || null };
+        appState.modulos = u.modulos || appState.modulos || null;
         appState.sesionRestaurada = false;
-        const sesionSegura = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true };
+        const sesionSegura = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true, modulos: u.modulos || null };
         sessionStorage.setItem(APP_ID + '__' + 'nomina_usuario_activo', JSON.stringify(sesionSegura));
         showToast(`Bienvenido(a), ${u.nombre || u.usuario}`);
         iniciarSistemaAutenticado();
