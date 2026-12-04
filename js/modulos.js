@@ -1,8 +1,18 @@
 ﻿/* js/modulos.js - selector de módulos y gestión de accesos (master) */
+// Recursos visuales reales (PNG extraídos de JPG). Ventas/Producción quedan preparados para cuando se activen.
+const BOCA_ASSETS = {
+  flor: 'assets/marca/flor-cafeto-blanco.png',
+  marca: 'assets/marca/marca-bocanada-completa.png',
+  sello: 'assets/marca/sello-no-es-de-tu-abuela.png',
+  cafeteraA: 'assets/marca/cafetera-A-explosiva.png',
+  cafeteraB: 'assets/marca/cafetera-B-leyendo.png',
+  cafeteraC: 'assets/marca/cafetera-C-moto-boom.png', // Ventas (preparado)
+  cafeteraD: 'assets/marca/cafetera-D-reserve-lupa.png'
+};
 const PRODUCT_MODULES_UI = [
-  { key:'mod_nomina', name:'Nómina', desc:'RRHH, asistencia, nómina, vacaciones y reportes.', icon:'fa-solid fa-users', status:'active', num:'01' },
-  { key:'mod_ventas', name:'Ventas', desc:'Pedidos, clientes y cobros. (Próximamente)', icon:'fa-solid fa-cash-register', status:'soon', num:'02' },
-  { key:'mod_produccion', name:'Producción', desc:'Órdenes y control de planta. (Próximamente)', icon:'fa-solid fa-industry', status:'soon', num:'03' },
+  { key:'mod_nomina', name:'Nómina', desc:'RRHH, asistencia, nómina, vacaciones y reportes.', icon:'fa-solid fa-users', status:'active', num:'01', art: BOCA_ASSETS.cafeteraA },
+  { key:'mod_ventas', name:'Ventas', desc:'Pedidos, clientes y cobros. (Próximamente)', icon:'fa-solid fa-cash-register', status:'soon', num:'02', art: BOCA_ASSETS.cafeteraC },
+  { key:'mod_produccion', name:'Producción', desc:'Órdenes y control de planta. (Próximamente)', icon:'fa-solid fa-industry', status:'soon', num:'03', art: null },
 ];
 
 function moduloEstado(key){
@@ -40,10 +50,11 @@ function renderSelectorModulos(){
       : `<button disabled class="text-xs px-4 py-2.5 rounded-full font-bold" style="background:#FBEAEC;color:#C23A4A;border:1px solid #F2C9CE;cursor:not-allowed">Bloqueado</button>`;
     return `
       <div class="bg-white border rounded-2xl p-5" style="border-color:rgba(23,36,59,.08);box-shadow:0 2px 8px rgba(23,36,59,.06);opacity:${(locked||soon)?'.92':'1'}">
-        <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-start justify-between gap-3 mb-2">
           <div class="brand-mark" style="width:42px;height:42px"><i class="${mod.icon}" style="font-size:16px"></i></div>
           <span style="font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#CFC6BA;line-height:1">${mod.num}</span>
         </div>
+        ${mod.art ? `<div class="modulo-art"><img src="${mod.art}" alt="Ilustración de ${mod.name}" loading="lazy" /></div>` : ''}
         <div class="eyebrow"><span class="dot"></span>Módulo</div>
         <h3 class="text-2xl font-bold mb-2" style="letter-spacing:-.03em;color:#17243B">${mod.name}</h3>
         <p class="text-sm mb-5" style="color:#6F6A63;min-height:42px">${mod.desc}</p>

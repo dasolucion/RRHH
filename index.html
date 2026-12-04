@@ -201,14 +201,14 @@
     </div>
     <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
         <div class="login-watermark" aria-hidden="true">
-          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="16"/><circle cx="60" cy="60" r="6"/><path d="M60 18v12M60 90v12M18 60h12M90 60h12M30 30l8 8M82 82l8 8M90 30l-8 8M38 82l-8 8"/><path d="M60 34c8 6 10 16 6 24-4 8-14 12-22 8-8-4-12-14-8-22 3-7 10-10 16-10" /></svg>
+          <img src="assets/marca/cafetera-B-leyendo.png" alt="" class="login-watermark-img" />
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-8 shadow-2xl space-y-6 relative overflow-hidden">
             <div class="absolute -top-24 -left-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="text-center space-y-2">
-                <div class="inline-flex bg-white text-slate-900 p-3 rounded-xl mb-1"><img id="login-brand-logo" src="logo-original.png" alt="Bocanada Café logo" class="h-10 w-auto object-contain" /></div>
-                <h1 class="text-xl font-bold text-white tracking-wide" style="font-family:Georgia,'Times New Roman',serif;letter-spacing:.06em">BOCANADA CAFÉ</h1>
+            <div class="text-center space-y-2 relative">
+                <div class="inline-flex bg-white text-slate-900 px-4 py-2.5 rounded-xl mb-1"><img id="login-brand-logo" src="assets/marca/marca-bocanada-completa.png" alt="Bocanada Caffè" class="login-brand-img" /></div>
+                <img src="assets/marca/sello-no-es-de-tu-abuela.png" alt="No es el caffè de tu abuela" class="login-sello" />
                 <p class="text-xs text-slate-400">Nómina y RRHH · Uso interno</p>
             </div>
             <form onsubmit="ejecutarLogin(event)" class="space-y-4">
@@ -238,7 +238,7 @@
                 <div class="flex items-center space-x-3 px-2 py-3 border-b border-slate-800 mb-4 relative">
                     <button onclick="toggleMobileMenu()" class="md:hidden absolute -top-1 -right-2 text-slate-500 hover:text-white p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
 
-                    <div><h1 class="font-bold text-sm tracking-wide text-white" id="brand-sidebar-title">BOCANADA CAFÉ</h1><p class="text-[10px] text-slate-400" id="brand-sidebar-rif">Nómina y RRHH</p></div>
+                    <img src="assets/marca/flor-cafeto-blanco.png" alt="" class="sidebar-flor" /><div><h1 class="font-bold text-sm tracking-wide text-white" id="brand-sidebar-title">BOCANADA CAFÉ</h1><p class="text-[10px] text-slate-400" id="brand-sidebar-rif">Nómina y RRHH</p></div>
                 </div>
                 <nav class="space-y-1" id="main-navigation">
                     <button id="nav-dashboard" onclick="switchTab('dashboard')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Dashboard</span></button>
@@ -1971,21 +1971,23 @@
     </script>
 
 <script>
-/* V7 presentacional: decora estados vacíos con grano (no toca lógica) */
+/* V7 presentacional: estados vacíos con cafetera real (nunca dentro de tablas de datos) */
 (function(){
   function deco(){
-    document.querySelectorAll('td[colspan], .empty-state, .no-records').forEach(td=>{
+    document.querySelectorAll('.empty-state-boca:not(.no-records)').forEach(el=>{
+      if(el.querySelector('.boca-empty-art')) return;
+      el.insertAdjacentHTML('afterbegin','<div class="boca-empty-art"><img src="assets/marca/cafetera-D-reserve-lupa.png" alt="" loading="lazy" /></div>');
+      var s=el.querySelector('.s'); if(s) s.textContent='y no es el café de tu abuela.';
+    });
+    document.querySelectorAll('td[colspan], .no-records').forEach(td=>{
       const txt=(td.textContent||'').trim().toLowerCase();
-      if(!txt) return;
-      if((txt.includes('sin registros')||txt.includes('no hay')||txt.includes('no se encontraron')) && !td.querySelector('.empty-state-boca')){
-        const msg=td.textContent.trim();
-        td.innerHTML='<div class="empty-state-boca"><img src="assets/marca/grano.svg" alt="" aria-hidden="true"><div class="t">'+msg+'</div><div class="s">Cuando haya datos, aparecerán aquí.</div></div>';
+      if(txt.includes('sin registros')||txt.includes('no hay')||txt.includes('no se encontraron')){
+        td.innerHTML='<div class="empty-state-boca"><div class="boca-empty-art"><img src="assets/marca/cafetera-D-reserve-lupa.png" alt="" loading="lazy" /></div><div class="t">Aquí todavía no hay nada...</div><div class="s">y no es el café de tu abuela.</div></div>';
       }
     });
   }
   const obs=new MutationObserver(()=>{ clearTimeout(window.__bocaEmptyT); window.__bocaEmptyT=setTimeout(deco,60); });
   document.addEventListener('DOMContentLoaded',()=>{ deco(); obs.observe(document.body,{childList:true,subtree:true}); });
-})();
-</script>
+})();</script>
 </body>
 </html>
