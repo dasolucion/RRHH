@@ -155,3 +155,57 @@ button.bg-emerald-600:hover,button.bg-sky-600:hover{transform:translateY(-1px);b
 /* dark mode prep */
 [data-theme="dark"] body{background:#17243B!important;color:#F3EEE6!important;}
 [data-theme="dark"] .bg-slate-900,[data-theme="dark"] .bg-slate-800{background:#22324A!important;}
+/* V4 tuning definitivo (pedido Dani) */
+#sidebar .tab-btn, #sidebar .tab-btn span, #sidebar .tab-btn i { color:#FFFFFF !important; opacity:1 !important; }
+#sidebar .tab-btn i, #sidebar .tab-btn .fa-solid, #sidebar .tab-btn .fa-regular { color:#ED0F7B !important; opacity:1 !important; }
+#sidebar .tab-btn:hover { background:rgba(255,255,255,.10) !important; }
+#sidebar .tab-btn.bg-slate-800, #sidebar .tab-btn.active, #sidebar .tab-btn.text-sky-400 { background:#FAF7F2 !important; color:#3E5C76 !important; }
+#sidebar .tab-btn.bg-slate-800 span, #sidebar .tab-btn.active span { color:#3E5C76 !important; }
+#sidebar .tab-btn.bg-slate-800 i, #sidebar .tab-btn.active i { color:#ED0F7B !important; }
+
+/* Cabeceras de seccion: fucsia full ancho, titulo blanco, icono azul claro */
+section > .flex.items-center.justify-between, 
+section > div:first-child.flex,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b,
+.section-header, .card-header {
+  background:#ED0F7B !important;
+  border-color:#ED0F7B !important;
+}
+section > .flex.items-center.justify-between h2,
+section > .flex.items-center.justify-between h3,
+section > div:first-child.flex h2,
+section > div:first-child.flex h3,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b h2,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b h3,
+section h2.text-lg, section h2.text-xl { color:#FFFFFF !important; text-align:left !important; }
+section > .flex.items-center.justify-between i,
+section > div:first-child.flex i,
+.bg-slate-900.border.border-slate-800.rounded-xl > .p-4.border-b i,
+section h2 i, section h3 i { color:#7DB8DE !important; }
+/* keep text inside buttons normal */
+section > .flex.items-center.justify-between button i,
+section > div:first-child.flex button i { color:inherit !important; }
+
+/* Titulos/nombres de seccion alineados a la izquierda */
+h2, h3, .section-title, .page-title { text-align:left !important; }
+#page-title { text-align:left !important; }
+
+/* Botones accion Nuevo/Crear: azul fondo, texto blanco */
+button.bg-emerald-600, button.bg-sky-600, button.bg-indigo-600,
+.btn-primary, button[onclick*="nuevo"], button[onclick*="Nuevo"], button[onclick*="crear"], button[onclick*="Crear"], button[onclick*="guardar"], button[onclick*="Guardar"] {
+  background:#2F5D8A !important; color:#FFFFFF !important; border-color:#2F5D8A !important;
+}
+button.bg-emerald-600:hover, button.bg-sky-600:hover, button.bg-indigo-600:hover { background:#264D73 !important; color:#FFFFFF !important; }
+
+/* Tables: no top radius, pegadas a cabecera; radius solo abajo */
+thead th:first-child{border-radius:0 !important;} 
+thead th:last-child{border-radius:0 !important;}
+thead tr, thead th { border-radius:0 !important; }
+table { border-top-left-radius:0 !important; border-top-right-radius:0 !important; }
+.overflow-x-auto, .overflow-auto { border-top-left-radius:0 !important; border-top-right-radius:0 !important; }
+.rounded-xl.border, .rounded-2xl.border { border-bottom-left-radius:16px !important; border-bottom-right-radius:16px !important; }
+
+/* Quitar icono empresa en header/dashboard-brand */
+#brand-sidebar-rif i, .brand-company-icon, i.fa-building-columns.header-company, .header-brand .fa-building { display:none !important; }
+/* hide theme toggle */
+.tema-toggle, button[onclick*="alternarTema"], #btn-tema, .theme-toggle { display:none !important; }

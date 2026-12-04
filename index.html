@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BOCANADA CAFÉ · Nómina</title>
     <link rel="icon" type="image/png" href="logo-original.png" />
-    <script>try{document.documentElement.dataset.theme=localStorage.getItem('rrhh_tema')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+    <script>try{document.documentElement.dataset.theme='light';localStorage.setItem('rrhh_tema','light')}catch(e){document.documentElement.dataset.theme='light'}</script>
     <link rel="stylesheet" href="assets/vendor/tailwind.css">
     <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
     <script src="js/api_client.js"></script>
@@ -185,7 +185,7 @@
                     <button id="nav-liquidaciones" data-feature="liquidaciones.modulo" onclick="switchTab('liquidaciones')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-scale-balanced w-5 text-center text-amber-500"></i><span>Liquidaciones</span></button>
                     <button id="nav-liquidaciones-historico" data-feature="liquidaciones.modulo" onclick="switchTab('liquidaciones-historico')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-file-signature w-5 text-center text-amber-700"></i><span>Liquidaciones Procesadas</span></button>
                     <div id="sep-impuestos" data-feature="impuestos.modulo" class="pt-2 my-1 border-t border-slate-800"></div>
-                    <button id="nav-impuestos" data-feature="impuestos.modulo" onclick="switchTab('impuestos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-building-columns w-5 text-center text-emerald-400"></i><span>Deberes Formales</span></button>
+                    <button id="nav-impuestos" data-feature="impuestos.modulo" onclick="switchTab('impuestos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><span>Deberes Formales</span></button>
                     <div id="sep-usuarios" class="pt-2 my-1 border-t border-slate-800"></div>
                     <button id="nav-usuarios" onclick="switchTab('usuarios')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-users-gear w-5 text-center text-indigo-400"></i><span>Usuarios</span></button>
                     <button id="nav-parametros" onclick="switchTab('parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center text-blue-400"></i><span>Parámetros</span></button>
@@ -195,7 +195,7 @@
                 <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex items-center justify-between">
                     <div class="overflow-hidden mr-2"><div class="text-xs font-bold text-white truncate" id="user-badge-name">Usuario</div><div class="text-[10px] text-emerald-400 font-medium truncate" id="user-badge-role">Master</div></div>
                     <div class="flex items-center gap-1">
-                        <button onclick="alternarTema(this)" class="tema-toggle" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+                        
                         <button onclick="cerrarSesion()" class="text-slate-400 hover:text-rose-400 transition p-1.5" title="Cerrar Sesión"><i class="fa-solid fa-power-off text-sm"></i></button>
                     </div>
                 </div>
@@ -210,11 +210,10 @@
                         <button onclick="toggleMobileMenu()" class="md:hidden text-slate-400 hover:text-white focus:outline-none" aria-label="Open menu"><i class="fa-solid fa-bars text-2xl"></i></button>
                     </div>
                     <p class="text-xs text-slate-400 hidden md:block">Resumen general de nómina, personal y liquidaciones</p>
-                    <button onclick="alternarTema(this)" class="tema-toggle md:hidden" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+                    
                 </div>
                 <div class="flex items-center gap-2 flex-wrap justify-end">
                     <div id="header-empresa-wrap" class="hidden items-center gap-2 bg-slate-900 border border-indigo-500/40 rounded-lg px-3 py-2" title="Empresa activa. Puede cambiar de empresa sin cerrar sesión.">
-                        <i class="fa-solid fa-building text-indigo-400 text-xs"></i>
                         <select id="header-empresa-selector" style="display:none" onchange="cambiarEmpresaActiva(this.value)" class="bg-transparent text-[11px] font-bold text-indigo-300 outline-none max-w-[14rem] cursor-pointer"></select>
                     </div>
                     <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2" title="Estado de la conexión con Cloudflare D1">
@@ -236,7 +235,7 @@
                 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Nómina Total Mensual</span><i class="fa-solid fa-dollar-sign text-emerald-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-nomina">$0.00</div><span class="text-[10px] text-emerald-400 mt-1 inline-block"><i class="fa-solid fa-calculator"></i> Personal activo</span></div>
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Empleados Activos</span><i class="fa-solid fa-user-group text-sky-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-empleados">0</div><span class="text-[10px] text-slate-400 mt-1 inline-block">Personal activo registrado</span></div>
-                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Departamentos</span><i class="fa-solid fa-building text-amber-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-deptos">0</div><span class="text-[10px] text-amber-400 mt-1 inline-block">Ãreas configuradas</span></div>
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Departamentos</span></div><div class="text-2xl font-bold text-white" id="kpi-total-deptos">0</div><span class="text-[10px] text-amber-400 mt-1 inline-block">Ãreas configuradas</span></div>
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex justify-between items-center text-slate-400 mb-2"><span class="text-xs font-medium">Cargos Definidos</span><i class="fa-solid fa-briefcase text-purple-400"></i></div><div class="text-2xl font-bold text-white" id="kpi-total-cargos">0</div><span class="text-[10px] text-purple-400 mt-1 inline-block">Puestos de trabajo</span></div>
                 </section>
             </div>
@@ -244,7 +243,7 @@
             <!-- DEPARTAMENTOS -->
             <div id="tab-departamentos-content" class="tab-content hidden space-y-6">
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-building text-amber-400 mr-2"></i> Gestión de Departamentos</h3>
+                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center">Gestión de Departamentos</h3>
                     <button onclick="abrirCrearDepartamento()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Nuevo Departamento</span></button></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3.5">ID</th><th class="p-3.5">Nombre del Departamento</th><th class="p-3.5 text-right">Acciones</th></tr></thead>
@@ -541,7 +540,7 @@
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div>
-                            <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-building-columns text-emerald-400 mr-2 text-base"></i> Resumen de Obligaciones Fiscales y Cargas Patronales</h3>
+                            <h3 class="font-bold text-sm text-white flex items-center">Resumen de Obligaciones Fiscales y Cargas Patronales</h3>
                             <p class="text-[11px] text-slate-400">Determinación mensual de retenciones al personal y aportes patronales (IVSS, RPE, BANAVIH, INCES, LPP SENIAT)</p>
                         </div>
                         <div class="flex items-center space-x-2">
@@ -971,7 +970,6 @@
                     <!-- Selección y Registro Multiempresa -->
                     <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                         <div class="flex items-center gap-2 w-full sm:w-auto">
-                            <i class="fa-solid fa-building text-indigo-400 text-sm"></i>
                             <span class="text-xs font-bold text-slate-300 whitespace-nowrap">Empresa Activa:</span>
                             <select id="param-empresa-selector" style="display:none" onchange="cambiarEmpresaActiva(this.value)" class="bg-slate-900 border border-indigo-500/40 rounded-lg p-2 text-xs text-indigo-300 font-bold outline-none focus:border-indigo-500 w-full sm:w-80"></select>
                         </div>
@@ -981,7 +979,6 @@
                                 <span>Editar Empresa</span>
                             </button>
                             <button id="btn-nueva-empresa" onclick="abrirModalNuevaEmpresa()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold flex items-center space-x-1.5 shadow transition whitespace-nowrap">
-                                <i class="fa-solid fa-building-circle-plus"></i>
                                 <span>+ Nueva Empresa</span>
                             </button>
                         </div>
@@ -1776,7 +1773,7 @@
             <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
                 <div>
                     <h3 class="font-bold text-white text-sm flex items-center">
-                        <i class="fa-solid fa-building-circle-plus text-indigo-400 mr-2"></i> Registrar Nueva Empresa
+                        Registrar Nueva Empresa
                     </h3>
                     <p class="text-[11px] text-slate-400 mt-0.5">Indique solo RIF y Razón Social. El resto de parámetros se completa al activar.</p>
                 </div>
@@ -1811,7 +1808,7 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl">
             <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
                 <h3 class="font-bold text-white text-sm flex items-center">
-                    <i class="fa-solid fa-building text-indigo-400 mr-2"></i> Seleccionar Empresa
+                    Seleccionar Empresa
                 </h3>
                 <button onclick="closeModal('modal-selector-empresa')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
