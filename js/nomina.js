@@ -6,7 +6,13 @@
 let debounceTimerPreNomina = null;
 let nominaTotalesCache = {};
 
-/* ---------------- BORRADOR DE PRE-NÓMINA ---------------- */
+/* ---------------- BORRADOR DE PRE-NÓMINA ---------------- */function syncNominaStepper(estado){
+  const wrap=document.getElementById('nomina-steps'); if(!wrap) return;
+  const map={borrador:1,calculado:2,cerrado:3,pagado:4,procesado:4};
+  const n=map[String(estado||'borrador').toLowerCase()]||1;
+  wrap.dataset.state=estado||'borrador';
+  wrap.querySelectorAll('.step').forEach((el,i)=>{ const on=i < n; el.classList.toggle('active', on); el.classList.toggle('current', i===n-1); });
+}
 
 function autoguardarBorradorNomina() {
     clearTimeout(debounceTimerPreNomina);
@@ -88,6 +94,7 @@ function renderTablaNominaEditable() {
     if (rawDraft) {
         try {
             borrador = JSON.parse(rawDraft);
+            try{syncNominaStepper('calculado'); /* borrador-cargado */}catch(e){}
             if (borrador.salario_minimo && gId('nom-salario-minimo')) gId('nom-salario-minimo').value = borrador.salario_minimo;
             if (borrador.lunes && gId('nom-lunes')) gId('nom-lunes').value = borrador.lunes;
             if (borrador.fecha_pago && gId('nom-fecha-proceso')) gId('nom-fecha-proceso').value = borrador.fecha_pago;
@@ -344,7 +351,8 @@ async function procesarNominaGlobal() {
             await aplicarAbonosNomina(regs, loteUUID, t, f);
         } catch (e) {
             console.warn('[Nómina] No se pudieron registrar los abonos a préstamos:', e);
-            showToast('Nómina guardada, pero no se pudieron registrar los abonos a préstamos', 'error');
+            try{syncNominaStepper('pagado');}catch(e){}
+        showToast('Nómina guardada, pero no se pudieron registrar los abonos a préstamos', 'error');
         }
     }
 
@@ -368,7 +376,8 @@ async function procesarNominaGlobal() {
         try { await apiClient.from('historico_salarios').upsert(salariosFinMes, { onConflict: 'empleado_id,mes' }); } catch (e) {}
     }
 
-    showToast('Nómina procesada definitivamente con éxito');
+    try{syncNominaStepper('pagado');}catch(e){}
+        showToast('Nómina procesada definitivamente con éxito');
     if (typeof fetchAllData === 'function') fetchAllData();
 }
 
