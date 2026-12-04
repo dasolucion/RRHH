@@ -204,27 +204,19 @@
         </aside>
 
         <main class="flex-1 h-screen overflow-y-auto p-4 sm:p-6 space-y-6 relative">
-            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
-                <div class="flex items-center justify-between w-full sm:w-auto gap-3">
-                    <div class="flex items-center gap-2">
-                        <button onclick="toggleMobileMenu()" class="md:hidden text-slate-400 hover:text-white focus:outline-none" aria-label="Open menu"><i class="fa-solid fa-bars text-2xl"></i></button>
-                    </div>
-                    <p class="text-xs text-slate-400 hidden md:block">Resumen general de nómina, personal y liquidaciones</p>
-                    
-                </div>
-                <div class="flex items-center gap-2 flex-wrap justify-end">
-                    <div id="header-empresa-wrap" class="hidden items-center gap-2 bg-slate-900 border border-indigo-500/40 rounded-lg px-3 py-2" title="Empresa activa. Puede cambiar de empresa sin cerrar sesión.">
-                        <select id="header-empresa-selector" style="display:none" onchange="cambiarEmpresaActiva(this.value)" class="bg-transparent text-[11px] font-bold text-indigo-300 outline-none max-w-[14rem] cursor-pointer"></select>
-                    </div>
-                    <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2" title="Estado de la conexión con Cloudflare D1">
-                        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
-                        <span id="db-status" class="text-[11px] font-semibold text-slate-400">Sin verificar</span>
-                    </div>
-                </div>
-            </header>
+            <div class="md:hidden flex items-center justify-between pb-1">
+                <button onclick="toggleMobileMenu()" class="text-slate-400 hover:text-white focus:outline-none" aria-label="Abrir menú"><i class="fa-solid fa-bars text-2xl"></i></button>
+            </div>
+            <!-- IDs mantenidos ocultos para no romper JS (franja superior retirada por V6) -->
+            <div class="hidden" aria-hidden="true">
+                <span id="db-status-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+                <span id="db-status">Sin verificar</span>
+                <div id="header-empresa-wrap"><select id="header-empresa-selector" style="display:none" onchange="cambiarEmpresaActiva(this.value)"></select></div>
+            </div>
 
             <!-- DASHBOARD -->
             <div id="tab-dashboard-content" class="tab-content space-y-6">
+                <div id="sec-head-dashboard" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Resumen</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Panel <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">general</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Indicadores clave de nómina y personal.</p></div></div>
                 <div id="dashboard-brand" class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex items-center space-x-4">
                     <img id="dashboard-logo" src="logo-original.png" alt="Logo empresa" class="h-12 w-auto object-contain drop-shadow-sm" />
                     <div class="min-w-0">
@@ -244,7 +236,7 @@
             <div id="tab-departamentos-content" class="tab-content hidden space-y-6">
                 <div id="sec-head-departamentos" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Estructura</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Gestión de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">departamentos</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Organiza las áreas de la empresa.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Listar</div><div class="sub">Ver áreas</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Crear</div><div class="sub">Nueva área</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Editar</div><div class="sub">Ajustar</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center">Gestión de Departamentos</h3>
+                    <div class="p-3 border-b border-slate-800 flex justify-end items-center">
                     <button onclick="abrirCrearDepartamento()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Nuevo Departamento</span></button></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3.5">ID</th><th class="p-3.5">Nombre del Departamento</th><th class="p-3.5 text-right">Acciones</th></tr></thead>
@@ -257,7 +249,7 @@
             <div id="tab-cargos-content" class="tab-content hidden space-y-6">
                 <div id="sec-head-cargos" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Estructura</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Gestión de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">cargos</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Define posiciones y responsabilidades.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Listar</div><div class="sub">Ver cargos</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Crear</div><div class="sub">Nuevo cargo</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Editar</div><div class="sub">Ajustar</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-briefcase text-purple-400 mr-2"></i> Gestión de Cargos</h3>
+                    <div class="p-3 border-b border-slate-800 flex justify-end items-center">
                     <button onclick="abrirCrearCargo()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Nuevo Cargo</span></button></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
                         <table class="w-full text-left text-xs"><thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]"><tr><th class="p-3.5">ID</th><th class="p-3.5">Nombre del Cargo</th><th class="p-3.5 text-right">Acciones</th></tr></thead>
@@ -270,8 +262,7 @@
             <div id="tab-empleados-content" class="tab-content hidden space-y-6">
                 <div id="sec-head-empleados" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Personal</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Directorio de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">empleados</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Registro y control del personal.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Crear</div><div class="sub">Alta empleado</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Contrato</div><div class="sub">Datos y sueldo</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Asignar</div><div class="sub">Depto y cargo</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center">
-                        <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-users text-sky-400 mr-2"></i> Directorio de Personal</h3>
+                    <div class="p-3 border-b border-slate-800 flex justify-end items-center">
                         <button onclick="abrirCrearEmpleado()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-2 transition shadow-lg shadow-sky-600/20"><i class="fa-solid fa-user-plus"></i><span>Nuevo Empleado</span></button>
                     </div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
@@ -376,6 +367,7 @@
 
             <!-- HISTÓRICO SALARIAL -->
             <div id="tab-salarios-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-salarios" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Compensación</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Histórico <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">salarial</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Registro mensual para prestaciones y trazabilidad.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Cargar</div><div class="sub">Empleado</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Ajustar</div><div class="sub">Mes a mes</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Guardar</div><div class="sub">Historial</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-chart-line text-cyan-400 mr-2 text-base"></i> Historial Salarial Mes a Mes</h3>
@@ -403,6 +395,7 @@
 
             <!-- PRÉSTAMOS -->
             <div id="tab-prestamos-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-prestamos" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Compensación</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Préstamos y <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">anticipos</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Control de saldos, abonos y descuentos.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Registrar</div><div class="sub">Préstamo</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Abonar</div><div class="sub">Pagos</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Descontar</div><div class="sub">En nómina</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl p-5 space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-hand-holding-dollar text-emerald-400 mr-2 text-base"></i> Control de Préstamos, Abonos y Anticipos</h3>
@@ -433,20 +426,22 @@
                 </section>
             </div>
 
-            <!-- PROCESAR NÓMINA -->
+                        <!-- PROCESAR NÓMINA -->
             <div id="tab-nomina-content" class="tab-content hidden space-y-6">
-                
-                    <div class="mb-2">
+                <div id="sec-head-nomina" class="sec-head mb-3">
+                    <div>
                         <div class="eyebrow"><span class="dot"></span>Flujo de nómina</div>
-                        <h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B">Procesar <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">nómina</span></h2>
+                        <h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Procesar <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">nómina</span></h2>
                         <p class="text-xs mt-1" style="color:#6F6A63">Borrador, cálculo, cierre y pago con trazabilidad.</p>
                     </div>
-                    <div class="nom-stepper">
-                        <div class="nom-step active"><div class="n">01</div><div class="dot"></div><div class="label">Borrador</div><div class="sub">Ajustes y pre-nómina</div></div>
-                        <div class="nom-step"><div class="n">02</div><div class="dot"></div><div class="label">Calcular</div><div class="sub">Tasa, devengos y deducciones</div></div>
-                        <div class="nom-step"><div class="n">03</div><div class="dot"></div><div class="label">Cerrar</div><div class="sub">Revisión definitiva</div></div>
-                        <div class="nom-step"><div class="n">04</div><div class="dot"></div><div class="label">Pagar</div><div class="sub">Recibos y archivo</div></div>
-                    </div><section class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
+                    <div class="steps" id="nomina-steps" data-state="borrador">
+                        <div class="step active" data-step="1"><div class="n">01</div><div class="dot"></div><div class="label">Borrador</div><div class="sub">Ajustes y pre-nómina</div></div>
+                        <div class="step" data-step="2"><div class="n">02</div><div class="dot"></div><div class="label">Calcular</div><div class="sub">Tasa y deducciones</div></div>
+                        <div class="step" data-step="3"><div class="n">03</div><div class="dot"></div><div class="label">Cerrar</div><div class="sub">Revisión definitiva</div></div>
+                        <div class="step" data-step="4"><div class="n">04</div><div class="dot"></div><div class="label">Pagar</div><div class="sub">Recibos y archivo</div></div>
+                    </div>
+                </div>
+                <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
                     <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-slate-950 p-4 rounded-lg border border-slate-800">
                         <div class="flex flex-wrap items-center gap-4 w-full xl:w-auto">
                             <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Salario Mínimo (Bs)</label>
@@ -526,6 +521,7 @@
 
             <!-- NÓMINAS PROCESADAS -->
             <div id="tab-historico-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-historico" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Nómina</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Nóminas <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">procesadas</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Consulta y recibos de corridas cerradas.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Filtrar</div><div class="sub">Periodo</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Ver</div><div class="sub">Detalle</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Exportar</div><div class="sub">Recibos</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
                     <div class="p-4 border-b border-slate-800 flex justify-between items-center"><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-clock-rotate-left text-sky-400 mr-2"></i> Histórico de Nóminas Procesadas</h3></div>
                     <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
@@ -541,6 +537,7 @@
 
             <!-- DEBERES FORMALES Y CARGAS PATRONALES -->
             <div id="tab-impuestos-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-impuestos" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Cumplimiento</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Deberes <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">formales</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Retenciones y aportes patronales.</p></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div>
@@ -600,6 +597,7 @@
 
             <!-- VACACIONES -->
             <div id="tab-vacaciones-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-vacaciones" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Beneficios</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Cálculo de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">vacaciones</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Liquidación legal y bono vacacional.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Seleccionar</div><div class="sub">Empleado</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Calcular</div><div class="sub">Días y monto</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Procesar</div><div class="sub">Recibo</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-umbrella-beach text-teal-400 mr-2 text-base"></i> Cálculo de Nómina de Vacaciones</h3>
@@ -686,6 +684,7 @@
 
             <!-- UTILIDADES -->
             <div id="tab-utilidades-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-utilidades" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Beneficios</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Cálculo de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">utilidades</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Reparto y recibos de utilidades.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Configurar</div><div class="sub">Periodo</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Calcular</div><div class="sub">Reparto</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Procesar</div><div class="sub">Recibos</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div>
@@ -767,6 +766,7 @@
 
             <!-- PRESTACIONES DE ANTIGÃœEDAD -->
             <div id="tab-antiguedad-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-antiguedad" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Prestaciones</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Prestaciones de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">antigüedad</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Garantía y depósitos según LOTTT.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Seleccionar</div><div class="sub">Empleado</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Calcular</div><div class="sub">Trimestres</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Registrar</div><div class="sub">Depósito</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-piggy-bank text-cyan-400 mr-2 text-base"></i> Prestaciones Sociales y Garantía de Antigüedad</h3>
@@ -862,6 +862,7 @@
 
             <!-- LIQUIDACIONES -->
             <div id="tab-liquidaciones-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-liquidaciones" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Egreso</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Cálculo de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">liquidaciones</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Liquidación por egreso según LOTTT.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Seleccionar</div><div class="sub">Empleado</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Calcular</div><div class="sub">Prestaciones</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Procesar</div><div class="sub">Liquidación</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
                         <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-scale-balanced text-amber-500 mr-2 text-base"></i> Liquidaciones de Personal</h3>
@@ -931,6 +932,7 @@
 
             <!-- GESTIÓN DE USUARIOS -->
             <div id="tab-usuarios-content" class="tab-content hidden space-y-6">
+                <div id="sec-head-usuarios" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Administración</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Gestión de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">usuarios</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Cuentas, roles y accesos del sistema.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Listar</div><div class="sub">Usuarios</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Crear</div><div class="sub">Cuenta</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Asignar</div><div class="sub">Accesos</div></div></div></div>
                 <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
 <div class="p-4 border-b border-slate-800 flex justify-between items-center gap-2 flex-wrap">
     <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-users-gear text-indigo-400 mr-2"></i> Control de Usuarios y Permisos</h3>

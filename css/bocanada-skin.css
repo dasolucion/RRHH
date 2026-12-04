@@ -242,3 +242,8 @@ section > div:first-child.flex button i, button i { color:inherit !important; }
 .sec-head .step .dot{width:7px;height:7px;border-radius:999px;background:#D8D0C5;display:inline-block;margin:6px 0}
 .sec-head .step.active .dot{background:#ED0F7B;box-shadow:0 0 0 4px rgba(237,15,123,.10)}
 @media (max-width:900px){.sec-head{flex-direction:column}.sec-head .steps{margin-left:0;width:100%;flex-wrap:wrap}}
+
+/* V6: sidebar textos alineados izquierda */
+#sidebar .tab-btn, #sidebar nav button { justify-content:flex-start !important; text-align:left !important; }
+#sidebar .tab-btn span, #sidebar nav button span, #sidebar .tab-btn i { text-align:left !important; }
+#sidebar nav { text-align:left !important; }
