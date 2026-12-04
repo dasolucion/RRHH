@@ -1,0 +1,83 @@
+﻿export const PRODUCT_MODULES = [
+  { key: 'mod_nomina', name: 'Nómina', icon: 'fa-solid fa-users', status: 'active' },
+  { key: 'mod_ventas', name: 'Ventas', icon: 'fa-solid fa-cash-register', status: 'soon' },
+  { key: 'mod_produccion', name: 'Producción', icon: 'fa-solid fa-industry', status: 'soon' },
+];
+
+const RRHH_TABLES = new Set([
+  'empleados','departamentos','cargos','nominas','asistencia_registros','historico_salarios','vacaciones',
+  'utilidades','prestaciones','anticipos_prestaciones','antiguedad','justificativos_faltas','solicitudes_ari',
+  'tasas_mensuales','parametros_config','tokens_portal_empleado','firmas_recibos','expediente_documentos',
+  'prenomina_borrador','prestamos_abonos','prestamos_anticipos'
+]);
+
+export function moduleForTable(table) {
+  if (RRHH_TABLES.has(table)) return 'mod_nomina';
+  return null; // tablas sin mapeo (usuarios/roles_permisos/admin) se gobiernan por reglas existentes
+}
+
+function rowAllows(row, mode) {
+  if (!row) return false;
+  const ver = Number(row.puede_ver) === 1;
+  const escribir = Number(row.puede_crear) === 1 || Number(row.puede_editar) === 1 || Number(row.puede_borrar) === 1;
+  if (mode === 'write') return ver && escribir;
+  return ver;
+}
+
+function defaultForRole(rol, moduleKey) {
+  // compatibilidad segura: usuarios existentes/roles RRHH tienen acceso a nomina segun rol; ventas/produccion cerrados
+  if (moduleKey === 'mod_nomina') {
+    if (rol === 'master') return { puede_ver:1, puede_crear:1, puede_editar:1, puede_borrar:1, puede_imprimir:1, puede_firmar:1 };
+    if (rol === 'administrador') return { puede_ver:1, puede_crear:1, puede_editar:1, puede_borrar:1, puede_imprimir:1, puede_firmar:1 };
+    if (rol === 'consulta') return { puede_ver:1, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
+  }
+  return { puede_ver:0, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
+}
+
+export async function getEffectiveModules(env, user) {
+  const out = {};
+  const uid = Number(user?.id ?? user?.sub ?? 0);
+  const rol = user?.rol || 'consulta';
+  let rows = [];
+  try {
+    // try schema with usuario_id
+    const r = await env.DB.prepare(
+      "SELECT usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%' AND (usuario_id = ? OR (usuario_id IS NULL AND rol = ?))"
+    ).bind(uid, rol).all();
+    rows = r?.results || [];
+  } catch (e) {
+    // fallback schema without usuario_id
+    try {
+      const r = await env.DB.prepare(
+        "SELECT rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%' AND rol = ?"
+      ).bind(rol).all();
+      rows = r?.results || [];
+    } catch (_) { rows = []; }
+  }
+  for (const m of PRODUCT_MODULES) {
+    const userRow = rows.find(x => Number(x.usuario_id) === uid && x.modulo === m.key);
+    const roleRow = rows.find(x => (x.usuario_id == null || x.usuario_id === undefined) && x.rol === rol && x.modulo === m.key);
+    const eff = userRow || roleRow || defaultForRole(rol, m.key);
+    const ver = rol === 'master' ? true : rowAllows(eff, 'read');
+    const escribir = rol === 'master' ? true : rowAllows(eff, 'write');
+    out[m.key] = { ver, escribir, status: m.status };
+  }
+  // master always full access (including future modules visibility control)
+  if (rol === 'master') {
+    for (const m of PRODUCT_MODULES) out[m.key] = { ver: true, escribir: true, status: m.status, master: true };
+  }
+  return out;
+}
+
+export async function canAccessTable(env, session, table, mode) {
+  if (!session || session.kind === 'portal') return { ok:false, reason:'No autenticado' };
+  if (session.rol === 'master') return { ok:true };
+  const mod = moduleForTable(table);
+  if (!mod) return { ok:true }; // no mapeada (admin tables controladas por canWrite)
+  const mods = await getEffectiveModules(env, { id: session.sub ?? session.id, rol: session.rol });
+  const perm = mods[mod];
+  if (!perm) return { ok:false, reason:'Sin acceso al módulo' };
+  if (mode === 'write' && !perm.escribir) return { ok:false, reason:'Sin permiso de escritura en el módulo' };
+  if (mode === 'read' && !perm.ver) return { ok:false, reason:'Sin acceso al módulo' };
+  return { ok:true };
+}

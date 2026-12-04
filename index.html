@@ -121,7 +121,46 @@
         </div>
     </div>
 
-    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    
+    <!-- SELECTOR DE MODULOS (post-login) -->
+    <div id="screen-modulos" class="fixed inset-0 z-40 hidden overflow-auto" style="background:#F3EEE6;">
+      <div class="max-w-6xl mx-auto px-4 py-8 md:py-12">
+        <div class="flex items-start justify-between gap-4 mb-8 flex-wrap">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>Plataforma Bocanada</div>
+            <h1 class="text-3xl md:text-4xl font-bold" style="letter-spacing:-.03em;color:#17243B">Elige tu <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">módulo</span></h1>
+            <p class="text-sm mt-2" style="color:#6F6A63">Acceso según tu perfil. El master puede gestionar usuarios y permisos.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="modulos-user-pill" class="pill"><span class="dot"></span><span id="modulos-user-name">Usuario</span></span>
+            <button onclick="cerrarSesion()" class="pill" style="background:#fff">Salir</button>
+          </div>
+        </div>
+
+        <div id="modulos-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10"></div>
+
+        <div id="modulos-admin-panel" class="hidden bg-white border rounded-2xl p-5 md:p-6" style="border-color:rgba(23,36,59,.08);box-shadow:0 2px 8px rgba(23,36,59,.06)">
+          <div class="flex items-center justify-between gap-4 flex-wrap mb-5">
+            <div>
+              <div class="eyebrow"><span class="dot"></span>Gestión de accesos</div>
+              <h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B">Usuarios y <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">permisos</span></h2>
+            </div>
+            <button onclick="abrirModalCrearUsuarioModulos()" class="bg-sky-600 text-white text-xs px-4 py-2.5 rounded-full font-bold">+ Crear usuario</button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead><tr>
+                <th class="p-3">Usuario</th><th class="p-3">Rol</th>
+                <th class="p-3 text-center">Nómina</th><th class="p-3 text-center">Ventas</th><th class="p-3 text-center">Producción</th><th class="p-3 text-right">Acción</th>
+              </tr></thead>
+              <tbody id="tabla-accesos-modulos"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] mt-3" style="color:#6F6A63">Escribir = ver + crear + editar + borrar. Leer = ver. Master siempre tiene acceso total.</p>
+        </div>
+      </div>
+    </div>
+<div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-8 shadow-2xl space-y-6 relative overflow-hidden">
             <div class="absolute -top-24 -left-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -1845,6 +1884,7 @@
     <script src="js/antiguedad.js"></script>
     <script src="js/liquidaciones.js"></script>
     <script src="js/asistencia.js"></script>
+    <script src="js/modulos.js"></script>
     <script src="js/main.js"></script>
 
     <!-- MODAL EDITAR EMPRESA (multiempresa, modo BD) -->

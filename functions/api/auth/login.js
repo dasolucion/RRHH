@@ -1,6 +1,7 @@
-import { signSession, verifyPassword } from '../../_lib/crypto.js';
+﻿import { signSession, verifyPassword } from '../../_lib/crypto.js';
 import { sessionCookie } from '../../_lib/auth.js';
 import { error } from '../../_lib/response.js';
+import { getEffectiveModules } from '../../_lib/access.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -19,7 +20,8 @@ export async function onRequestPost(context) {
   const payload = { sub: row.id, usuario: row.usuario, nombre: row.nombre || row.usuario, rol: row.rol || 'consulta', iat: now, exp: now + 1000 * 60 * 60 * 8 };
   const token = await signSession(payload, env.SESSION_SECRET);
   const secure = new URL(request.url).protocol === 'https:';
-  return new Response(JSON.stringify({ ok: true, user: { ...payload, id: row.id } }), {
+  const modulos = await getEffectiveModules(env, { id: row.id, rol: row.rol || 'consulta' });
+  return new Response(JSON.stringify({ ok: true, user: { ...payload, id: row.id, modulos } }), {
     status: 200,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': sessionCookie(token, 60 * 60 * 8, secure) },
   });

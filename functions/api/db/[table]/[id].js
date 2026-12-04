@@ -2,6 +2,7 @@ import { error, ok } from '../../../_lib/response.js';
 import { ALLOWED_TABLES, canWrite, SENSITIVE_COLUMNS, UPDATED_AT_TABLES } from '../../../_lib/db.js';
 import { filterFields, isPortal, portalWriteScope } from '../../../_lib/portal.js';
 import { hashPassword } from '../../../_lib/crypto.js';
+import { canAccessTable } from '../../../_lib/access.js';
 
 function isIdent(name) { return /^[a-zA-Z0-9_]+$/.test(name); }
 

@@ -21,6 +21,7 @@ async function verificarSesionInicial() {
         } catch (e) {}
     }
     appState.sesionRestaurada = false;
+    const sm=gId('screen-modulos'); if(sm) sm.classList.add('hidden');
     gId('login-screen').classList.remove('hidden');
     gId('app-wrapper').classList.add('hidden');
     gId('app-wrapper').classList.remove('flex');
@@ -385,3 +386,20 @@ document.addEventListener('DOMContentLoaded', () => {
     observadorPermisos.observe(document.body, { childList: true, subtree: true });
     aplicarPermisosUI();
 });
+
+
+function mostrarSelectorModulos(){
+  const login = gId('login-screen'); if(login) login.classList.add('hidden');
+  const app = gId('app-wrapper'); if(app){ app.classList.add('hidden'); app.classList.remove('flex'); }
+  const scr = gId('screen-modulos'); if(scr) scr.classList.remove('hidden');
+  if(typeof renderSelectorModulos==='function') renderSelectorModulos();
+}
+function entrarModuloNomina(){
+  const mods = appState.modulos || {};
+  const m = mods.mod_nomina;
+  if(!m || !m.ver){ showToast('No tienes acceso a Nómina','error'); return; }
+  const scr = gId('screen-modulos'); if(scr) scr.classList.add('hidden');
+  iniciarSistemaAutenticado();
+}
+window.mostrarSelectorModulos = mostrarSelectorModulos;
+window.entrarModuloNomina = entrarModuloNomina;
