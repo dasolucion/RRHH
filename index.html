@@ -144,26 +144,58 @@
             <div>
               <div class="eyebrow"><span class="dot"></span>Gestión de accesos</div>
               <h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B">Usuarios y <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">permisos</span></h2>
-              <p class="text-[11px] mt-1" style="color:#6F6A63">Matriz por módulo. Sin fila = default del rol; regla explícita manda.</p>
+              <p class="text-[11px] mt-1" style="color:#6F6A63">Matriz por rol y módulo (misma matriz del sistema). Sin fila = default del rol; regla explícita manda.</p>
             </div>
             <button onclick="abrirModalCrearUsuarioModulos()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2.5 rounded-full font-bold transition">+ Crear usuario</button>
           </div>
+
           <div id="accesos-mod-pills" class="flex flex-wrap gap-2 mb-4"></div>
-          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
-            <div id="accesos-mod-context" class="text-[11px]" style="color:#6F6A63"></div>
-            <button id="btn-guardar-accesos-mod" onclick="guardarAccesosModuloActual()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2.5 rounded-full font-bold transition">Guardar permisos del módulo</button>
+
+          <div id="accesos-panel-nomina">
+            <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+              <div class="flex items-center gap-3 flex-wrap">
+                <label class="text-[11px] font-semibold" style="color:#42566D">Rol a configurar:</label>
+                <select id="panel-matriz-rol" onchange="renderMatrizPermisosPanel(this.value)" class="bg-white border rounded-lg px-3 py-2 text-xs outline-none" style="border-color:#D7DEE6;color:#17243B;min-width:220px">
+                  <option value="administrador">Administrador (Empresa)</option>
+                  <option value="consulta">Consulta / Auditor</option>
+                  <option value="master">Master (solo lectura)</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="restaurarPermisosDefaultPanel()" class="text-xs px-3.5 py-2 rounded-full font-semibold border transition" style="background:#F7F2EA;color:#9A6700;border-color:#E8D9A8" title="Carga los permisos recomendados por defecto para el rol seleccionado (no guarda hasta confirmar)">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Restaurar por Defecto
+                </button>
+                <button onclick="guardarMatrizPermisosPanel()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2 rounded-full font-bold transition shadow-sm">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Matriz
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs min-w-[860px]">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider" style="background:#F7F5F1;color:#5C6F82">
+                    <th class="p-3 font-semibold">Módulo</th>
+                    <th class="p-3 text-center font-semibold"><i class="fa-solid fa-eye mr-1"></i>Ver</th>
+                    <th class="p-3 text-center font-semibold"><i class="fa-solid fa-plus mr-1"></i>Crear</th>
+                    <th class="p-3 text-center font-semibold"><i class="fa-solid fa-pen mr-1"></i>Editar</th>
+                    <th class="p-3 text-center font-semibold"><i class="fa-solid fa-trash mr-1"></i>Borrar</th>
+                    <th class="p-3 text-center font-semibold"><i class="fa-solid fa-print mr-1"></i>Imprimir</th>
+                    <th class="p-3 text-center font-semibold"><i class="fa-solid fa-signature mr-1"></i>Firmar</th>
+                  </tr>
+                </thead>
+                <tbody id="panel-matriz-body" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+            <div class="mt-3 space-y-1 text-[11px]" style="color:#6F6A63">
+              <p><i class="fa-solid fa-circle-info mr-1" style="color:#2F5D8A"></i>La matriz define qué puede ver y hacer cada rol en cada módulo. Los usuarios heredan los permisos de su rol.</p>
+              <p><i class="fa-solid fa-lock mr-1" style="color:#9A6700"></i>El rol <strong>Master</strong> siempre tiene acceso total y no se edita. La única copia de esta matriz vive en este panel (se eliminó de Nómina).</p>
+            </div>
           </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left text-xs">
-              <thead><tr id="accesos-matriz-head">
-                <th class="p-3">Usuario</th><th class="p-3">Rol</th>
-                <th class="p-3 text-center">Ver</th><th class="p-3 text-center">Crear</th><th class="p-3 text-center">Editar</th><th class="p-3 text-center">Borrar</th><th class="p-3 text-center">Imprimir</th><th class="p-3 text-center">Firmar</th>
-                <th class="p-3 text-center">Origen</th>
-              </tr></thead>
-              <tbody id="tabla-accesos-modulos"></tbody>
-            </table>
+
+          <div id="accesos-panel-soon" class="hidden p-6 rounded-xl border text-sm" style="background:#F7F5F1;border-color:#E6E0D8;color:#6F6A63">
+            <i class="fa-solid fa-lock mr-2" style="color:#8A847C"></i>Este módulo está <b>Próximamente</b>. La matriz de permisos se configurará cuando se active.
           </div>
-          <p class="text-[11px] mt-3" style="color:#6F6A63">Herencia: borrar &gt; editar &gt; crear &gt; ver. Master siempre completo (no se restringe aquí).</p>
         </div>
       </div>
     </div>

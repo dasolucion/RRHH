@@ -57,22 +57,7 @@ function renderSelectorModulos(){
   if(u.rol === 'master') cargarMatrizAccesos();
 }
 
-let _accesosData = { users: [], rows: [] };
 let _accesosModulo = 'mod_nomina';
-
-function _accDefault(rol, modulo){
-  if (modulo === 'mod_nomina') {
-    if (rol === 'master' || rol === 'administrador') return { puede_ver:1, puede_crear:1, puede_editar:1, puede_borrar:1, puede_imprimir:1, puede_firmar:1, _src:'default' };
-    if (rol === 'consulta') return { puede_ver:1, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0, _src:'default' };
-  }
-  return { puede_ver:0, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0, _src:'default' };
-}
-
-function _accRowFor(user, modulo){
-  const row = (_accesosData.rows||[]).find(x => Number(x.usuario_id)===Number(user.id) && x.modulo===modulo);
-  if(row) return { puede_ver:+row.puede_ver||0, puede_crear:+row.puede_crear||0, puede_editar:+row.puede_editar||0, puede_borrar:+row.puede_borrar||0, puede_imprimir:+row.puede_imprimir||0, puede_firmar:+row.puede_firmar||0, _src:'explicit' };
-  return _accDefault(user.rol, modulo);
-}
 
 function renderPillsAccesos(){
   const wrap = gId('accesos-mod-pills'); if(!wrap) return;
@@ -86,125 +71,122 @@ function renderPillsAccesos(){
         ? 'background:#F3EEE6;color:#8A847C;border-color:#DDD4C8;cursor:not-allowed;opacity:.95;'
         : 'background:#fff;color:#42566D;border-color:#D7DEE6;';
     const dis = soon ? 'disabled' : '';
-    const tag = soon ? '<span class="text-[10px] font-semibold" style="color:#8A847C">(Próximamente)</span>' : (selected ? '<span class="text-[10px]" style="color:#D7E6F5">Activo</span>' : '');
+    const tag = soon ? '<span class="text-[10px] font-semibold" style="color:#8A847C">(Pr\u00f3ximamente)</span>' : (selected ? '<span class="text-[10px]" style="color:#D7E6F5">Activo</span>' : '');
     return `<button type="button" ${dis} onclick="seleccionarModuloAccesos('${m.key}')" class="${base}" style="${style}"><i class="${m.icon}"></i><span>${m.name}</span>${tag}</button>`;
   }).join('');
-  const ctx = gId('accesos-mod-context');
-  const mod = PRODUCT_MODULES_UI.find(x=>x.key===_accesosModulo);
-  if(ctx) ctx.innerHTML = mod ? `Módulo seleccionado: <b style="color:#17243B">${mod.name}</b> ${mod.status!=='active'?'<span class="pill" style="margin-left:6px;background:#F3EEE6;color:#6F6A63;border-color:#DDD4C8">Próximamente</span>':''}` : '';
 }
 
 function seleccionarModuloAccesos(key){
   const mod = PRODUCT_MODULES_UI.find(x=>x.key===key);
-  if(!mod || mod.status !== 'active') return; // deshabilitadas (Ventas/Producción)
+  if(!mod || mod.status !== 'active') return;
   _accesosModulo = key;
   renderPillsAccesos();
-  renderMatrizAccesosModulo();
+  const nomina = gId('accesos-panel-nomina');
+  const soon = gId('accesos-panel-soon');
+  if(nomina) nomina.classList.toggle('hidden', key !== 'mod_nomina');
+  if(soon) soon.classList.toggle('hidden', key === 'mod_nomina');
 }
 
-function _accSyncInheritance(box){
-  const row = box.closest('tr'); if(!row) return;
-  const g = n => row.querySelector('[data-acc-f="'+n+'"]');
-  const ver=g('puede_ver'), crear=g('puede_crear'), editar=g('puede_editar'), borrar=g('puede_borrar');
-  const name = box.dataset.accF;
-  if(name==='puede_borrar' && borrar.checked){ editar.checked=true; crear.checked=true; ver.checked=true; }
-  if(name==='puede_editar'){ if(editar.checked){ crear.checked=true; ver.checked=true; } else { borrar.checked=false; } }
-  if(name==='puede_crear'){ if(crear.checked){ ver.checked=true; } else { editar.checked=false; borrar.checked=false; } }
-  if(name==='puede_ver'){ if(!ver.checked){ crear.checked=false; editar.checked=false; borrar.checked=false; } }
+async function cargarMatrizAccesos(){
+  // Fuente original: roles_permisos (rol + modulo/subm?dulo) como la matriz de Usuarios.
+  try { if (typeof cargarRolesPermisos === 'function') await cargarRolesPermisos(); } catch(e) { console.warn('roles_permisos:', e); }
+  renderPillsAccesos();
+  const sel = gId('panel-matriz-rol');
+  renderMatrizPermisosPanel(sel ? sel.value : 'administrador');
 }
 
-function renderMatrizAccesosModulo(){
-  const tbody = gId('tabla-accesos-modulos'); if(!tbody) return;
-  const users = _accesosData.users || [];
-  const modulo = _accesosModulo;
-  if(!users.length){ tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-400">Sin usuarios</td></tr>'; return; }
-  tbody.innerHTML = users.map(u => {
-    const eff = _accRowFor(u, modulo);
-    const ro = (u.rol === 'master');
-    const src = ro ? '<span class="pill" style="padding:3px 8px;font-size:10px;background:#EAF2FA;color:#2F5D8A;border-color:#C9D9EA">Total</span>'
-      : (eff._src==='explicit' ? '<span class="pill" style="padding:3px 8px;font-size:10px;background:#EAF7EE;color:#2F7A4B;border-color:#CBE6D3">Explícita</span>'
-      : '<span class="pill" style="padding:3px 8px;font-size:10px;background:#F3EEE6;color:#6F6A63;border-color:#DDD4C8">Por defecto</span>');
-    const chk = (field) => {
-      const checked = ro ? true : !!eff[field];
-      const dis = ro ? 'disabled' : '';
-      return `<input type="checkbox" ${checked?'checked':''} ${dis} data-acc-user="${u.id}" data-acc-mod="${modulo}" data-acc-f="${field}" onchange="_accSyncInheritance(this);_accMarkDirty(this)" style="width:16px;height:16px;accent-color:#2F5D8A;cursor:${ro?'not-allowed':'pointer'}">`;
-    };
-    const note = ro ? '<div class="text-[10px] mt-1" style="color:#6F6A63">El master no se restringe aquí</div>' : '';
-    return `<tr class="border-t border-slate-100" data-acc-row="${u.id}">
-      <td class="p-3"><div class="font-semibold text-slate-800">${u.nombre||u.usuario}</div><div class="text-[10px] text-slate-400">${u.usuario}</div>${note}</td>
-      <td class="p-3"><span class="pill" style="padding:3px 8px;font-size:10px">${u.rol}</span></td>
-      <td class="p-3 text-center">${chk('puede_ver')}</td>
-      <td class="p-3 text-center">${chk('puede_crear')}</td>
-      <td class="p-3 text-center">${chk('puede_editar')}</td>
-      <td class="p-3 text-center">${chk('puede_borrar')}</td>
-      <td class="p-3 text-center">${chk('puede_imprimir')}</td>
-      <td class="p-3 text-center">${chk('puede_firmar')}</td>
-      <td class="p-3 text-center">${src}</td>
+function renderMatrizPermisosPanel(rol){
+  const tbody = gId('panel-matriz-body'); if(!tbody) return;
+  const isMaster = rol === 'master';
+  tbody.innerHTML = MODULOS_PERMISOS.map(m => {
+    const dbRow = (appState.rolesPermisos||[]).find(p => p.rol === rol && p.modulo === m.key);
+    const def = (PERMISOS_DEFAULT_POR_ROL[rol] && PERMISOS_DEFAULT_POR_ROL[rol][m.key]) || {};
+    const getVal = (perm) => dbRow ? (dbRow[`puede_${perm}`] === true || dbRow[`puede_${perm}`] === 1 || dbRow[`puede_${perm}`] === '1') : def[perm] === true;
+    const checks = PERMISOS_COLUMNAS.map(p => {
+      const checked = isMaster ? true : getVal(p.key);
+      return `<td class="p-2.5 text-center">
+        <input type="checkbox"
+          data-matriz-rol="${rol}"
+          data-matriz-modulo="${m.key}"
+          data-matriz-perm="${p.key}"
+          ${checked ? 'checked' : ''}
+          ${isMaster ? 'disabled' : ''}
+          class="w-4 h-4 rounded border-slate-300 cursor-pointer disabled:opacity-50" style="accent-color:#2F5D8A">
+      </td>`;
+    }).join('');
+    return `<tr class="hover:bg-slate-50 ${isMaster ? 'opacity-70' : ''}">
+      <td class="p-2.5">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid ${m.icon} text-xs w-4 text-center" style="color:#2F5D8A"></i>
+          <span class="font-semibold text-xs" style="color:#17243B">${m.label}</span>
+        </div>
+      </td>
+      ${checks}
     </tr>`;
   }).join('');
 }
 
-function _accMarkDirty(el){
-  const row = el && el.closest('tr');
-  if(row){ const c = row.querySelector('td:last-child'); if(c) c.innerHTML = '<span class="pill" style="padding:3px 8px;font-size:10px;background:#FFF7E6;color:#9A6700;border-color:#F2D48A">Pendiente</span>'; }
-  const b = gId('btn-guardar-accesos-mod'); if(b){ b.dataset.dirty='1'; b.textContent='Guardar permisos del módulo *'; }
+function renderMatrizPermisosPanelConDefaults(rol){
+  const tbody = gId('panel-matriz-body'); if(!tbody) return;
+  tbody.innerHTML = MODULOS_PERMISOS.map(m => {
+    const def = (PERMISOS_DEFAULT_POR_ROL[rol] && PERMISOS_DEFAULT_POR_ROL[rol][m.key]) || {};
+    const checks = PERMISOS_COLUMNAS.map(p => {
+      const checked = def[p.key] === true;
+      return `<td class="p-2.5 text-center">
+        <input type="checkbox" data-matriz-rol="${rol}" data-matriz-modulo="${m.key}" data-matriz-perm="${p.key}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 cursor-pointer" style="accent-color:#2F5D8A">
+      </td>`;
+    }).join('');
+    return `<tr class="hover:bg-slate-50">
+      <td class="p-2.5"><div class="flex items-center gap-2"><i class="fa-solid ${m.icon} text-xs w-4 text-center" style="color:#2F5D8A"></i><span class="font-semibold text-xs" style="color:#17243B">${m.label}</span></div></td>
+      ${checks}
+    </tr>`;
+  }).join('');
 }
 
-async function cargarMatrizAccesos(){
-  const tbody = gId('tabla-accesos-modulos'); if(!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-400">Cargando...</td></tr>';
-  try{
-    const r = await fetch('/api/accesos', {credentials:'include'});
-    const d = await r.json();
-    if(!r.ok){ tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-rose-500">${d.error||'Error'}</td></tr>`; return; }
-    _accesosData = { users: d.users || [], rows: d.rows || [] };
-    renderPillsAccesos();
-    renderMatrizAccesosModulo();
-  }catch(e){ tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-rose-500">Error de conexión</td></tr>`; }
+function restaurarPermisosDefaultPanel(){
+  const rol = gId('panel-matriz-rol')?.value;
+  if (!rol || rol === 'master') return;
+  if (!confirm(`?Restaurar los permisos por defecto del rol "${rol}"?\n\nNo se guardará hasta presionar "Guardar Matriz".`)) return;
+  renderMatrizPermisosPanelConDefaults(rol);
+  showToast('Defaults cargados en pantalla. Presione "Guardar Matriz" para aplicarlos.');
 }
 
-async function guardarAccesosModuloActual(){
-  const modulo = _accesosModulo;
-  const mod = PRODUCT_MODULES_UI.find(x=>x.key===modulo);
-  if(!mod || mod.status !== 'active'){ showToast('Módulo no disponible','error'); return; }
-  const btn = gId('btn-guardar-accesos-mod');
+async function guardarMatrizPermisosPanel(){
+  const rol = gId('panel-matriz-rol')?.value;
+  if (!rol || rol === 'master') {
+    return showToast('El rol Master no puede modificarse (siempre tiene acceso total)', 'error');
+  }
   const rows = [];
-  document.querySelectorAll('#tabla-accesos-modulos tr[data-acc-row]').forEach(tr => {
-    const uid = Number(tr.getAttribute('data-acc-row'));
-    const user = (_accesosData.users||[]).find(u=>Number(u.id)===uid);
-    if(!user || user.rol==='master') return; // master no se restringe
-    const get = f => !!tr.querySelector('[data-acc-f="'+f+'"]')?.checked;
-    rows.push({ usuario_id: uid, puede_ver:get('puede_ver'), puede_crear:get('puede_crear'), puede_editar:get('puede_editar'), puede_borrar:get('puede_borrar'), puede_imprimir:get('puede_imprimir'), puede_firmar:get('puede_firmar') });
+  MODULOS_PERMISOS.forEach(m => {
+    const row = { rol, modulo: m.key };
+    PERMISOS_COLUMNAS.forEach(p => {
+      const cb = document.querySelector(`input[data-matriz-rol="${rol}"][data-matriz-modulo="${m.key}"][data-matriz-perm="${p.key}"]`);
+      row[`puede_${p.key}`] = cb ? cb.checked === true : false;
+    });
+    rows.push(row);
   });
-  if(!rows.length){ showToast('No hay filas para guardar'); return; }
-  const prev = btn ? btn.textContent : '';
-  if(btn){ btn.disabled=true; btn.textContent='Guardando...'; }
-  try{
-    const r = await fetch('/api/accesos', {method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ modulo, rows })});
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error||'Error');
-    showToast('Permisos guardados: '+(mod.name||modulo));
-    // refrescar para reflejar origen expl?cito
-    await cargarMatrizAccesos();
-    // mantener m?dulo seleccionado
-    _accesosModulo = modulo;
-    renderPillsAccesos();
-    renderMatrizAccesosModulo();
-    const b2 = gId('btn-guardar-accesos-mod'); if(b2){ b2.dataset.dirty=''; b2.textContent='Guardar permisos del módulo'; b2.disabled=false; }
-  }catch(e){ showToast('No se pudo guardar: '+(e.message||e),'error'); if(btn){ btn.disabled=false; btn.textContent=prev||'Guardar permisos del módulo'; } }
-}
+  if (rows.length === 0) return showToast('No hay módulos para guardar', 'error');
 
-// Compat: guardado individual (ya no se usa en UI, se conserva)
-async function guardarAccesoModulo(usuarioId, modulo, el){
-  const row = el.closest('tr') || el.closest('td');
-  const get = f => !!row.querySelector('[data-acc-f="'+f+'"]')?.checked;
-  const payload = { usuario_id: usuarioId, modulo, puede_ver:get('puede_ver'), puede_crear:get('puede_crear'), puede_editar:get('puede_editar'), puede_borrar:get('puede_borrar'), puede_imprimir:get('puede_imprimir'), puede_firmar:get('puede_firmar') };
-  try{
-    const r = await fetch('/api/accesos', {method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error||'Error');
-    showToast('Acceso actualizado');
-  }catch(e){ showToast('No se pudo guardar acceso', 'error'); }
+  const resultado = await safeQuery(
+    apiClient.from('roles_permisos').upsert(rows, { onConflict: 'rol,modulo' }).select(),
+    'upsert_roles_permisos'
+  );
+
+  if (!Array.isArray(appState.rolesPermisos)) appState.rolesPermisos = [];
+  appState.rolesPermisos = appState.rolesPermisos.filter(p => p.rol !== rol);
+  rows.forEach(r => appState.rolesPermisos.push({ ...r }));
+  try { lsSet('nomina_roles_permisos', JSON.stringify(appState.rolesPermisos)); } catch (e) {}
+
+  if (resultado && Array.isArray(resultado) && resultado.length > 0) {
+    try { if (typeof cargarRolesPermisos === 'function') await cargarRolesPermisos(); } catch (e) { console.warn('[Permisos] No se pudo recargar desde BD, usando memoria local:', e); }
+  }
+  if (typeof aplicarPermisosSegunRol === 'function') aplicarPermisosSegunRol();
+
+  if (resultado && Array.isArray(resultado) && resultado.length > 0) {
+    showToast(`Matriz de permisos actualizada para "${rol}"`);
+  } else {
+    showToast(`Matriz guardada LOCAL para "${rol}" (sin respuesta BD, revise conexión)`, 'error');
+  }
 }
 
 function abrirModalCrearUsuarioModulos(){
@@ -244,16 +226,16 @@ async function crearUsuarioRapido(payload){
     const r = await fetch('/api/db/usuarios', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const d = await r.json();
     if(!r.ok) throw new Error(d.error||'Error');
-    showToast('Usuario creado. Asigna sus módulos en la matriz.');
+    showToast('Usuario creado. Asigna sus m\u00f3dulos en la matriz.');
     cargarMatrizAccesos();
   }catch(e){ showToast('No se pudo crear usuario: '+e.message,'error'); }
 }
 
 window.renderSelectorModulos = renderSelectorModulos;
 window.cargarMatrizAccesos = cargarMatrizAccesos;
-window.guardarAccesoModulo = guardarAccesoModulo;
 window.abrirModalCrearUsuarioModulos = abrirModalCrearUsuarioModulos;
 window.seleccionarModuloAccesos = seleccionarModuloAccesos;
-window.guardarAccesosModuloActual = guardarAccesosModuloActual;
-window._accSyncInheritance = _accSyncInheritance;
-window._accMarkDirty = _accMarkDirty;
+window.renderMatrizPermisosPanel = renderMatrizPermisosPanel;
+window.restaurarPermisosDefaultPanel = restaurarPermisosDefaultPanel;
+window.guardarMatrizPermisosPanel = guardarMatrizPermisosPanel;
+window.guardarAccesoModulo = function(){}; // compat no-op
