@@ -937,7 +937,7 @@ function abrirSelectorEmpresaDb() {
             <span class="text-[11px] text-slate-400 font-mono">${esc(e.rif)}</span>
         </button>`;
     }).join('');
-    openModal('modal-selector-empresa');
+    /* V1 Bocanada: single-company, selector oculto */ return; // openModal('modal-selector-empresa');
 }
 
 function abrirModalEditarEmpresa(id) {
