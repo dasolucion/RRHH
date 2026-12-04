@@ -140,23 +140,30 @@
         <div id="modulos-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10"></div>
 
         <div id="modulos-admin-panel" class="hidden bg-white border rounded-2xl p-5 md:p-6" style="border-color:rgba(23,36,59,.08);box-shadow:0 2px 8px rgba(23,36,59,.06)">
-          <div class="flex items-center justify-between gap-4 flex-wrap mb-5">
+          <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
             <div>
               <div class="eyebrow"><span class="dot"></span>Gestión de accesos</div>
               <h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B">Usuarios y <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">permisos</span></h2>
+              <p class="text-[11px] mt-1" style="color:#6F6A63">Matriz por módulo. Sin fila = default del rol; regla explícita manda.</p>
             </div>
-            <button onclick="abrirModalCrearUsuarioModulos()" class="bg-sky-600 text-white text-xs px-4 py-2.5 rounded-full font-bold">+ Crear usuario</button>
+            <button onclick="abrirModalCrearUsuarioModulos()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2.5 rounded-full font-bold transition">+ Crear usuario</button>
+          </div>
+          <div id="accesos-mod-pills" class="flex flex-wrap gap-2 mb-4"></div>
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <div id="accesos-mod-context" class="text-[11px]" style="color:#6F6A63"></div>
+            <button id="btn-guardar-accesos-mod" onclick="guardarAccesosModuloActual()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2.5 rounded-full font-bold transition">Guardar permisos del módulo</button>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left text-xs">
-              <thead><tr>
+              <thead><tr id="accesos-matriz-head">
                 <th class="p-3">Usuario</th><th class="p-3">Rol</th>
-                <th class="p-3 text-center">Nómina</th><th class="p-3 text-center">Ventas</th><th class="p-3 text-center">Producción</th><th class="p-3 text-right">Acción</th>
+                <th class="p-3 text-center">Ver</th><th class="p-3 text-center">Crear</th><th class="p-3 text-center">Editar</th><th class="p-3 text-center">Borrar</th><th class="p-3 text-center">Imprimir</th><th class="p-3 text-center">Firmar</th>
+                <th class="p-3 text-center">Origen</th>
               </tr></thead>
               <tbody id="tabla-accesos-modulos"></tbody>
             </table>
           </div>
-          <p class="text-[11px] mt-3" style="color:#6F6A63">Escribir = ver + crear + editar + borrar. Leer = ver. Master siempre tiene acceso total.</p>
+          <p class="text-[11px] mt-3" style="color:#6F6A63">Herencia: borrar &gt; editar &gt; crear &gt; ver. Master siempre completo (no se restringe aquí).</p>
         </div>
       </div>
     </div>

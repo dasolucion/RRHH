@@ -17,24 +17,16 @@ export async function onRequestGet(context) {
   return ok({ users, modules: PRODUCT_MODULES, rows });
 }
 
-export async function onRequestPost(context) {
-  const { env, request } = context;
-  const session = context.data.session;
-  if (!isMaster(session)) return error('No autorizado', 403);
-  let body; try { body = await request.json(); } catch { return error('JSON invalido', 400); }
-  const usuarioId = Number(body.usuario_id);
-  const modulo = String(body.modulo || '');
-  if (!usuarioId || !PRODUCT_MODULES.find(m => m.key === modulo)) return error('Datos inválidos', 400);
-  const ver = body.ver ? 1 : 0;
-  const escribir = body.escribir ? 1 : 0;
-  const puede_ver = ver ? 1 : 0;
-  const puede_crear = escribir ? 1 : 0;
-  const puede_editar = escribir ? 1 : 0;
-  const puede_borrar = escribir ? 1 : 0;
-  const puede_imprimir = ver ? 1 : 0;
-  const puede_firmar = escribir ? 1 : 0;
+async function upsertPermiso(env, usuarioId, modulo, fields) {
   const rolR = await env.DB.prepare('SELECT rol FROM usuarios WHERE id = ? LIMIT 1').bind(usuarioId).first();
   const rol = rolR?.rol || 'consulta';
+  if (rol === 'master') return { skipped: true, reason: 'master' }; // master no se restringe
+  const puede_ver = fields.puede_ver ? 1 : 0;
+  const puede_crear = fields.puede_crear ? 1 : 0;
+  const puede_editar = fields.puede_editar ? 1 : 0;
+  const puede_borrar = fields.puede_borrar ? 1 : 0;
+  const puede_imprimir = fields.puede_imprimir ? 1 : 0;
+  const puede_firmar = fields.puede_firmar ? 1 : 0;
   const existing = await env.DB.prepare("SELECT id FROM roles_permisos WHERE usuario_id = ? AND modulo = ? LIMIT 1").bind(usuarioId, modulo).first();
   if (existing?.id) {
     await env.DB.prepare("UPDATE roles_permisos SET rol=?, puede_ver=?, puede_crear=?, puede_editar=?, puede_borrar=?, puede_imprimir=?, puede_firmar=? WHERE id=?")
@@ -44,5 +36,39 @@ export async function onRequestPost(context) {
     await env.DB.prepare("INSERT INTO roles_permisos (id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, usuario_id) VALUES (?,?,?,?,?,?,?,?,?,?)")
       .bind(id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, usuarioId).run();
   }
-  return ok({ ok: true, usuario_id: usuarioId, modulo, ver: !!puede_ver, escribir: !!puede_crear });
+  return { ok: true, usuario_id: usuarioId, modulo, rol };
+}
+
+export async function onRequestPost(context) {
+  const { env, request } = context;
+  const session = context.data.session;
+  if (!isMaster(session)) return error('No autorizado', 403);
+  let body; try { body = await request.json(); } catch { return error('JSON invalido', 400); }
+  const modulo = String(body.modulo || '');
+  if (!PRODUCT_MODULES.find(m => m.key === modulo)) return error('Datos invalidos', 400);
+
+  // Bulk por modulo: { modulo, rows: [{usuario_id, puede_ver..puede_firmar}] }
+  if (Array.isArray(body.rows)) {
+    const results = [];
+    for (const row of body.rows) {
+      const usuarioId = Number(row.usuario_id);
+      if (!usuarioId) continue;
+      results.push(await upsertPermiso(env, usuarioId, modulo, row));
+    }
+    return ok({ ok: true, modulo, saved: results.filter(r=>r && r.ok).length });
+  }
+
+  // Compat: fila individual (legacy ver/escribir o campos explicitos)
+  const usuarioId = Number(body.usuario_id);
+  if (!usuarioId) return error('Datos invalidos', 400);
+  let fields;
+  if ('puede_ver' in body || 'puede_crear' in body) {
+    fields = body;
+  } else {
+    const ver = body.ver ? 1 : 0;
+    const escribir = body.escribir ? 1 : 0;
+    fields = { puede_ver:ver, puede_crear:escribir, puede_editar:escribir, puede_borrar:escribir, puede_imprimir:ver, puede_firmar:escribir };
+  }
+  const r = await upsertPermiso(env, usuarioId, modulo, fields);
+  return ok({ ok: true, usuario_id: usuarioId, modulo, ver: !!fields.puede_ver, escribir: !!(fields.puede_crear||fields.puede_editar||fields.puede_borrar) });
 }
