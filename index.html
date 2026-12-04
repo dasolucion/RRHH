@@ -228,8 +228,6 @@
                     <button id="nav-liquidaciones-historico" data-feature="liquidaciones.modulo" onclick="switchTab('liquidaciones-historico')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-file-signature w-5 text-center text-amber-700"></i><span>Liquidaciones Procesadas</span></button>
                     <div id="sep-impuestos" data-feature="impuestos.modulo" class="pt-2 my-1 border-t border-slate-800"></div>
                     <button id="nav-impuestos" data-feature="impuestos.modulo" onclick="switchTab('impuestos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><span>Deberes Formales</span></button>
-                    <div id="sep-usuarios" class="pt-2 my-1 border-t border-slate-800"></div>
-                    <button id="nav-usuarios" onclick="switchTab('usuarios')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-users-gear w-5 text-center text-indigo-400"></i><span>Usuarios</span></button>
                     <button id="nav-parametros" onclick="switchTab('parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center text-blue-400"></i><span>Parámetros</span></button>
                 </nav>
             </div>
@@ -967,33 +965,6 @@
                                 <tr><th class="p-3.5">F. Cálculo</th><th class="p-3.5">Empleado</th><th class="p-3.5">Motivo</th><th class="p-3.5">Tiempo Serv.</th><th class="p-3.5 text-center">Días Antig.</th><th class="p-3.5">Total ($)</th><th class="p-3.5">Total (Bs)</th><th class="p-3.5 text-right">Acciones</th></tr>
                             </thead>
                             <tbody id="tabla-historico-prestaciones-body" class="divide-y divide-slate-800/50"></tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>
-
-            <!-- GESTIÓN DE USUARIOS -->
-            <div id="tab-usuarios-content" class="tab-content hidden space-y-6">
-                <div id="sec-head-usuarios" class="sec-head mb-3"><div><div class="eyebrow"><span class="dot"></span>Administración</div><h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B;text-align:left">Gestión de <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">usuarios</span></h2><p class="text-xs mt-1" style="color:#6F6A63">Cuentas, roles y accesos del sistema.</p></div><div class="steps"><div class="step active"><div class="n">01</div><div class="dot"></div><div class="label">Listar</div><div class="sub">Usuarios</div></div><div class="step "><div class="n">02</div><div class="dot"></div><div class="label">Crear</div><div class="sub">Cuenta</div></div><div class="step "><div class="n">03</div><div class="dot"></div><div class="label">Asignar</div><div class="sub">Accesos</div></div></div></div>
-                <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-<div class="p-4 border-b border-slate-800 flex justify-between items-center gap-2 flex-wrap">
-    <div><h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-users-gear text-indigo-400 mr-2"></i> Control de Usuarios y Permisos</h3>
-    <p class="text-[11px] text-slate-400">Usuarios sincronizados en la nube (Cloudflare D1)</p></div>
-    <div class="flex items-center space-x-2">
-        <button onclick="abrirMatrizPermisos()" class="bg-slate-700 hover:bg-slate-600 text-indigo-300 border border-indigo-500/40 text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition" title="Configurar qué puede ver/hacer cada rol en cada módulo">
-            <i class="fa-solid fa-shield-halved"></i><span>Matriz de Permisos</span>
-        </button>
-        <button onclick="abrirCrearUsuario()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-indigo-600/20">
-            <i class="fa-solid fa-user-plus"></i><span>Nuevo Usuario</span>
-        </button>
-    </div>
-</div>
-                    <div class="overflow-x-auto overflow-y-auto max-h-[65vh] custom-scrollbar">
-                        <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-[0_1px_0_0_#1e293b]">
-                                <tr><th class="p-3.5 text-center">Estado</th><th class="p-3.5">Nombre Completo</th><th class="p-3.5">Nombre de Usuario</th><th class="p-3.5">Nivel / Rol</th><th class="p-3.5">Módulos Asignados</th><th class="p-3.5 text-right">Acciones</th></tr>
-                            </thead>
-                            <tbody id="tabla-usuarios-body" class="divide-y divide-slate-800/50"></tbody>
                         </table>
                     </div>
                 </section>

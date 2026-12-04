@@ -395,7 +395,17 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-function mostrarSelectorModulos(){
+// Flujo can?nico (aprobado 2026-12-04): login -> selecci?n EMPRESA -> selecci?n M?DULO.
+// Bocanada: una sola empresa, se omite paso empresa. DASERP: pasar? empresaActiva al selector.
+function obtenerEmpresaActivaActual() {
+  // Futuro: devolver empresa elegida en paso intermedio. Hoy: ?nica empresa/ctx actual.
+  return (appState && (appState.empresaActiva || appState.empresa || null)) || { id: 'default', nombre: 'Bocanada' };
+}
+
+function mostrarSelectorModulos(ctx){
+  // ctx futuro: { empresaActiva } (paso empresa omitido en Bocanada mono-empresa)
+  const empresaActiva = (ctx && ctx.empresaActiva) || obtenerEmpresaActivaActual();
+  if (appState) appState.empresaActiva = empresaActiva;
   const login = gId('login-screen'); if(login) login.classList.add('hidden');
   const app = gId('app-wrapper'); if(app){ app.classList.add('hidden'); app.classList.remove('flex'); }
   const scr = gId('screen-modulos'); if(scr) scr.classList.remove('hidden');

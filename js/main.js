@@ -121,8 +121,6 @@ async function switchTab(tab) {
         renderTablaPrestamos();
     } else if (tab === 'salarios') {
         alCambiarEmpleadoHistorico();
-    } else if (tab === 'usuarios') {
-        renderTablaUsuarios();
     } else if (tab === 'parametros') {
         renderTablaTasasMensuales();
     } else if (tab === 'vacaciones-historico') {
