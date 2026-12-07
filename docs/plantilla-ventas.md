@@ -2,138 +2,145 @@
 
 **Fecha:** 2026-12-07  
 **Rama:** `bocanada-v1` (solo preview V1)  
-**Fuente solicitada:** `https://app.bocanadacafe.com/home.php` (flujo Ventas)  
-**Estado de relevamiento en vivo:** NO completado en esta corrida. No había pestaña `chrome:`/browse con sesión activa del app; al navegar la URL en modo lectura redirigió a `/varios/salir.php` (HTTP 404 en destino, sin sesión). No se solicitaron credenciales ni se modificó dato alguno. **Esta plantilla es base estructurada a validar/cerrar en vivo** contra el app real antes de construir.
+**Fuente:** `https://app.bocanadacafe.com/home.php` (sesión `d.mosqueda`, solo lectura).  
+**Estado:** Validado en vivo por navegación read-only en OpenBot Browser (listas/formularios "nuevo" donde se indica). No se guardó, no se envió, no se borró, no se desactivó ni se cambió ningún dato. No se abrieron formularios de edición de registros existentes.
 
-## 1) Alcance del módulo (menú indicado por negocio)
-- Clientes
-- Pedido
-- Notas de Entrega
-- Factura
-- Nota Crédito
-- Cobranzas
-- Devoluciones
-- Vendedor
-- Productos
-- Bancos
-- Tasa de Cambio
-- Reportes
+## 1) Menú real observado (en vivo)
+Dashboard, Cuadre Admin, Proveedores, Compras Admin, Pagos Proveedores, Entrada Prod Terminado, Productos, Ajustes, Mov.Inventario, Produccion, **Clientes, Pedido, Notas de Entrega, Factura, Nota Crédito, Cobranzas, Devoluciones, Reportes, Users, Vendedor, Bancos, Grupo, Almacenes, Tasa de Cambio, Productos Inactivos**, Cuentas Contables, SubCuenta Contables.
 
-Navegación propuesta (sidebar V1, mismo patrón visual): grupo **Ventas** con estos ítems; selector de módulos mantiene Ventas visible (estado `soon` hasta activación). No alterar selector/flujo login.
+## 2) Hallazgos validados en vivo (resumen)
 
-## 2) Convenciones (confirmar en vivo)
-- Numeración correlativa por tipo con prefijo (ejemplo confirmado por negocio: Cliente `CL-000831`).
-  - Propuesta a confirmar: `CL-######` cliente, `PED-######` pedido, `NDE-######` nota entrega, `FAC-######` factura, `NCR-######` nota crédito, `COB-######` cobranza, `DEV-######` devolución, `VEN-######` vendedor.
-- Moneda: probable operación en VES con referencia USD (confirmar). Tasa usada al emitir debe quedar congelada en el documento.
-- Tasa de cambio: registro por fecha/fuente; documento guarda `tasa_valor` aplicado.
-- Estados: borrador → confirmado/emitido → anulado (con motivo); facturas con saldo (pendiente/parcial/pagada). **Confirmar estados/transiciones reales**.
-- Auditoría: `created_at/by`, `updated_at/by`, `anulado_at/by`, `motivo_anulacion`.
+| Área | Validado en vivo | Evidencia (UI) |
+|---|---|---|
+| Clientes | Sí (lista + form nuevo) | Columnas: Razon Social, Codigo, Direccion, Rif, Telefono, Tipo, Contacto, Vendedor, Credito. "Create Nuevo Cliente". |
+| Pedido | Sí (lista) | Columnas: No Pedido, Cliente, Fecha, Total Pedido, Comentarios, Status. Filtro: Pendientes/Entregados. "Crear Nuevo Pedido". Totales café/cápsulas. |
+| Notas de Entrega | Sí (lista + form nuevo) | Columnas: Nota, Pedido No., Factura No., Cliente, Fecha, Monto, Abonos, Saldo Pendiente, Status, Comentarios, Recibido. "Crear Nueva NE". |
+| Factura | Sí (lista) | Columnas: Factura No, No Control, Nota No, Pedido No, Cliente, Fecha, Total Factura, Abonos, Saldo Pendiente, Status. "Crear Nueva Factura". No Control formato `00-003772`. |
+| Nota Crédito | Sí (lista) | Columnas: Nota Credito, Cliente, Fecha, Referencia, Total Nota Credito, Total Abonos, Saldo Pendiente. "Crear Nueva Nota de Crédito". Ref ejemplo `NCxSaldo12699`. |
+| Cobranzas (Recibos) | Sí (lista) | Columnas: Cliente, Fecha, Recibo No, Nota No, Total Pago $, Total Pago Bs, Conciliado. "Crear Nuevo Recibo". |
+| Devoluciones | Sí (lista) | Columnas: Fecha, Cliente, Tienda, Devolucion No., Observacion. "Crear Nueva Devolucion". |
+| Vendedor | Sí (lista) | Columnas: Codigo, Nombre, Telefono, Comision. "Create new". |
+| Productos | Sí (lista + form nuevo) | Columnas: Codigo, Producto, Categoria, IVA, Disp., Precio Distribuidor, Precio Mayor, Precio Retail, Precio Emp, Peso, Status Producto. "Crear Nuevo Producto". |
+| Productos Inactivos | Menú confirmado | No se capturó detalle de pantalla en esta pasada (SPA inestable al encadenar). |
+| Ajustes | Menú confirmado | No capturado en esta pasada. |
+| Mov.Inventario | Menú confirmado | No capturado en esta pasada. |
+| Bancos | Sí (lista) | Columnas: Nombre, Color, Tipo. "Create new". Tipos vistos: Divisas, Efectivo, Interno. |
+| Tasa de Cambio | Sí (lista + form nuevo) | Columnas: Fecha, Oficial, Promedio, Paralelo. "Create new". |
+| Almacenes (Tiendas) | Sí (lista) | Columnas: Cod Tienda, Descripcion, Status. "Create new". Ej.: Almacen ppal. |
+| Grupo | Sí (lista) | Columnas: Cod Grupo, Descripcion, Status. "Create new". |
+| Reportes | Menú confirmado | Vista no renderizó contenido en pasada automatizada; pendiente captura manual/otra pasada. |
+| Users | Menú confirmado | No capturado en esta pasada. |
+| Cuadre Admin | Sí (lista/pantalla) | Resumen por banco + movimientos. "Add". |
 
-## 3) Entidades y campos (propuesta base a validar)
+## 3) Campos/estructura validados (formularios "nuevo")
 
-### 3.1 Clientes (`CL-000831`)
-- `id`, `empresa_id`, `codigo` (único por empresa), `tipo_doc` (V/E/J/G/P), `rif_cedula`, `razon_social`, `nombre_comercial`, `telefono`, `email`, `direccion`, `ciudad`, `estado_region`, `persona_contacto`, `vendedor_id` FK, `condicion_pago` (contado/crédito), `limite_credito`, `dias_credito`, `activo`, auditoría.
-- UI: listado + buscador (código/RIF/nombre), ficha crear/editar, activar/desactivar.
+### 3.1 Cliente (nuevo) — VALIDADO
+- `cod_cliente` (CL-000000), `razon_social`*, `letra`* (J/V/G/E), `rif`*, `direccion`*, `telefono`*, `direccion_entrega`, `contacto`, `correo`.
+- `tipo_cliente`* (ANAQUEL, ANULADA, CONSIGNACION, DESCONOCIDO, EMPLEADO, EVENTO, FOOD SERVICE, INCOBRABLE, JURIDICO, LABORATORIO, MAQUILA, MAYORISTA, MUESTRA, PARTICULAR, SOCIO, TOSTADURIA, VENDEDOR, GERENCIA).
+- `tipo_precio`* (Distribuidor, Mayor, Retail, Empleado, Socio).
+- `idn_vendedor`* (lista vendedores).
+- Crédito: `credito` (días), `credito_monto`. Status: Activo/Inactivo. Acción: Guardar.
 
-### 3.2 Vendedores
-- `id`, `empresa_id`, `codigo`, `nombre`, `cedula`, `telefono`, `email`, `comision_pct` (si aplica), `activo`, auditoría.
+### 3.2 Producto (nuevo) — VALIDADO
+- Grupo* (AGUA, ALQUILER, ANULADA, AZUCAR, BAG, BOLSAS, CACAO, CAFÉ, CANELA, CAPSULAS, EMPAQUES, ENDULCORANTE, EQUIPO, EVENTO...), Sub Grupo* (Molido, Grano, Capsula).
+- `cod_producto`*, `descripcion_p`*, IVA (G/E), Presentacion, Unidad, Status (Activo/Inactivo).
+- Costos/precios: Costo, Pvp Distribuidor, Pvp Mayorista, Pvp Retail, Pvp Empleado, Peso.
+- Movimiento: Cantidad Inicial/Vendida/Comprada/Devuelta/Ajustada/Stock (solo lectura/informativo).
+- Cantidades & PVP por tienda: Almacen Ppal, Almacen 2da (Cantidad, PVP Efec, PVP Dep/Trans).
 
-### 3.3 Productos
-- `id`, `empresa_id`, `codigo`/SKU, `nombre`, `descripcion`, `categoria`, `unidad`, `precio_usd` (o base), `impuesto_pct` (IVA/exento), `costo`, `stock_actual` (si maneja inventario), `activo`, auditoría.
-- **Confirmar en vivo:** listas de precio, manejo de stock/inventario, impuestos (IVA/IGTF).
+### 3.3 Nota de Entrega (nuevo) — VALIDADO
+- Origen: `pedido_origen` (selector "Nro - CLIENTE"), rellena datos.
+- Cliente/doc: Rif, Razon Social, Direccion, Telefono, Direccion Entrega.
+- Documento: `entrega_no`, `entrega_fecha`* (DD-MM-YYYY), `tasa_cambio` (ej. 936.35), `idn_vendedor`*, `idn_tienda` (Almacen Ppal/Almacen 2da), Observaciones, `facturaok` (checkbox).
+- Líneas: producto (selector), descripcion, pvp, cantidad_pedido, cantidad_entrega, p_dcto, iva, total, obsequio (checkbox). Botones: Rellenar Entrega, Guardar entrega.
 
-### 3.4 Tasa de Cambio
-- `id`, `empresa_id`, `fecha`, `fuente` (BCV/manual/otro), `valor_usd_ves`, `activo` (vigente), auditoría.
+### 3.4 Tasa de Cambio (nuevo) — VALIDADO
+- `fecha`*, `monto` (Oficial)*, `monto1` (Promedio)*, `monto2` (Paralelo)*. Guardar.
 
-### 3.5 Bancos / Cuentas
-- `id`, `empresa_id`, `banco`, `numero_cuenta`, `tipo` (corriente/ahorro/pago_móvil), `moneda` (VES/USD), `titular`, `activo`, auditoría.
+### 3.5 Pedido / Factura / Cobranzas / Nota Crédito / Devolución (nuevo)
+- Botones "nuevo" confirmados en listas; los formularios no se pudieron capturar completos en esta pasada por inestabilidad de navegación SPA encadenada (cambiar() dejó vista en blanco tras recargas). **Pendiente captura en vivo** (solo lectura, abrir crear y cerrar sin guardar).
 
-### 3.6 Pedido
-- Cabecera: `id`, `empresa_id`, `numero`, `fecha`, `cliente_id`, `vendedor_id`, `tasa_valor`, `moneda`, `estado` (borrador/confirmado/anulado/entregado/facturado), `subtotal`, `descuento`, `impuesto`, `total`, `observaciones`, auditoría/anulación.
-- Detalle: `id`, `pedido_id`, `producto_id`, `cantidad`, `precio_unit`, `descuento`, `impuesto_pct`, `total_linea`.
-- Flujo: crear → confirmar → generar NDE / Factura.
+## 4) Numeración / prefijos / formatos observados (en vivo)
+- Cliente: `CL-000001` ... `CL-000831` (prefijo CL-, 6 dígitos).
+- Pedido: número entero secuencial (ej. 7986).
+- Nota de Entrega: número entero (ej. 12747).
+- Factura: número entero (ej. 3640) + `No Control` formato `00-003772`.
+- Nota Crédito: número entero (ej. 56) + referencia texto (ej. `NCxSaldo12699`).
+- Recibo/Cobranza: `Recibo No` entero (ej. 8064).
+- Devolución: número entero (ej. 2).
+- Fecha mostrada: `DD-MM-YYYY`.
+- Moneda: montos en `$` y Bs (recibos muestran ambos: Total Pago $ / Total Pago Bs; cuadre maneja USD y Bs).
 
-### 3.7 Nota de Entrega
-- Cabecera: `id`, `empresa_id`, `numero`, `fecha`, `pedido_id` (opc), `cliente_id`, `vendedor_id`, `estado` (emitida/anulada/entregada), `observaciones`, auditoría.
-- Detalle: `id`, `nota_entrega_id`, `producto_id`, `cantidad_despachada`.
+## 5) Estados observados (en vivo)
+- Cliente: Activo / Inactivo (form); tipos incluyen ANULADA/DESCONOCIDO/INCOBRABLE como clasificación.
+- Pedido: Activo; filtro Pendientes/Entregados.
+- Nota de Entrega: Activa; checkbox Recibido.
+- Factura: Activa; campos Abonos/Saldo Pendiente.
+- Nota Crédito: saldo pendiente/abonos.
+- Cobranzas: Conciliado (checkbox).
+- Devolución: registro (sin estado visible en lista, solo observación).
+- Producto: Activo/Inactivo.
+- Grupo/Almacén: Activo.
 
-### 3.8 Factura
-- Cabecera: `id`, `empresa_id`, `numero`, `fecha`, `pedido_id` (opc), `nota_entrega_id` (opc), `cliente_id`, `vendedor_id`, `tasa_valor`, `condicion_pago`, `fecha_vencimiento`, `estado` (borrador/emitida/anulada/parcial/pagada), `subtotal`, `descuento`, `base_imponible`, `iva`, `total`, `saldo_pendiente`, auditoría.
-- Detalle: `id`, `factura_id`, `producto_id`, `descripcion`, `cantidad`, `precio_unit`, `descuento`, `impuesto_pct`, `total_linea`.
+## 6) Impuestos / totales / tasa (en vivo)
+- IVA por producto: (E) exento / (G) gravado (visto en productos).
+- NDE línea incluye: pvp, cantidad, descuento (`p_dcto`), `iva`, total, obsequio.
+- Tasa de cambio: Oficial / Promedio / Paralelo (live 07-12-2026: 936.35 / 1,013.25 / 0.00). NDE toma "Tasa Cambio".
+- Cobranzas registran Total Pago $ y Total Pago Bs (conversión por tasa).
+- Cuadre Admin muestra tasa por movimiento y montos Bs/USD por banco.
 
-### 3.9 Nota de Crédito
-- Cabecera: `id`, `empresa_id`, `numero`, `fecha`, `factura_id`, `cliente_id`, `motivo`, `estado`, `subtotal`, `impuesto`, `total`, auditoría.
-- Detalle: ítems/montos acreditados. Efecto: reduce saldo / saldo a favor (**confirmar**).
+## 7) Relaciones inferidas (validar)
+- Pedido → Nota de Entrega (NDE selecciona `pedido_origen`; lista NDE muestra Pedido No.).
+- NDE → Factura (lista factura muestra Nota No. y Pedido No.; NDE tiene checkbox `facturaok`).
+- Factura/Nota → Cobranza (recibo muestra Nota No.).
+- Nota Crédito referencia saldo/factura (ej. NCxSaldo...).
+- Devolución referencia cliente/entrega (texto "Entrega No:5807" observado).
+- Cliente → Vendedor, Tipo precio, condición crédito.
+- Producto → Grupo/Subgrupo, IVA, precios por tipo, stock por almacén.
 
-### 3.10 Cobranzas
-- Cabecera: `id`, `empresa_id`, `numero`, `fecha`, `cliente_id`, `monto_total`, `moneda`, `tasa_valor`, `estado`, `observaciones`, auditoría.
-- `ventas_cobranza_aplicaciones` (cobranza_id, factura_id, monto_aplicado).
-- `ventas_cobranza_pagos` (cobranza_id, metodo [efectivo/transferencia/pago_móvil/punto/otro], banco_id, referencia, monto, moneda).
-- Regla: no aplicar más que saldo pendiente.
+## 8) Propuesta esquema D1 (`ventas_*`) — AJUSTADA A EVIDENCIA
+> **No ejecutar en D1 real sin OK.** D1 compartida prod/preview (`bocanada-db`). Migración solo con autorización.
 
-### 3.11 Devoluciones
-- `id`, `empresa_id`, `numero`, `fecha`, `cliente_id`, `factura_id`/`nota_entrega_id`, `motivo`, `estado`, auditoría + detalle (producto, cantidad, monto). **Confirmar si genera NCR automática.**
+- `ventas_clientes` (id TEXT PK, empresa_id TEXT, codigo TEXT, letra TEXT, rif_cedula TEXT, razon_social TEXT, direccion TEXT, telefono TEXT, direccion_entrega TEXT, contacto TEXT, correo TEXT, tipo_cliente TEXT, tipo_precio TEXT, vendedor_id TEXT, credito_dias INT, credito_monto REAL, status TEXT, created_at, created_by, updated_at, updated_by, UNIQUE(empresa_id,codigo))
+- `ventas_vendedores` (id, empresa_id, codigo, nombre, telefono, comision_pct REAL, status)
+- `ventas_grupos` (id, empresa_id, cod_grupo, descripcion, status) / `ventas_subgrupos`
+- `ventas_productos` (id, empresa_id, codigo, descripcion, grupo_id, subgrupo_id, iva_tipo TEXT CHECK(G/E), presentacion, unidad, status, costo REAL, pvp_distribuidor REAL, pvp_mayor REAL, pvp_retail REAL, pvp_empleado REAL, peso REAL, auditoría)
+- `ventas_producto_precios_tienda` (producto_id, tienda_id, cantidad REAL, pvp_efectivo REAL, pvp_dep_trans REAL)
+- `ventas_almacenes` (id, empresa_id, cod_tienda, descripcion, status) — mapea "Tiendas/Almacenes".
+- `ventas_tasas_cambio` (id, empresa_id, fecha TEXT, oficial REAL, promedio REAL, paralelo REAL, auditoría)
+- `ventas_bancos` (id, empresa_id, nombre, color, tipo TEXT CHECK(Divisas/Efectivo/Interno), auditoría)
+- `ventas_pedidos` (id, empresa_id, numero INT, fecha TEXT, cliente_id, vendedor_id, status TEXT, total REAL, comentarios, auditoría) + `ventas_pedido_items` (pedido_id, producto_id, descripcion, cantidad REAL, pvp REAL, p_dcto REAL, iva REAL, total_linea REAL, obsequio INT)
+- `ventas_notas_entrega` (id, empresa_id, numero INT, pedido_id, cliente_id, vendedor_id, tienda_id, fecha TEXT, tasa_cambio REAL, direccion_entrega, observacion, facturaok INT, status TEXT, recibida INT, auditoría) + `ventas_nota_entrega_items`
+- `ventas_facturas` (id, empresa_id, numero INT, no_control TEXT, nota_entrega_id, pedido_id, cliente_id, fecha TEXT, total REAL, abonos REAL, saldo REAL, status TEXT, auditoría) + `ventas_factura_items`
+- `ventas_notas_credito` (id, empresa_id, numero INT, cliente_id, fecha TEXT, referencia TEXT, total REAL, abonos REAL, saldo REAL, auditoría) + items
+- `ventas_cobranzas` (id, empresa_id, recibo_no INT, cliente_id, fecha TEXT, nota_id/factura_id, total_pago_usd REAL, total_pago_bs REAL, tasa REAL, banco_id, tipo TEXT, documento TEXT, categoria TEXT, subcategoria TEXT, concepto TEXT, conciliado INT, auditoría)
+- `ventas_devoluciones` (id, empresa_id, numero INT, fecha TEXT, cliente_id, tienda_id, entrega_ref TEXT, observacion, auditoría) + items
+- `ventas_secuencias` (empresa_id, tipo, prefijo, ultimo_num INT, UNIQUE(empresa_id,tipo)).
 
-## 4) Flujo comercial (propuesta)
-1. Cliente registrado (`CL-######`) con vendedor/condición.
-2. Pedido (borrador→confirmado) con líneas + tasa.
-3. Nota de Entrega desde pedido (parcial/total).
-4. Factura desde pedido y/o NDE (contado/crédito, impuestos, total).
-5. Cobranza aplica pagos a facturas pendientes → saldo 0 = pagada.
-6. Nota de Crédito / Devolución para ajustes/reversos.
+Índices: (empresa_id,codigo), (empresa_id,numero), (cliente_id), (fecha), (status).
 
-Controles: no cobrar sobre saldo inexistente; anulación con motivo/traza; numeración correlativa controlada; tasa congelada al emitir.
+## 9) Pantallas V1 propuestas (alineadas a lo visto)
+- Clientes (ficha + crédito + tipo precio/vendedor).
+- Pedido (lista Pendientes/Entregados, totales café/cápsulas, editor líneas).
+- Notas de Entrega (desde pedido, almacén, tasa, líneas con descuento/IVA/obsequio, marcar recibido).
+- Factura (desde NDE/pedido, No Control, saldo/abonos).
+- Nota Crédito (referencia, saldo).
+- Cobranzas/Recibos ($/Bs, tasa, banco, conciliado).
+- Devoluciones.
+- Vendedor, Productos (+ precios por tipo y por almacén), Productos Inactivos.
+- Ajustes / Mov.Inventario (pendiente detalle vivo).
+- Bancos, Almacenes, Grupo, Tasa de Cambio.
+- Reportes / Cuadre Admin (pendiente detalle fino).
 
-## 5) Propuesta esquema D1 (tablas nuevas, prefijo `ventas_`)
-> **No ejecutar en D1 real sin OK.** D1 es compartida prod/preview (`bocanada-db`). Migración solo cuando se autorice.
+## 10) Brechas a cerrar (pendiente en vivo)
+- [ ] Formularios "nuevo" no capturados completos: Pedido, Factura, Cobranzas, Nota Crédito, Devolución, Ajustes, Mov.Inventario, Banco, Almacén, Grupo, Vendedor, Productos Inactivos, Users.
+- [ ] Reportes: opciones/filtros/columnas reales.
+- [ ] Reglas exactas de transición de estado (pedido→entregado, factura→pagada, etc.).
+- [ ] Cálculo IVA (E/G) y si existe IGTF/retenciones en factura/cobro.
+- [ ] Lógica de "facturaok" en NDE y numeración No Control.
+- [ ] Cómo se aplican cobros a múltiples facturas/notas y conciliación.
+- [ ] Stock: ajustes/movimientos y efecto de NDE/devolución.
+- [ ] Permisos por rol en módulo Ventas.
 
-- `ventas_clientes` (id TEXT PK, empresa_id TEXT, codigo TEXT, tipo_doc, rif_cedula, razon_social, nombre_comercial, telefono, email, direccion, ciudad, estado_region, vendedor_id, condicion_pago, limite_credito REAL, dias_credito INT, activo INT, created_at, created_by, updated_at, updated_by, UNIQUE(empresa_id,codigo))
-- `ventas_vendedores` (id, empresa_id, codigo, nombre, cedula, telefono, email, comision_pct REAL, activo, auditoría)
-- `ventas_productos` (id, empresa_id, codigo, nombre, descripcion, categoria, unidad, precio_usd REAL, impuesto_pct REAL, costo REAL, activo, auditoría)
-- `ventas_tasas_cambio` (id, empresa_id, fecha TEXT, fuente, valor_usd_ves REAL, activo INT, auditoría)
-- `ventas_bancos` (id, empresa_id, banco, numero_cuenta, tipo, moneda, titular, activo, auditoría)
-- `ventas_pedidos` (+items `ventas_pedido_items`)
-- `ventas_notas_entrega` (+items)
-- `ventas_facturas` (+items)
-- `ventas_notas_credito` (+items)
-- `ventas_cobranzas` + `ventas_cobranza_aplicaciones` + `ventas_cobranza_pagos`
-- `ventas_devoluciones` (+items)
-- `ventas_secuencias` (empresa_id, tipo, prefijo, ultimo_num INT, UNIQUE(empresa_id,tipo)) para numeración atómica.
-
-Índices: (empresa_id,codigo), (empresa_id,fecha), (cliente_id), (factura_id), (estado). FKs lógicas.
-
-## 6) Propuesta de pantallas (V1, piel Bocanada)
-- **Clientes**: tabla/búsqueda + modal ficha + estado.
-- **Productos**: catálogo/precio/impuesto/activo.
-- **Vendedores**: maestro.
-- **Tasa de cambio**: registro fecha/valor, vigente.
-- **Bancos**: cuentas.
-- **Pedido**: listado (estado/fecha/cliente); editor cabecera+líneas (autocálculo); confirmar/anular/generar NDE/factura.
-- **Notas de entrega**: desde pedido; despacho parcial/total; imprimir.
-- **Factura**: desde pedido/NDE; totales/impuesto/tasa; saldo; imprimir.
-- **Cobranzas**: facturas pendientes por cliente; mix métodos/banco/referencia; recibo.
-- **Nota crédito / Devoluciones**: referencia factura, motivo, impacto saldo.
-- **Reportes**: ventas por período/cliente/vendedor/producto, CxC, aging, cobranzas, impuestos (**confirmar alcance real**).
-
-Reutilizar patrón tabla/modal/toast de Nómina; permisos por `roles_permisos` (`mod_ventas` / submódulos).
-
-## 7) Permisos/módulo (propuesta)
-- Agregar `mod_ventas` en selector (hoy visible como "Próximamente"; pasar a `active` al construir).
-- Submódulos sugeridos en matriz: `ventas_clientes, ventas_pedidos, ventas_notas_entrega, ventas_facturas, ventas_notas_credito, ventas_cobranzas, ventas_devoluciones, ventas_productos, ventas_bancos, ventas_tasa, ventas_reportes`.
-
-## 8) Brechas a cerrar en validación en vivo (obligatorio antes de construir)
-- [ ] Campos reales por pantalla (labels/obligatorios) — capturas.
-- [ ] Prefijos/numeración reales por documento.
-- [ ] Estados exactos y transiciones.
-- [ ] Impuestos (IVA %, exento, IGTF si aplica) y redondeo.
-- [ ] Moneda/tasa (BCV/otra), display y congelamiento.
-- [ ] Inventario/stock real o solo catálogo.
-- [ ] Relación Pedido↔NDE↔Factura (parcial/total, múltiples).
-- [ ] CxC: aging, días crédito, bloqueo por límite.
-- [ ] Reportes existentes y filtros/columnas.
-- [ ] Roles que usan Ventas y permisos.
-
-## 9) Siguiente paso
-1. Validar en vivo con sesión en `app.bocanadacafe.com/home.php` (solo lectura) y completar campos/estados reales.
-2. Confirmar modelo D1 y numeración.
-3. Migración D1 (preview, con OK) + endpoints `functions/api/ventas/*` + UI V1.
+## 11) Nota de seguridad de la sesión
+- Relevamiento realizado en sesión existente del usuario (d.mosqueda) en OpenBot Browser; no se extrajeron credenciales. Solo lectura; sin acciones de guardado/borrado/envío.
