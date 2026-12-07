@@ -4,10 +4,10 @@ const BOCA_ASSETS = {
   flor: 'assets/marca/flor-cafeto-blanco.png',
   marca: 'assets/marca/marca-bocanada-completa.png',
   sello: 'assets/marca/sello-no-es-de-tu-abuela.png',
-  cafeteraA: 'assets/marca/cafetera-A-explosiva.png',
-  cafeteraB: 'assets/marca/cafetera-B-leyendo.png',
-  cafeteraC: 'assets/marca/cafetera-C-moto-boom.png', // Ventas (preparado)
-  cafeteraD: 'assets/marca/cafetera-D-reserve-lupa.png'
+  cafeteraA: 'assets/marca/cafetera-limpia-01.png',
+  cafeteraB: 'assets/marca/cafetera-esqueleto-blanca.png',
+  cafeteraC: 'assets/marca/cafetera-voladora-limpia-03.png', // Ventas (preparado)
+  cafeteraD: 'assets/marca/taza-cara-limpia-03.png'
 };
 const PRODUCT_MODULES_UI = [
   { key:'mod_nomina', name:'Nómina', desc:'RRHH, asistencia, nómina, vacaciones y reportes.', icon:'fa-solid fa-users', status:'active', num:'01', art: BOCA_ASSETS.cafeteraA },
