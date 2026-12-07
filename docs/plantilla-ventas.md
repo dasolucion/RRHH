@@ -170,3 +170,27 @@ otacredito_new. Campos del form nuevo: PENDIENTE captura detallada (sesión ines
 | Reportes | eportes | PENDIENTE | Vista no capturada en esta pasada. |
 
 Nota: se confirmó que los formularios "nuevo" no son páginas PHP directas (/*_nuevo.php devuelve 404); se cargan por cambiar('<seccion_new>') dentro de home.php.
+
+## Verificación en vivo (pasada 3 — 2026-12-07, evidencia de Dani desde sesión d.mosqueda en OpenBot Browser, solo lectura, sin guardar)
+
+Fuente: evidencia en vivo reportada por Dani (app.bocanadacafe.com, sesión abierta, no se guardó nada). Se integra para cerrar pendientes de la pasada 2.
+
+| Vista / form | Estado | Hallazgos clave |
+|---|---|---|
+| Nota Crédito nuevo (
+otacredito_new) | VERIFICADO EN VIVO | "REGISTRO DE NOTA CRÉDITO" + "DETALLE DE NOTA CREDITO". Cabecera: idn_cliente (Razón Social*, select), 	asa_cambio (Tasa Cambio), cliente_direccion (textarea), 
+otacredito_fecha (Fecha*), 	ipo_nota (select, Tipo Nota*), eferencia_no (Referencia No*), 
+otacredito_no (auto), observacion, idn_vendedor (select Vendedor). Líneas N: descripcion, cantidad, costo (Costo Unit), 	otal, idn_tienda (Almacén por línea). Lista columnas: Nota Credito, Cliente, Fecha, Referencia, Total Nota Credito, Total Abonos, Saldo Pendiente. |
+| Devolución nuevo (devoluciones_new) | VERIFICADO EN VIVO | "REGISTRO DE DEVOLUCION DE MERCANCIA" + "DETALLE DE LA MERCANCIA". Cabecera: idn_tienda (Almacén), idn_entrega (Entrega No*), devolucion_fecha (Fecha*), entrega_no (texto readonly-ish), 	ienda_name, 	ipo_devolucion (select*), devolucion_no (auto), observacion. Líneas N: idn_grupo, idn_inventario (Cod Producto), cantidad_venta (Cantidad entrega), pvp, cantidad_devuelta (Cantidad Devuelta), 	otal. Lista columnas: Fecha, Cliente, Tienda, Devolucion No., Observacion. |
+| Vendedor nuevo | VERIFICADO EN VIVO | Labels/ids: Codigo de Vendedor* (cod_vendedor), Nombre* (
+ombre), Email* (email), Direccion* (direccion), Telefono* (	elefono), Comision (comision). Lista: Codigo, Nombre, Telefono, Comision. |
+| Ajustes | VERIFICADO EN VIVO | Lista columnas: Tienda, Fecha, No Ajuste, Concepto, Monto. |
+| Mov. Inventario (	ransferencias) | VERIFICADO EN VIVO | Lista columnas: Observacion, Fecha, Movimiento. |
+| Bancos | VERIFICADO EN VIVO | Lista columnas: Nombre, Color, Tipo. |
+| Almacenes / Tiendas | VERIFICADO EN VIVO | Columnas: Cod Tienda, Descripcion, Status. |
+| Grupo | VERIFICADO EN VIVO | Columnas: Cod Grupo, Descripcion, Status (Activo/Inactivo; ej. 1 Agua, 10 Capsulas, 11 Empaques). |
+| Productos Inactivos | VERIFICADO EN VIVO | Columnas: Codigo, Producto, IVA ((E)), Disp., Pedidos Pendientes, Disp. Real, Precio Distribuidor, Precio Mayor, Precio Retail, Presentacion (decimal, ej. 0.5), Categoria, Status Producto (Inactivo). |
+| Users | VERIFICADO EN VIVO | Columnas: UserName, Name, Password (enmascarada *****), Type User (ej. Super-Admin; filas ejemplo A.AMAYA/AMILCAR AMAYA, A.BELLO/ANA BELLO, A.SEQUERA/AIMARA SEQUERA). |
+| Reportes | VERIFICADO EN VIVO | Selector (sin columnas de grilla): Cuentas por Cobrar, Cuentas por Pagar, Inventario, Libro de Ventas, Ventas x Kilo, Ventas por Cliente (Nuevo), Libro de Compras, Historico de Producto, Compras por Proveedor (Nuevo), Clientes, Cobranza, Historico Clientes, Cobranza + NE, Disponible1, Disponible2. |
+
+**Estado general plantilla:** pendientes de pasada 2 cerrados con evidencia en vivo reportada por Dani; formularios "nuevo" no son PHP directos (404) sino secciones cambiar('<seccion>') en home.php.
