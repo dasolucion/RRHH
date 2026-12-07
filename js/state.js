@@ -1,6 +1,6 @@
 ﻿/* ============================================================
    js/state.js
-   Estado global (appState), carga de cachÃ©, parÃ¡metros corporativos
+   Estado global (appState), carga de caché, parámetros corporativos
    y sistema de Feature Flags (licencias por empresa).
    Debe cargarse despuÃ©s de config.js y utils.js.
    ============================================================ */
@@ -47,21 +47,21 @@ const MODULOS_PERMISOS = [
     { key: 'cargos',                 label: 'Cargos',                 icon: 'fa-briefcase' },
     { key: 'empleados',              label: 'Empleados',              icon: 'fa-users' },
     { key: 'asistencia',             label: 'Asistencia',             icon: 'fa-fingerprint' },
-    { key: 'salarios',               label: 'HistÃ³rico Salarial',     icon: 'fa-chart-line' },
-    { key: 'prestamos',              label: 'PrÃ©stamos y Anticipos',  icon: 'fa-hand-holding-dollar' },
-    { key: 'nomina',                 label: 'Procesar NÃ³mina',        icon: 'fa-calculator' },
-    { key: 'historico',              label: 'NÃ³minas Procesadas',     icon: 'fa-clock-rotate-left' },
+    { key: 'salarios',               label: 'Histórico Salarial',     icon: 'fa-chart-line' },
+    { key: 'prestamos',              label: 'Préstamos y Anticipos',  icon: 'fa-hand-holding-dollar' },
+    { key: 'nomina',                 label: 'Procesar Nómina',        icon: 'fa-calculator' },
+    { key: 'historico',              label: 'Nóminas Procesadas',     icon: 'fa-clock-rotate-left' },
     { key: 'vacaciones',             label: 'Calcular Vacaciones',    icon: 'fa-umbrella-beach' },
     { key: 'vacaciones-historico',   label: 'Vacaciones Procesadas',  icon: 'fa-folder-open' },
     { key: 'utilidades',             label: 'Calcular Utilidades',    icon: 'fa-gift' },
     { key: 'utilidades-historico',   label: 'Utilidades Procesadas',  icon: 'fa-box-archive' },
-    { key: 'antiguedad',             label: 'Prestaciones AntigÃ¼edad',icon: 'fa-piggy-bank' },
+    { key: 'antiguedad',             label: 'Prestaciones Antigüedad',icon: 'fa-piggy-bank' },
     { key: 'antiguedad-historico',   label: 'Prestaciones Procesadas',icon: 'fa-coins' },
     { key: 'liquidaciones',          label: 'Liquidaciones',          icon: 'fa-scale-balanced' },
     { key: 'liquidaciones-historico',label: 'Liquidaciones Procesadas',icon: 'fa-file-signature' },
     { key: 'impuestos',              label: 'Deberes Formales / Cargas',icon: 'fa-building-columns' },
     { key: 'usuarios',               label: 'Usuarios',               icon: 'fa-users-gear' },
-    { key: 'parametros',             label: 'ParÃ¡metros',             icon: 'fa-sliders' }
+    { key: 'parametros',             label: 'Parámetros',             icon: 'fa-sliders' }
 ];
 
 const PERMISOS_COLUMNAS = [
@@ -199,7 +199,7 @@ async function cargarRolesPermisos() {
         } catch (e) {}
     } catch (e) {
         console.warn('No se pudo cargar roles_permisos:', e.message);
-        // Mantener la cachÃ© local cargada en cargarCacheLocal() o el fallback a defaults
+        // Mantener la caché local cargada en cargarCacheLocal() o el fallback a defaults
     }
 }
 
@@ -545,7 +545,7 @@ function aplicarParametrosEnVista() {
 async function guardarParametrosGenerales() {
     const rol = appState.usuarioActual?.rol;
     if (rol !== 'master' && rol !== 'administrador') {
-        return showToast('No tiene permisos para modificar parÃ¡metros', 'error');
+        return showToast('No tiene permisos para modificar parámetros', 'error');
     }
     // Valores previos: sirven para detectar un cambio de nombre/RIF y reflejarlo en public.empresas.
     const rifAnterior = String(appState.parametros.rif_empresa || '').trim().toUpperCase();
@@ -559,11 +559,11 @@ async function guardarParametrosGenerales() {
     appState.parametros.supabase_url = (gId('param-db-url') ? gId('param-db-url').value.trim() : '') || '';
     appState.parametros.supabase_anon_key = (gId('param-db-key') ? gId('param-db-key').value.trim() : '') || '';
 
-    // Persistencia local de configuraciÃ³n
+    // Persistencia local de configuración
     lsSet('nomina_parametros', JSON.stringify(appState.parametros));
     guardarEmpresaActivaEnRegistro();
 
-    // Si cambiÃ³ el nombre o el RIF de la empresa activa, actualizar tambiÃ©n public.empresas.
+    // Si cambiÃ³ el nombre o el RIF de la empresa activa, actualizar también public.empresas.
     // AsÃ­ el selector y el registro persistente dejan de mostrar el valor Antiguo.
     const empresaIdActiva = obtenerEmpresaIdActiva() || (appState.empresaActivaId ? Number(appState.empresaActivaId) : null);
     const rifNuevo = String(appState.parametros.rif_empresa || '').trim().toUpperCase();
@@ -585,7 +585,7 @@ async function guardarParametrosGenerales() {
             lsSet('nomina_empresas', JSON.stringify(appState.empresas));
         } catch (e) {
             console.warn('No se pudo actualizar nombre/RIF en public.empresas:', e);
-            showToast('ParÃ¡metros guardados, pero no se pudo actualizar nombre/RIF en empresas: ' + (e.message || e), 'error');
+            showToast('Parámetros guardados, pero no se pudo actualizar nombre/RIF en empresas: ' + (e.message || e), 'error');
         } finally {
             ocultarCargando();
         }
@@ -594,7 +594,7 @@ async function guardarParametrosGenerales() {
     // Recrear cliente si aplica
     if (typeof actualizarClienteApi === 'function') actualizarClienteApi();
 
-    // En multiempresa cada empresa tiene su propia fila de parÃ¡metros (empresa_id).
+    // En multiempresa cada empresa tiene su propia fila de parámetros (empresa_id).
     // La empresa inicial conserva id=1 para no romper despliegues de una sola empresa.
     let idConfig = 1;
     const empresaId = obtenerEmpresaIdActiva();
@@ -634,14 +634,14 @@ async function guardarParametrosGenerales() {
         // Guardar en demo DB local
         try { await apiClient.from('parametros_config').upsert([payloadConexion]); } catch (e) {}
         aplicarParametrosEnVista();
-        showToast('ParÃ¡metros guardados en modo demo (este equipo)');
+        showToast('Parámetros guardados en modo demo (este equipo)');
         return;
     }
 
     // Modo DB: solo sincronizar si esquema listo; si no, guardar config local y pedir verificaciÃ³n
     if (!appState.esquemaOk) {
         aplicarParametrosEnVista();
-        showToast('ParÃ¡metros guardados localmente. Verifique el esquema de la base de datos para sincronizar.', 'error');
+        showToast('Parámetros guardados localmente. Verifique el esquema de la base de datos para sincronizar.', 'error');
         return;
     }
 
@@ -660,7 +660,7 @@ async function guardarParametrosGenerales() {
     }
     if (typeof cargarRolesPermisos === 'function') cargarRolesPermisos().catch(console.warn);
     aplicarParametrosEnVista();
-    showToast('ParÃ¡metros corporativos guardados en la base de datos');
+    showToast('Parámetros corporativos guardados en la base de datos');
 }
 
 // ============================================================
@@ -709,7 +709,7 @@ async function cargarEmpresasDesdeDb() {
                 res = await apiClient.from('empresas').select('id, nombre, rif, activo').order('id');
             }
         }
-        // Si public.empresas no existe (PGRST205) se usa el modo empresa Ãºnica de
+        // Si public.empresas no existe (PGRST205) se usa el modo empresa única de
         // parametros_config; cualquier otro error se reporta como fallo de carga.
         if (res && res.error) {
             const msgError = String(res.error.message || '');
@@ -723,8 +723,8 @@ async function cargarEmpresasDesdeDb() {
         }
         const filas = Array.isArray(res && res.data) ? res.data : [];
 
-        // La BD es la Ãºnica fuente de empresas. De localStorage sÃ³lo se recuperan los
-        // parÃ¡metros de empresas que tambiÃ©n existan en la base de datos (para no perder configuraciÃ³n).
+        // La BD es la única fuente de empresas. De localStorage sÃ³lo se recuperan los
+        // parámetros de empresas que también existan en la base de datos (para no perder configuración).
         const locales = {};
         try {
             const raw = lsGet('nomina_empresas');
@@ -739,14 +739,14 @@ async function cargarEmpresasDesdeDb() {
         } catch (e) {}
 
         // Si la tabla empresas estÃ¡ vacÃ­a o RLS la oculta, el sistema no debe quedar inutilizable.
-        // Se usa la empresa real de parametros_config (id = 1) como empresa Ãºnica.
+        // Se usa la empresa real de parametros_config (id = 1) como empresa única.
         if (!filas.length) {
             let p = null;
             try {
                 const pr = await apiClient.from('parametros_config').select('*').eq('id', 1).maybeSingle();
                 p = pr && pr.data ? pr.data : null;
             } catch (e) {
-                console.warn('No se pudo leer parametros_config para el modo empresa Ãºnica:', e);
+                console.warn('No se pudo leer parametros_config para el modo empresa única:', e);
             }
             if (p && p.rif_empresa) {
                 const feats = (p.features_config && typeof p.features_config === 'object') ? p.features_config : (appState.features || {});
@@ -773,7 +773,7 @@ async function cargarEmpresasDesdeDb() {
                 lsSet('nomina_empresas', JSON.stringify(appState.empresas));
                 lsSet('nomina_parametros', JSON.stringify(appState.parametros));
                 lsSet('nomina_empresa_activa', p.rif_empresa);
-                console.warn('public.empresas no es visible con la clave pÃºblica. Usando empresa Ãºnica de parametros_config. Ejecute SQL-REPARAR-TODO.sql para habilitar multiempresa.');
+                console.warn('public.empresas no es visible con la clave pÃºblica. Usando empresa única de parametros_config. Ejecute SQL-REPARAR-TODO.sql para habilitar multiempresa.');
                 return true;
             }
             appState.empresas = [];
@@ -817,7 +817,7 @@ async function cargarEmpresasDesdeDb() {
 
 async function guardarEmpresaEnDb(nombre, rif, logo) {
     // Se permite crear la primera empresa adicional incluso si el despliegue venÃ­a
-    // en modo empresa Ãºnica (multiempresaActivo = false).
+    // en modo empresa única (multiempresaActivo = false).
     if (esModoDemo() || !apiClient || !appState.esquemaOk) return null;
     const fila = { nombre, rif, activo: true };
     if (logo && !_empresasSinColumnaLogo) fila.logo = logo;
@@ -834,7 +834,7 @@ async function guardarEmpresaEnDb(nombre, rif, logo) {
     }
 
     if (res && res.error) {
-        // Sin restricciÃ³n Ãºnica en rif (o upsert no permitido): buscar + actualizar / insertar.
+        // Sin restricciÃ³n única en rif (o upsert no permitido): buscar + actualizar / insertar.
         const busq = await apiClient.from('empresas').select('id').eq('rif', rif).maybeSingle();
         if (busq && busq.data && busq.data.id) {
             await actualizarEmpresaEnDb(busq.data.id, nombre, rif, logo);
@@ -927,7 +927,7 @@ function abrirSelectorEmpresaDb() {
         if (typeof showToast === 'function') showToast('No hay empresas visibles en la base de datos.', 'error');
         return;
     }
-    // Este modal es SOLO de selecciÃ³n: crear/editar empresas se hace en ParÃ¡metros (master).
+    // Este modal es SOLO de selección: crear/editar empresas se hace en Parámetros (master).
     const rifActual = String(appState.parametros.rif_empresa || '').toUpperCase();
     cont.innerHTML = lista.map(e => {
         const rifAttr = String(e.rif).replace(/'/g, "''");
@@ -992,7 +992,7 @@ async function abrirModalEditarEmpresaActiva() {
             (id && Number(e.id) === Number(id)) || String(e.rif || '').toUpperCase() === rifActivo
         ) || null;
         if (empresa2) { abrirModalEditarEmpresa(empresa2.id); return; }
-        // En modo empresa Ãºnica sin id, se usa el formulario de ParÃ¡metros para corregir nombre/RIF.
+        // En modo empresa única sin id, se usa el formulario de Parámetros para corregir nombre/RIF.
         if (gId('editar-empresa-id')) gId('editar-empresa-id').value = '';
         if (gId('editar-empresa-rif')) {
             gId('editar-empresa-rif').value = appState.parametros.rif_empresa || '';
@@ -1051,7 +1051,7 @@ async function persistirLogoEmpresaFallback(rif, logo, empresaId) {
 }
 
 // Registra la empresa en public.empresas cuando el despliegue venÃ­a en modo
-// empresa Ãºnica (sin fila/id). Devuelve el id real de la empresa.
+// empresa única (sin fila/id). Devuelve el id real de la empresa.
 async function registrarOActualizarEmpresaPorRif(rifBusqueda, nombre, rif, logo) {
     if (esModoDemo() || !apiClient || !appState.esquemaOk) return null;
     try {
@@ -1151,7 +1151,7 @@ async function guardarEdicionEmpresa() {
     if (indice >= 0) empresas[indice] = entradaFinal;
     else if (!empresas.some(e => e && String(e.rif || '').toUpperCase() === rif)) empresas.push(entradaFinal);
 
-    // La ediciÃ³n desde ParÃ¡metros es de la empresa activa: reflejar nombre/RIF/logo en la vista.
+    // La edición desde Parámetros es de la empresa activa: reflejar nombre/RIF/logo en la vista.
     const esActiva = !!entradaFinal && (
         !idModal ||
         String(entradaFinal.rif || '').toUpperCase() === rifActivo ||
@@ -1237,7 +1237,7 @@ async function crearNuevaEmpresa() {
         } catch (e) {
             console.warn('Error creando empresa en BD:', e);
             ocultarCargando();
-            return showToast('No se pudo escribir en public.empresas. Verifique la configuraciÃ³n de la base de datos y vuelva a intentar.', 'error');
+            return showToast('No se pudo escribir en public.empresas. Verifique la configuración de la base de datos y vuelva a intentar.', 'error');
         } finally {
             ocultarCargando();
         }
@@ -1260,7 +1260,7 @@ async function crearNuevaEmpresa() {
     appState.empresaActiva = rif;
     appState.empresaActivaId = nuevoId;
 
-    // Empresa reciÃ©n creada: estado en blanco. TambiÃ©n se limpian las cachÃ©s del navegador
+    // Empresa reciÃ©n creada: estado en blanco. TambiÃ©n se limpian las cachés del navegador
     // para que no reaparezcan empleados/nÃ³minas de la empresa anterior al recargar.
     appState.empresaRecienCreada = true;
     lsSet('nomina_empresa_recien_creada', rif);
@@ -1295,7 +1295,7 @@ async function cambiarEmpresaActiva(rif) {
     const esEmpresaNueva = (lsGet('nomina_empresa_recien_creada') || '') === String(rif || '').toUpperCase();
     appState.empresaRecienCreada = esEmpresaNueva;
     if (!esEmpresaNueva) lsRemove('nomina_empresa_recien_creada');
-    // Siempre limpiar memoria y cachÃ©s para no mezclar datos de la empresa anterior.
+    // Siempre limpiar memoria y cachés para no mezclar datos de la empresa anterior.
     limpiarCachesNegocio();
     limpiarEstadoNegocio();
     appState.parametros = {
@@ -1331,7 +1331,7 @@ function establecerEstadoConexion(estado, detalle) {
     const mapa = {
         conectado:    { color: 'bg-emerald-500', text: 'Conectado a Cloudflare D1',           cls: 'text-emerald-400' },
         comprobando:  { color: 'bg-amber-500',   text: 'Comprobando conexiÃ³n...',        cls: 'text-amber-400' },
-        cache:        { color: 'bg-sky-500',     text: 'Sin conexiÃ³n (cachÃ© local)',     cls: 'text-sky-400' },
+        cache:        { color: 'bg-sky-500',     text: 'Sin conexiÃ³n (caché local)',     cls: 'text-sky-400' },
         desconectado: { color: 'bg-rose-500',    text: 'Desconectado',                   cls: 'text-rose-400' },
         sinverificar: { color: 'bg-slate-600',   text: 'Sin verificar',                  cls: 'text-slate-400' },
         demo:         { color: 'bg-violet-500',  text: 'Modo Demo (datos en este equipo)', cls: 'text-violet-400' }
@@ -1609,12 +1609,12 @@ function limpiarDatosDemoLocal() {
         for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
         for (const k of keys) {
             if (!k || !k.startsWith(prefix)) continue;
-            // conservar configuraciÃ³n de conexiÃ³n y modo
+            // conservar configuración de conexiÃ³n y modo
             if (k === storageKey('nomina_parametros')) continue;
             if (k === storageKey('nomina_modo_datos')) continue;
-            // eliminar datos demo (tablas demo y cachÃ©s de negocio)
+            // eliminar datos demo (tablas demo y cachés de negocio)
             if (k.indexOf('demo_db__') !== -1) { localStorage.removeItem(k); continue; }
-            // eliminar cachÃ©s de negocio antiguas; mantener solo lo esencial de config
+            // eliminar cachés de negocio antiguas; mantener solo lo esencial de config
             const keep = ['nomina_parametros','nomina_modo_datos'];
             const isKeep = keep.some(x => k === storageKey(x));
             if (!isKeep && k.startsWith(storageKey('nomina_'))) {
@@ -1733,7 +1733,7 @@ function abrirModalEsquemaSqlMulti() {
         modal.className = 'fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50';
         modal.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl">
           <div class="flex justify-between items-center p-4 border-b border-slate-800"><h3 class="text-base font-bold text-white"><i class="fa-solid fa-layer-group text-indigo-400 mr-2"></i>SQL Multiempresa: varias empresas en la misma base</h3><button onclick="closeModal('modal-esquema-sql-multi')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-          <div class="p-4 overflow-auto flex-1"><p class="text-[11px] text-slate-400 mb-2">Script para habilitar el uso multiempresa con <code>empresa_id</code> en la misma base de datos (misma base Cloudflare D1). Copie y ejecÃºtelo en la consola Cloudflare D1, luego use "Verificar esquema". Si al crear empresas sigue saliendo el aviso de RLS, ejecute tambiÃ©n el archivo <code>SQL-FIX-EMPRESAS.sql</code> incluido en la entrega.</p><textarea id="esquema-sql-multi-text" readonly class="w-full h-[55vh] bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] font-mono text-slate-200"></textarea></div>
+          <div class="p-4 overflow-auto flex-1"><p class="text-[11px] text-slate-400 mb-2">Script para habilitar el uso multiempresa con <code>empresa_id</code> en la misma base de datos (misma base Cloudflare D1). Copie y ejecÃºtelo en la consola Cloudflare D1, luego use "Verificar esquema". Si al crear empresas sigue saliendo el aviso de RLS, ejecute también el archivo <code>SQL-FIX-EMPRESAS.sql</code> incluido en la entrega.</p><textarea id="esquema-sql-multi-text" readonly class="w-full h-[55vh] bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] font-mono text-slate-200"></textarea></div>
           <div class="p-4 border-t border-slate-800 flex justify-end gap-2"><button onclick="copiarSqlMulti()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-lg"><i class="fa-solid fa-copy mr-1"></i>Copiar SQL</button><button onclick="closeModal('modal-esquema-sql-multi')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-4 py-2 rounded-lg">Cerrar</button></div>
         </div>`;
         document.body.appendChild(modal);
