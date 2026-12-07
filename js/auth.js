@@ -417,7 +417,21 @@ function entrarModuloNomina(){
   if(!m || !m.ver){ showToast('No tienes acceso a Nómina','error'); return; }
   const scr = gId('screen-modulos'); if(scr) scr.classList.add('hidden');
   const app = gId('app-wrapper'); if(app){ app.classList.remove('hidden'); app.classList.add('flex'); }
+  const bn = gId('nav-block-nomina'); if(bn) bn.classList.remove('hidden');
+  const bv = gId('nav-block-ventas'); if(bv) bv.classList.add('hidden');
   if (typeof switchTab === 'function') switchTab('dashboard');
+}
+function entrarModuloVentas(){
+  const mods = (appState.usuarioActual && appState.usuarioActual.modulos) || appState.modulos || {};
+  const m = mods.mod_ventas;
+  const rol = appState.usuarioActual?.rol;
+  const puede = (m && m.ver) || (rol === 'master' || rol === 'administrador');
+  if(!puede){ showToast('No tienes acceso a Ventas','error'); return; }
+  const scr = gId('screen-modulos'); if(scr) scr.classList.add('hidden');
+  const app = gId('app-wrapper'); if(app){ app.classList.remove('hidden'); app.classList.add('flex'); }
+  const bn = gId('nav-block-nomina'); if(bn) bn.classList.add('hidden');
+  const bv = gId('nav-block-ventas'); if(bv) bv.classList.remove('hidden');
+  if (typeof switchTab === 'function') switchTab('ventas-clientes');
 }
 function volverASelectorModulos(){
   const app = gId('app-wrapper'); if(app){ app.classList.add('hidden'); app.classList.remove('flex'); }
@@ -426,3 +440,4 @@ function volverASelectorModulos(){
 window.volverASelectorModulos = volverASelectorModulos;
 window.mostrarSelectorModulos = mostrarSelectorModulos;
 window.entrarModuloNomina = entrarModuloNomina;
+window.entrarModuloVentas = entrarModuloVentas;

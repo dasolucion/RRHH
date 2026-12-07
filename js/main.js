@@ -77,15 +77,23 @@ async function switchTab(tab) {
     const isMaster = usr?.rol === 'master';
     const modulosConsultaPermitidos = ['historico', 'vacaciones-historico', 'utilidades-historico', 'antiguedad-historico', 'liquidaciones-historico', 'impuestos'];
 
-    // La matriz de permisos manda. El fallback mantiene el comportamiento
-    // histórico si state.js aún no cargó tienePermiso().
-    const permitido = (typeof tienePermiso === 'function')
-        ? tienePermiso(tab, 'ver')
-        : modulosConsultaPermitidos.includes(tab);
+    // Tabs de Ventas: acceso por módulo de producto mod_ventas
+    if (tab === 'ventas-clientes' || tab === 'ventas-productos') {
+        const mods = (usr && usr.modulos) || appState.modulos || {};
+        const mv = mods.mod_ventas;
+        const puedeVentas = (mv && mv.ver) || (usr?.rol === 'master' || usr?.rol === 'administrador');
+        if (!puedeVentas) { showToast('No tiene permisos para acceder a Ventas', 'error'); return; }
+    } else {
+        // La matriz de permisos manda. El fallback mantiene el comportamiento
+        // histórico si state.js aún no cargó tienePermiso().
+        const permitido = (typeof tienePermiso === 'function')
+            ? tienePermiso(tab, 'ver')
+            : modulosConsultaPermitidos.includes(tab);
 
-    if (!isMaster && !permitido) {
-        showToast('No tiene permisos para acceder a esta sección', 'error');
-        return;
+        if (!isMaster && !permitido) {
+            showToast('No tiene permisos para acceder a esta sección', 'error');
+            return;
+        }
     }
 
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -133,6 +141,10 @@ async function switchTab(tab) {
         renderHistoricoAntiguedad();
     } else if (tab === 'liquidaciones-historico') {
         renderHistoricoPrestaciones();
+    } else if (tab === 'ventas-clientes') {
+        if (typeof cargarVentasClientes === 'function') await cargarVentasClientes();
+    } else if (tab === 'ventas-productos') {
+        if (typeof cargarVentasProductos === 'function') await cargarVentasProductos();
     }
 
     if (tab === 'vacaciones' || tab === 'antiguedad' || tab === 'liquidaciones' || tab === 'salarios') {

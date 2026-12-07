@@ -1,6 +1,6 @@
 ﻿export const PRODUCT_MODULES = [
   { key: 'mod_nomina', name: 'Nómina', icon: 'fa-solid fa-users', status: 'active' },
-  { key: 'mod_ventas', name: 'Ventas', icon: 'fa-solid fa-cash-register', status: 'soon' },
+  { key: 'mod_ventas', name: 'Ventas', icon: 'fa-solid fa-cash-register', status: 'active' },
   { key: 'mod_produccion', name: 'Producción', icon: 'fa-solid fa-industry', status: 'soon' },
 ];
 
@@ -11,8 +11,13 @@ const RRHH_TABLES = new Set([
   'prenomina_borrador','prestamos_abonos','prestamos_anticipos'
 ]);
 
+const VENTAS_TABLES = new Set([
+  'ventas_clientes','ventas_productos','ventas_secuencias'
+]);
+
 export function moduleForTable(table) {
   if (RRHH_TABLES.has(table)) return 'mod_nomina';
+  if (VENTAS_TABLES.has(table)) return 'mod_ventas';
   return null; // tablas sin mapeo (usuarios/roles_permisos/admin) se gobiernan por reglas existentes
 }
 
@@ -30,6 +35,12 @@ function defaultForRole(rol, moduleKey) {
     if (rol === 'master') return { puede_ver:1, puede_crear:1, puede_editar:1, puede_borrar:1, puede_imprimir:1, puede_firmar:1 };
     if (rol === 'administrador') return { puede_ver:1, puede_crear:1, puede_editar:1, puede_borrar:1, puede_imprimir:1, puede_firmar:1 };
     if (rol === 'consulta') return { puede_ver:1, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
+  }
+  // Ventas etapa 1: master/administrador pueden ver/crear/editar (sin borrar por defecto). Consulta sin acceso.
+  if (moduleKey === 'mod_ventas') {
+    if (rol === 'master') return { puede_ver:1, puede_crear:1, puede_editar:1, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
+    if (rol === 'administrador') return { puede_ver:1, puede_crear:1, puede_editar:1, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
+    if (rol === 'consulta') return { puede_ver:0, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
   }
   return { puede_ver:0, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
 }

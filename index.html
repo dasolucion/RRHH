@@ -196,6 +196,15 @@
           <div id="accesos-panel-soon" class="hidden p-6 rounded-xl border text-sm" style="background:#F7F5F1;border-color:#E6E0D8;color:#6F6A63">
             <i class="fa-solid fa-lock mr-2" style="color:#8A847C"></i>Este módulo está <b>Próximamente</b>. La matriz de permisos se configurará cuando se active.
           </div>
+          <div id="accesos-panel-ventas" class="hidden p-6 rounded-xl border text-sm" style="background:#F7F5F1;border-color:#E6E0D8;color:#42566D">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-cash-register mt-0.5" style="color:#2F5D8A"></i>
+              <div>
+                <p class="font-bold text-slate-800 mb-1">Ventas (catálogos base)</p>
+                <p class="text-[11px]">Acceso por defecto: <b>Master</b> y <b>Administrador</b> pueden ver/crear/editar (sin borrar físico). <b>Consulta</b> sin acceso. Los permisos finos se controlan por filas <code>mod_ventas</code> en <code>roles_permisos</code> (igual que Nómina a nivel de módulo).</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -240,6 +249,7 @@
                     <img id="brand-sidebar-logo" src="logo-original.png" alt="DAS RRHH logo" class="h-8 w-auto object-contain drop-shadow-sm" /><img src="assets/marca/flor-cafeto-blanco.png" alt="" class="sidebar-flor" /><div><h1 class="font-bold text-sm tracking-wide text-white" id="brand-sidebar-title">BOCANADA CAFÉ</h1><p class="text-[10px] text-slate-400" id="brand-sidebar-rif">Nómina y RRHH</p></div>
                 </div>
                 <nav class="space-y-1" id="main-navigation">
+                  <div id="nav-block-nomina">
                     <button id="nav-dashboard" onclick="switchTab('dashboard')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Dashboard</span></button>
                     <div id="sep-personal" class="pt-2 my-1 border-t border-slate-800"></div>
                     <button id="nav-departamentos" onclick="switchTab('departamentos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-building w-5 text-center"></i><span>Departamentos</span></button>
@@ -267,6 +277,13 @@
                     <div id="sep-impuestos" data-feature="impuestos.modulo" class="pt-2 my-1 border-t border-slate-800"></div>
                     <button id="nav-impuestos" data-feature="impuestos.modulo" onclick="switchTab('impuestos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-building-columns w-5 text-center text-emerald-400"></i><span>Deberes Formales</span></button>
                     <button id="nav-parametros" onclick="switchTab('parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center text-blue-400"></i><span>Parámetros</span></button>
+                  </div>
+                  <div id="nav-block-ventas" class="hidden space-y-1">
+                    <button id="nav-ventas-clientes" onclick="switchTab('ventas-clientes')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-address-book w-5 text-center"></i><span>Clientes</span></button>
+                    <button id="nav-ventas-productos" onclick="switchTab('ventas-productos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i><span>Productos</span></button>
+                    <div class="pt-2 my-1 border-t border-slate-800"></div>
+                    <button onclick="volverASelectorModulos()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left w-5 text-center"></i><span>Volver a módulos</span></button>
+                  </div>
                 </nav>
             </div>
             <div class="pt-4 border-t border-slate-800 space-y-3 shrink-0">
@@ -574,7 +591,124 @@
                 </section>
             </div>
 
-            <!-- MODAL DESGLOSE UTILIDADES -->
+            <!-- ==================== VENTAS (Etapa 1: Clientes y Productos) ==================== -->
+<div id="tab-ventas-clientes-content" class="tab-content hidden space-y-6">
+  <div class="flex justify-between items-start flex-wrap gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-address-book text-sky-400 mr-2"></i>Clientes</h2>
+      <p class="text-sm text-slate-400">Catálogo de clientes (Ventas). Prefijo CL- autogenerado.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <input id="ventas-cli-buscar" oninput="renderVentasClientes()" placeholder="Buscar por nombre, código o RIF..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-64">
+      <button onclick="abrirModalVentaCliente()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nuevo cliente</button>
+    </div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-300">
+        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider">
+          <tr>
+            <th class="p-3">Código</th><th class="p-3">Razón social</th><th class="p-3">RIF</th><th class="p-3">Teléfono</th><th class="p-3">Tipo</th><th class="p-3">Vendedor</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="ventas-clientes-body" class="divide-y divide-slate-800/70">
+          <tr><td colspan="8" class="p-4 text-center text-slate-500">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tab-ventas-productos-content" class="tab-content hidden space-y-6">
+  <div class="flex justify-between items-start flex-wrap gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-boxes-stacked text-sky-400 mr-2"></i>Productos</h2>
+      <p class="text-sm text-slate-400">Catálogo de productos (Ventas).</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <input id="ventas-prod-buscar" oninput="renderVentasProductos()" placeholder="Buscar por código o descripción..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-64">
+      <button onclick="abrirModalVentaProducto()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nuevo producto</button>
+    </div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-300">
+        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider">
+          <tr>
+            <th class="p-3">Código</th><th class="p-3">Descripción</th><th class="p-3">Categoría</th><th class="p-3">IVA</th><th class="p-3 text-right">P. Distrib.</th><th class="p-3 text-right">P. Mayor</th><th class="p-3 text-right">P. Retail</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="ventas-productos-body" class="divide-y divide-slate-800/70">
+          <tr><td colspan="9" class="p-4 text-center text-slate-500">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLIENTE VENTAS -->
+<div id="modal-venta-cliente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
+      <h3 class="text-lg font-bold text-white" id="modal-venta-cliente-titulo">Nuevo cliente</h3>
+      <button onclick="closeModal('modal-venta-cliente')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-venta-cliente" onsubmit="guardarVentaCliente(event)" class="p-5 space-y-4">
+      <input type="hidden" id="vc-id">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Código</label><input id="vc-codigo" readonly class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300 outline-none"></div>
+        <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Razón social *</label><input id="vc-razon" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Letra</label><select id="vc-letra" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option>J</option><option>V</option><option>G</option><option>E</option></select></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">RIF / Cédula</label><input id="vc-rif" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Teléfono</label><input id="vc-telefono" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Dirección</label><input id="vc-direccion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Email</label><input id="vc-email" type="email" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo cliente</label><input id="vc-tipo" list="vc-tipo-list" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ej. MAYORISTA"><datalist id="vc-tipo-list"><option>ANAQUEL</option><option>CONSIGNACION</option><option>EMPLEADO</option><option>EVENTO</option><option>FOOD SERVICE</option><option>JURIDICO</option><option>MAYORISTA</option><option>PARTICULAR</option><option>RETAIL</option></datalist></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo precio</label><select id="vc-tipo-precio" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="Distribuidor">Distribuidor</option><option value="Mayor">Mayor</option><option value="Retail">Retail</option><option value="Empleado">Empleado</option></select></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Estado</label><select id="vc-status" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Crédito (días)</label><input id="vc-credito-dias" type="number" min="0" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Límite crédito</label><input id="vc-credito-monto" type="number" min="0" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div class="md:col-span-3"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Notas</label><input id="vc-notas" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeModal('modal-venta-cliente')" class="px-4 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button>
+        <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL PRODUCTO VENTAS -->
+<div id="modal-venta-producto" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
+      <h3 class="text-lg font-bold text-white" id="modal-venta-producto-titulo">Nuevo producto</h3>
+      <button onclick="closeModal('modal-venta-producto')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-venta-producto" onsubmit="guardarVentaProducto(event)" class="p-5 space-y-4">
+      <input type="hidden" id="vp-id">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Código *</label><input id="vp-codigo" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Descripción *</label><input id="vp-descripcion" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Categoría</label><input id="vp-categoria" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Grupo</label><input id="vp-grupo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Presentación</label><input id="vp-presentacion" type="number" step="0.001" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">IVA</label><select id="vp-iva-tipo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="G">G (Gravado)</option><option value="E">E (Exento)</option></select></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">IVA %</label><input id="vp-iva-pct" type="number" step="0.01" value="16" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Estado</label><select id="vp-status" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">P. Distribuidor</label><input id="vp-pdist" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">P. Mayor</label><input id="vp-pmayor" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">P. Retail</label><input id="vp-pretail" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeModal('modal-venta-producto')" class="px-4 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button>
+        <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DESGLOSE UTILIDADES -->
             <div id="modal-detalle-utilidades" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
                 <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-6xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
                     <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
@@ -1901,6 +2035,7 @@
     <script src="js/liquidaciones.js"></script>
     <script src="js/asistencia.js"></script>
     <script src="js/modulos.js"></script>
+    <script src="js/ventas.js"></script>
     <script src="js/main.js"></script>
 
     <!-- MODAL EDITAR EMPRESA (multiempresa, modo BD) -->

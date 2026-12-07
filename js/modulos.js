@@ -10,7 +10,7 @@ const BOCA_ASSETS = {
   cafeteraD: 'assets/marca/taza-cara-limpia-03-brand.png'
 };
 const PRODUCT_MODULES_UI = [
-  { key:'mod_ventas', name:'Ventas', desc:'Pedidos, clientes y cobros. (Próximamente)', icon:'fa-solid fa-cash-register', status:'soon', num:'01', art: BOCA_ASSETS.cafeteraC },
+  { key:'mod_ventas', name:'Ventas', desc:'Clientes, productos y catálogos comerciales.', icon:'fa-solid fa-cash-register', status:'active', num:'01', art: BOCA_ASSETS.cafeteraC },
   { key:'mod_produccion', name:'Producción', desc:'Órdenes y control de planta. (Próximamente)', icon:'fa-solid fa-industry', status:'soon', num:'02', art: BOCA_ASSETS.cafeteraD },
   { key:'mod_nomina', name:'Nómina', desc:'RRHH, asistencia, nómina, vacaciones y reportes.', icon:'fa-solid fa-users', status:'active', num:'03', art: BOCA_ASSETS.cafeteraA },
 ];
@@ -44,8 +44,9 @@ function renderSelectorModulos(){
       : locked ? '<span class="pill warn"><span class="dot"></span>Sin acceso</span>'
       : st.escribir ? '<span class="pill ok"><span class="dot"></span>Acceso escritura</span>'
       : '<span class="pill"><span class="dot"></span>Solo lectura</span>';
+    const enterFn = mod.key === 'mod_nomina' ? 'entrarModuloNomina()' : (mod.key === 'mod_ventas' ? 'entrarModuloVentas()' : '');
     const action = canEnter
-      ? `<button onclick="entrarModuloNomina()" class="bg-sky-600 text-white text-xs px-4 py-2.5 rounded-full font-bold">Entrar <i class="fa-solid fa-arrow-right ml-1"></i></button>`
+      ? `<button onclick="${enterFn}" class="bg-sky-600 text-white text-xs px-4 py-2.5 rounded-full font-bold">Entrar <i class="fa-solid fa-arrow-right ml-1"></i></button>`
       : soon ? `<button disabled class="text-xs px-4 py-2.5 rounded-full font-bold" style="background:#EEE8DF;color:#8A847C;border:1px solid #DDD4C8;cursor:not-allowed">Próximamente</button>`
       : `<button disabled class="text-xs px-4 py-2.5 rounded-full font-bold" style="background:#FBEAEC;color:#C23A4A;border:1px solid #F2C9CE;cursor:not-allowed">Bloqueado</button>`;
     return `
@@ -94,8 +95,10 @@ function seleccionarModuloAccesos(key){
   renderPillsAccesos();
   const nomina = gId('accesos-panel-nomina');
   const soon = gId('accesos-panel-soon');
+  const ventas = gId('accesos-panel-ventas');
   if(nomina) nomina.classList.toggle('hidden', key !== 'mod_nomina');
-  if(soon) soon.classList.toggle('hidden', key === 'mod_nomina');
+  if(soon) soon.classList.toggle('hidden', key === 'mod_nomina' || key === 'mod_ventas');
+  if(ventas) ventas.classList.toggle('hidden', key !== 'mod_ventas');
 }
 
 async function cargarMatrizAccesos(){

@@ -23,6 +23,10 @@ export async function onRequestGet(context) {
   const table = params.table, id = params.id;
   if (!ALLOWED_TABLES.has(table)) return error('Tabla no permitida', 400);
   if (!env.DB) return error('DB binding no configurado', 500);
+  if (!isPortal(data.session)) {
+    const access = await canAccessTable(env, data.session, table, 'read');
+    if (!access.ok) return error(access.reason || 'No autorizado', 403);
+  }
 
   if (isPortal(data.session)) {
     const policy = portalWriteScope(data.session, table);
@@ -53,6 +57,10 @@ export async function onRequestPatch(context) {
   const table = params.table, id = params.id;
   if (!ALLOWED_TABLES.has(table)) return error('Tabla no permitida', 400);
   if (!env.DB) return error('DB binding no configurado', 500);
+  if (!isPortal(data.session)) {
+    const access = await canAccessTable(env, data.session, table, 'write');
+    if (!access.ok) return error(access.reason || 'No autorizado', 403);
+  }
 
   const session = data.session;
   let policy = null;
@@ -108,12 +116,19 @@ export async function onRequestPatch(context) {
   return ok({ data: stripSensitive(table, res) });
 }
 
+const NO_PHYSICAL_DELETE = new Set(['ventas_clientes','ventas_productos','ventas_secuencias']);
+
 export async function onRequestDelete(context) {
   const { env, params, data } = context;
   const table = params.table, id = params.id;
   if (!ALLOWED_TABLES.has(table)) return error('Tabla no permitida', 400);
   if (!env.DB) return error('DB binding no configurado', 500);
   if (isPortal(data.session) || !canWrite(data.session, table)) return error('No autorizado', 403);
+  if (!isPortal(data.session)) {
+    const access = await canAccessTable(env, data.session, table, 'write');
+    if (!access.ok) return error(access.reason || 'No autorizado', 403);
+  }
+  if (NO_PHYSICAL_DELETE.has(table)) return error('Borrado físico no permitido; use desactivación', 403);
 
   const res = await env.DB.prepare(`DELETE FROM "${table}" WHERE "id" = ? RETURNING "id"`).bind(id).first();
   if (!res) return error('No encontrado', 404);
