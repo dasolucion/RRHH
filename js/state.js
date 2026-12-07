@@ -498,7 +498,7 @@ function renderLogoEmpresa() {
     if (dashLogo) dashLogo.src = src;
     const loginSrc = logo || (String(typeof APP_ID !== 'undefined' && APP_ID) === 'record'
         ? src
-        : 'assets/marca/logo-circular-azul.png');
+        : 'assets/marca/credenciales-logo-azul.png');
     if (loginLogo) loginLogo.src = loginSrc;
     aplicarFaviconEmpresa(src);
     if (nombreEl) nombreEl.innerText = (appState && appState.parametros && appState.parametros.nombre_empresa) || (emp && emp.nombre) || '';
