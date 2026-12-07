@@ -34,7 +34,7 @@ function makeQuery(table) {
     insert(rows) { this._op = 'insert'; this._body = Array.isArray(rows) ? rows : [rows]; return this; },
     update(values) { this._op = 'update'; this._body = values; return this; },
     delete() { this._op = 'delete'; return this; },
-    _deleteBy() { const p = new URLSearchParams(); for (const f of this._filters) { if (f.op === 'in') { const arr = Array.isArray(f.val)?f.val:[f.val]; p.set(f.col, 'in.(' + arr.map(x=>String(x)).join(',') + ')'); } else { const v=String(f.val); const prefix=f.op==='neq'?'!':f.op==='gte'?'>=':f.op==='lte'?'<=':f.op==='gt'?'>':f.op==='lt'?'<':''; p.set(f.col, prefix+v); } } return Api.del('/api/db/' + encodeURIComponent(this._table) + '?' + p.toString()); },
+    _deleteBy() { const p = new URLSearchParams(); for (const f of this._filters) { if (f.op === 'in') { const arr = Array.isArray(f.val)?f.val:[f.val]; p.append(f.col, 'in.(' + arr.map(x=>String(x)).join(',') + ')'); } else { const v=String(f.val); const prefix=f.op==='neq'?'!':f.op==='gte'?'>=':f.op==='lte'?'<=':f.op==='gt'?'>':f.op==='lt'?'<':''; p.append(f.col, prefix+v); } } return Api.del('/api/db/' + encodeURIComponent(this._table) + '?' + p.toString()); },
     upsert(rows, opts) { this._op = 'upsert'; this._body = Array.isArray(rows) ? rows : [rows]; this._onConflict = opts?.onConflict || null; return this; },
     async then(resolve, reject) {
       try { resolve(await this._exec()); } catch (e) { reject ? reject(e) : resolve({ data: null, error: toError(e) }); }
@@ -51,11 +51,11 @@ function makeQuery(table) {
           for (const f of this._filters) {
             if (f.op === 'in') {
               const arr = Array.isArray(f.val) ? f.val : [f.val];
-              p.set(f.col, 'in.(' + arr.map(x => String(x)).join(',') + ')');
+              p.append(f.col, 'in.(' + arr.map(x => String(x)).join(',') + ')');
             } else {
               const v = String(f.val);
               const prefix = f.op === 'neq' ? '!' : f.op === 'gte' ? '>=' : f.op === 'lte' ? '<=' : f.op === 'gt' ? '>' : f.op === 'lt' ? '<' : '';
-              p.set(f.col, prefix + v);
+              p.append(f.col, prefix + v);
             }
           }
           const qs = p.toString();

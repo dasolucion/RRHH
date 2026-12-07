@@ -144,3 +144,29 @@ Dashboard, Cuadre Admin, Proveedores, Compras Admin, Pagos Proveedores, Entrada 
 
 ## 11) Nota de seguridad de la sesión
 - Relevamiento realizado en sesión existente del usuario (d.mosqueda) en OpenBot Browser; no se extrajeron credenciales. Solo lectura; sin acciones de guardado/borrado/envío.
+
+## Verificación en vivo (pasada 2 — 2026-12-07, sesión d.mosqueda, solo lectura)
+
+Método: navegación directa por cambiar('<seccion>',36,1,'1') desde home.php (una vista por llamada, con recarga a home entre vistas). No se guardó/envió nada.
+
+| Vista / form | Sección (cambiar) | Estado | Hallazgos clave |
+|---|---|---|---|
+| Pedido nuevo | pedidos_new | VERIFICADO EN VIVO | Campos: Buscador, Razon Social (select), Rif, Tipo Tasa (Oficial/Paralelo/Promedio), Tasa Cambio readonly (936.35), Pedido No readonly (autonum), Direccion (textarea), Telefono*, Fecha* readonly DD-MM-YYYY, Vendedor* (select), Observaciones, Tienda (Almacen Ppal/Almacen 2da), facturaok (checkbox), Alerta/Comentario, Dirección Entrega, Cod Grupo alerta readonly. Líneas (x12 visibles): idn_grupo, idn_inventario, pvp, cantidad, iva readonly, total readonly, obsequio checkbox. Totales visibles: "Total Pedido / % IVA / Total". Botones: Regresar a Pedidos / Guardar Pedido. |
+| Factura nueva | acturas_new | VERIFICADO EN VIVO | Campos: Entrega No. origen (select), Rif, Razon Social, Factura No readonly (autonum), No Control, Direccion, Telefono*, Fecha*, Vendedor*, Observaciones, Tasa Cambio (936.3500), Fecha Tasa Cambio, Tienda, impresiondo (checkbox), Comentario (observaciones2), Dirección Entrega. Líneas: descripcionN + p_dctoN (% descuento) (se observaron filas precargadas con descripción); totales muestran BS y $ (ej. BS: 1,214,914.13 / $1,297.50). Botones: Regresar a facturas / Rellenar Factura / Guardar factura. |
+| Cobranza/Recibo nuevo | ecibos_new | VERIFICADO EN VIVO | Campos: Razon Social (select), Rif, Recibo No readonly, Fecha*, Nota No* (select), Total Nota readonly, Total Abono Nota readonly, Saldo Nota readonly, Observaciones, Usuario readonly. Pagos (filas): forma_pagoN (DIFERENCIAL CAMBIARIO, FACEBANK, BANESCO PAN, EFECTIVO, ZELLE, BANCAMIGA, BANESCO, BDV, EFECTIVO BS, MERCANTIL, AJUSTE CXC JESUS URDANETA), referenciaN, tasa_cambioN, abono_notaN/monto, monto_dN readonly. Totales: Monto del Pago / Monto $. Botones: Regresar a Recibos / Guardar. |
+| Nota Crédito nuevo | 
+otacredito_new | VERIFICADO EN VIVO (sección descubierta) | Botón "Crear Nueva Nota de Crédito" en 
+otacredito_view_all abre 
+otacredito_new. Campos del form nuevo: PENDIENTE captura detallada (sesión inestable al encadenar). Lista muestra: Nota Credito, Cliente, Fecha, Referencia, Total Nota Credito, Total Abonos, Saldo Pendiente. |
+| Devolución nuevo | devoluciones_new | PENDIENTE | Sección inferida por patrón; no se pudo abrir estable en esta pasada (SPA). |
+| Vendedor nuevo | endedor_new | PENDIENTE | Sección inferida por patrón; no se pudo abrir estable en esta pasada. |
+| Ajustes | justes_view_all | PENDIENTE | Vista no capturada en esta pasada (SPA inestable al encadenar). |
+| Mov. Inventario | 	ransferencias_view_all | PENDIENTE | Vista no capturada en esta pasada. |
+| Banco nuevo | ancos_view_all (nuevo por confirmar) | PENDIENTE | Vista no capturada en esta pasada. |
+| Almacén nuevo | 	iendas_view_all (nuevo por confirmar) | PENDIENTE | Vista no capturada en esta pasada. |
+| Grupo nuevo | grupo_view_all (nuevo por confirmar) | PENDIENTE | Vista no capturada en esta pasada. |
+| Productos Inactivos | inventario_inac_view_all | PENDIENTE | Vista no capturada en esta pasada. |
+| Users | users | PENDIENTE | Vista no capturada en esta pasada. |
+| Reportes | eportes | PENDIENTE | Vista no capturada en esta pasada. |
+
+Nota: se confirmó que los formularios "nuevo" no son páginas PHP directas (/*_nuevo.php devuelve 404); se cargan por cambiar('<seccion_new>') dentro de home.php.

@@ -200,12 +200,24 @@ async function cargarAsistenciaMes(mes, force = false) {
     const isoFin = fechaLocalISO(fin);
     const habiles = diasHabilesEnRango(ini, fin);
 
-    const { data: registros, error } = await apiClient
-        .from('asistencia_registros')
-        .select('device_user_id, cedula, fecha_hora, tipo')
-        .gte('fecha_hora', isoIni + 'T00:00:00')
-        .lte('fecha_hora', isoFin + 'T23:59:59')
-        .order('fecha_hora', { ascending: true });
+    // Paginado: el API limita a 1000 filas por petición; un mes puede superarlo.
+    let registros = [];
+    let regError = null;
+    const PAGE = 1000;
+    for (let offset = 0; offset < 20000; offset += PAGE) {
+        const { data, error } = await apiClient
+            .from('asistencia_registros')
+            .select('device_user_id, cedula, fecha_hora, tipo')
+            .gte('fecha_hora', isoIni + 'T00:00:00')
+            .lte('fecha_hora', isoFin + 'T23:59:59')
+            .order('fecha_hora', { ascending: true })
+            .range(offset, offset + PAGE - 1);
+        if (error) { regError = error; break; }
+        const chunk = data || [];
+        registros = registros.concat(chunk);
+        if (chunk.length < PAGE) break;
+    }
+    const error = regError;
 
     if (error) {
         console.error('Error leyendo asistencia:', error);
