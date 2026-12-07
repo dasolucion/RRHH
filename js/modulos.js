@@ -4,15 +4,15 @@ const BOCA_ASSETS = {
   flor: 'assets/marca/flor-cafeto-blanco.png',
   marca: 'assets/marca/marca-bocanada-completa.png',
   sello: 'assets/marca/sello-no-es-de-tu-abuela.png',
-  cafeteraA: 'assets/marca/cafetera-limpia-01.png',
+  cafeteraA: 'assets/marca/cafetera-limpia-01-brand.png',
   cafeteraB: 'assets/marca/cafetera-esqueleto-blanca.png',
-  cafeteraC: 'assets/marca/cafetera-voladora-limpia-03.png', // Ventas (preparado)
-  cafeteraD: 'assets/marca/taza-cara-limpia-03.png'
+  cafeteraC: 'assets/marca/cafetera-voladora-limpia-03-brand.png', // Ventas (preparado)
+  cafeteraD: 'assets/marca/taza-cara-limpia-03-brand.png'
 };
 const PRODUCT_MODULES_UI = [
-  { key:'mod_nomina', name:'Nómina', desc:'RRHH, asistencia, nómina, vacaciones y reportes.', icon:'fa-solid fa-users', status:'active', num:'01', art: BOCA_ASSETS.cafeteraA },
-  { key:'mod_ventas', name:'Ventas', desc:'Pedidos, clientes y cobros. (Próximamente)', icon:'fa-solid fa-cash-register', status:'soon', num:'02', art: BOCA_ASSETS.cafeteraC },
-  { key:'mod_produccion', name:'Producción', desc:'Órdenes y control de planta. (Próximamente)', icon:'fa-solid fa-industry', status:'soon', num:'03', art: BOCA_ASSETS.cafeteraD },
+  { key:'mod_ventas', name:'Ventas', desc:'Pedidos, clientes y cobros. (Próximamente)', icon:'fa-solid fa-cash-register', status:'soon', num:'01', art: BOCA_ASSETS.cafeteraC },
+  { key:'mod_produccion', name:'Producción', desc:'Órdenes y control de planta. (Próximamente)', icon:'fa-solid fa-industry', status:'soon', num:'02', art: BOCA_ASSETS.cafeteraD },
+  { key:'mod_nomina', name:'Nómina', desc:'RRHH, asistencia, nómina, vacaciones y reportes.', icon:'fa-solid fa-users', status:'active', num:'03', art: BOCA_ASSETS.cafeteraA },
 ];
 
 function moduloEstado(key){

@@ -496,7 +496,10 @@ function renderLogoEmpresa() {
         : 'logo-original.png');
     if (logoImg) logoImg.src = src;
     if (dashLogo) dashLogo.src = src;
-    if (loginLogo) loginLogo.src = src;
+    const loginSrc = logo || (String(typeof APP_ID !== 'undefined' && APP_ID) === 'record'
+        ? src
+        : 'assets/marca/logo-circular-brand.png');
+    if (loginLogo) loginLogo.src = loginSrc;
     aplicarFaviconEmpresa(src);
     if (nombreEl) nombreEl.innerText = (appState && appState.parametros && appState.parametros.nombre_empresa) || (emp && emp.nombre) || '';
     if (rifEl) rifEl.innerText = (appState && appState.parametros && appState.parametros.rif_empresa) || (emp && emp.rif) || '';
