@@ -493,7 +493,7 @@ function renderLogoEmpresa() {
         || '';
     const src = logo || (String(typeof APP_ID !== 'undefined' && APP_ID) === 'record'
         ? 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>')
-        : 'assets/marca/marca-bocanada-completa.png');
+        : 'logo-original.png');
     if (logoImg) logoImg.src = src;
     if (dashLogo) dashLogo.src = src;
     if (loginLogo) loginLogo.src = src;

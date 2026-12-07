@@ -12,7 +12,7 @@ const BOCA_ASSETS = {
 const PRODUCT_MODULES_UI = [
   { key:'mod_nomina', name:'Nómina', desc:'RRHH, asistencia, nómina, vacaciones y reportes.', icon:'fa-solid fa-users', status:'active', num:'01', art: BOCA_ASSETS.cafeteraA },
   { key:'mod_ventas', name:'Ventas', desc:'Pedidos, clientes y cobros. (Próximamente)', icon:'fa-solid fa-cash-register', status:'soon', num:'02', art: BOCA_ASSETS.cafeteraC },
-  { key:'mod_produccion', name:'Producción', desc:'Órdenes y control de planta. (Próximamente)', icon:'fa-solid fa-industry', status:'soon', num:'03', art: null },
+  { key:'mod_produccion', name:'Producción', desc:'Órdenes y control de planta. (Próximamente)', icon:'fa-solid fa-industry', status:'soon', num:'03', art: BOCA_ASSETS.cafeteraD },
 ];
 
 function moduloEstado(key){
