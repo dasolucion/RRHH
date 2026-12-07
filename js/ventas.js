@@ -1,4 +1,4 @@
-﻿/* js/ventas.js - Etapa 1: Catálogos Clientes y Productos (Ventas) */
+/* js/ventas.js - Etapa 1: Catálogos Clientes y Productos (Ventas) */
 window.appState = window.appState || {};
 appState.ventasClientes = appState.ventasClientes || [];
 appState.ventasProductos = appState.ventasProductos || [];
