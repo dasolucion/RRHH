@@ -37,3 +37,41 @@ Pendientes / Riesgos
   - R2 expiración: NO aplicar a expedientes/PII; riesgo de pérdida documental.
 - Legado `state.js` (`supabase_url/supabase_anon_key`): persistido; refactor mayor con riesgo de romper datos locales/config.
 - No exponer PII/credenciales; no modificar datos de personal sin instrucción.
+
+========================================================================
+PORTEO V1 - NUEVO ORDEN APROBADO (2026-12-08)
+========================================================================
+Cambio de orden pedido por el usuario (Dani). Regla principal: NO migrar datos
+al módulo nuevo hasta que TODOS los módulos estén construidos, probados y
+aprobados. La migración de datos queda POSPUESTA y requiere OK explícito del
+usuario para arrancar.
+
+Secuencia acordada:
+  P1 Cerrar lo que falta del módulo en curso (Ventas):
+     - P1a Etapa 2b: Facturas y Cobros (PENDIENTE)
+     - P1b Notas de Crédito y Devoluciones (PENDIENTE)
+     - P1c Reportes de Ventas (PENDIENTE)
+  P2 Incorporar los módulos restantes del porteo uno por uno, con el patrón
+     de cada etapa (migración aditiva -> API -> UI -> QA -> commit/verificación).
+  P3 Ronda de pruebas de funcionamiento, utilidad y flujo módulo por módulo,
+     comparando contra el sistema actual (app.bocanadacafe.com, solo lectura).
+  P4 Solo con el OK general del usuario: arrancar el stage de migración de datos.
+
+Restricciones vigentes (no cambian):
+- Solo rama bocanada-v1 (Pages Preview). NO tocar producción ni rama update.
+- D1 bocanada-db compartida: cambios SOLO aditivos; sin ALTER/UPDATE/DELETE
+  sobre tablas existentes de otros módulos ni datos reales sin OK.
+- Un autor por archivo. No publicar, contactar a terceros ni compartir PII fuera
+  del chat autorizado.
+- Los QA usan filas marcadas PRUEBA-ELIMINAR y se limpian al final.
+
+Preguntas ABIERTAS para el stage de migración (no resolver ahora):
+  1) ¿Qué dato se migra primero: clientes históricos u operaciones (pedidos,
+     entregas, facturas, cobros)?
+  2) ¿Los datos llegan resueltos (totales, impuestos, saldos ya calculados) o
+     hay que recalcularlos al importar? Regla de cálculo trazable a definir.
+
+Estado actual de Ventas (para continuidad):
+- Etapa 1 catálogos + datos maestros + borrado con permiso: listo.
+- Etapa 2a Pedidos y Notas de Entrega: listo (commits 8139dfe/f092fe9/5cc8ac8).
+- Próximo paso: P1a Facturas y Cobros, solo cuando Dani lo autorice.
