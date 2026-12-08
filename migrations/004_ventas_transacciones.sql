@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS ventas_entregas (
   tienda_id TEXT,
   fecha TEXT NOT NULL,
   tasa_cambio REAL DEFAULT 0,
+  monto REAL NOT NULL DEFAULT 0,
   direccion_entrega TEXT,
   observacion TEXT,
   facturaok INTEGER NOT NULL DEFAULT 0,
