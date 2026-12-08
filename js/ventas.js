@@ -40,10 +40,9 @@ function renderVentasMaestro(k) {
   const cfg = VENTAS_MAESTROS[k];
   const tbody = gId(cfg.tbody); if (!tbody) return;
   const rows = (appState.ventasMaestros[k] || []).filter(r => String(r.estado||'Activo') === 'Activo');
-  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-500">Sin ${cfg.label}s.</td></tr>`; return; }
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="3" class="p-3 text-center text-slate-500">Sin ${cfg.label}s.</td></tr>`; return; }
   const puedeEditar = _ventasPuede('editar');
   tbody.innerHTML = rows.map(r => `<tr class="hover:bg-slate-800/40">
-    <td class="p-2.5 font-mono text-slate-500 text-[10px] truncate">${esc(String(r.id).slice(0,8))}</td>
     <td class="p-2.5 text-white">${esc(r.nombre||'')}</td>
     <td class="p-2.5 text-slate-400 text-[10px]">${esc(r.estado||'Activo')}</td>
     <td class="p-2.5 text-right whitespace-nowrap">${puedeEditar ? `<button onclick="renombrarVentasMaestro('${k}','${r.id}')" class="text-sky-400 mr-2" title="Renombrar"><i class="fa-solid fa-pen"></i></button><button onclick="desactivarVentasMaestro('${k}','${r.id}')" class="text-amber-400 mr-2" title="Desactivar"><i class="fa-solid fa-power-off"></i></button>` : ''}<button onclick="confirmarBorrarVentasMaestro('${k}','${r.id}','${esc(r.nombre||'')}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td>
