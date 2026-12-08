@@ -130,7 +130,9 @@ const MAESTRO_USO = {
 // Documentos con dependencias: no se borran físicamente, se anulan (cambio de status).
 const DOC_USO = {
   ventas_pedidos: [['ventas_pedido_items','pedido_id'], ['ventas_entregas','pedido_id']],
-  ventas_entregas: [['ventas_entrega_items','entrega_id']]
+  ventas_entregas: [['ventas_entrega_items','entrega_id'], ['ventas_facturas','entrega_id']],
+  ventas_facturas: [['ventas_factura_items','factura_id'], ['ventas_cobros','factura_id']],
+  ventas_cobros: [['ventas_cobro_items','cobro_id']]
 };
 async function maestroEnUso(env, table, nombre) {
   const checks = MAESTRO_USO[table] || [];

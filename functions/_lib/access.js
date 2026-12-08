@@ -14,7 +14,8 @@ const RRHH_TABLES = new Set([
 const VENTAS_TABLES = new Set([
   'ventas_clientes','ventas_productos','ventas_secuencias',
   'ventas_categorias','ventas_grupos','ventas_tipos_cliente',
-  'ventas_pedidos','ventas_pedido_items','ventas_entregas','ventas_entrega_items'
+  'ventas_pedidos','ventas_pedido_items','ventas_entregas','ventas_entrega_items',
+  'ventas_facturas','ventas_factura_items','ventas_cobros','ventas_cobro_items'
 ]);
 
 export function moduleForTable(table) {

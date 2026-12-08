@@ -14,7 +14,9 @@ export const ALLOWED_TABLES = new Set([
   // Ventas (datos maestros - mejora etapa 1)
   'ventas_categorias','ventas_grupos','ventas_tipos_cliente',
   // Ventas (transacciones - etapa 2a)
-  'ventas_pedidos','ventas_pedido_items','ventas_entregas','ventas_entrega_items'
+  'ventas_pedidos','ventas_pedido_items','ventas_entregas','ventas_entrega_items',
+  // Ventas (facturación - etapa 2b)
+  'ventas_facturas','ventas_factura_items','ventas_cobros','ventas_cobro_items'
 ]);
 
 // Columnas que nunca se devuelven por la API (lectura).
@@ -44,7 +46,8 @@ export const TEXT_ID_TABLES = new Set([
   'expediente_documentos','firmas_recibos','justificativos_faltas','prestamos_abonos',
   'prestamos_anticipos','roles_permisos','tokens_portal_empleado',
   'ventas_clientes','ventas_productos','ventas_categorias','ventas_grupos','ventas_tipos_cliente',
-  'ventas_pedidos','ventas_pedido_items','ventas_entregas','ventas_entrega_items'
+  'ventas_pedidos','ventas_pedido_items','ventas_entregas','ventas_entrega_items',
+  'ventas_facturas','ventas_factura_items','ventas_cobros','ventas_cobro_items'
 ]);
 
 // Tablas con token de acceso que debe existir siempre.
@@ -58,10 +61,10 @@ export const CREATED_AT_TABLES = new Set([
   'firmas_recibos','expediente_documentos','prenomina_borrador','prestamos_abonos',
   'prestamos_anticipos',
   'ventas_clientes','ventas_productos','ventas_categorias','ventas_grupos','ventas_tipos_cliente',
-  'ventas_pedidos','ventas_entregas'
+  'ventas_pedidos','ventas_entregas','ventas_facturas','ventas_cobros'
 ]);
 
-export const UPDATED_AT_TABLES = new Set(['parametros_config', 'tasas_mensuales', 'prenomina_borrador', 'ventas_clientes', 'ventas_productos', 'ventas_secuencias', 'ventas_categorias', 'ventas_grupos', 'ventas_tipos_cliente', 'ventas_pedidos', 'ventas_entregas']);
+export const UPDATED_AT_TABLES = new Set(['parametros_config', 'tasas_mensuales', 'prenomina_borrador', 'ventas_clientes', 'ventas_productos', 'ventas_secuencias', 'ventas_categorias', 'ventas_grupos', 'ventas_tipos_cliente', 'ventas_pedidos', 'ventas_entregas', 'ventas_facturas', 'ventas_cobros']);
 
 // Claves de conflicto por defecto para upsert sin id.
 export const UPSERT_KEYS = {
