@@ -384,6 +384,8 @@ async function ejecutarBorrarVenta() {
   showToast(`${p.tipo} ${p.codigo} eliminado`);
   if (p.maestro) { await cargarVentasMaestros(); return; }
   if (p.tabla === 'ventas_productos') await cargarVentasProductos();
+  else if (p.tabla === 'ventas_pedidos') await cargarVentasPedidos();
+  else if (p.tabla === 'ventas_entregas') await cargarVentasEntregas();
   else await cargarVentasClientes();
 }
 
@@ -405,3 +407,396 @@ window.abrirModalVentaProducto = abrirModalVentaProducto;
 window.editarVentaProducto = editarVentaProducto;
 window.guardarVentaProducto = guardarVentaProducto;
 window.toggleVentaProducto = toggleVentaProducto;
+
+/* =====================================================================
+   ETAPA 2a — Pedidos y Notas de Entrega
+   Decisiones simples (para revisar con el usuario):
+   - Pedido/Nota = número entero secuencial (usa ventas_secuencias).
+   - Estado Pedido: Pendiente / Entregado / Anulado. Entrega: Activa / Recibida / Anulada.
+   - Precio de línea según tipo_precio del cliente; si no hay, retail.
+   - "Anular" cambia el estado; el borrado físico sigue pidiendo permiso BORRAR.
+   ===================================================================== */
+appState.ventasPedidos = appState.ventasPedidos || [];
+appState.ventasEntregas = appState.ventasEntregas || [];
+let _vpLineas = [];
+let _veLineas = [];
+
+async function _ventasSiguienteNumero(tipo) {
+  // Secuencia central; si falla, cae al máximo existente para no romper la numeración.
+  const { data } = await apiClient.from('ventas_secuencias').select('*').eq('empresa_id', 'default').eq('tipo', tipo).limit(1);
+  const fila = (data || [])[0];
+  if (fila) {
+    const next = Number(fila.ultimo_num || 0) + 1;
+    await apiClient.from('ventas_secuencias').update({ ultimo_num: next, updated_at: new Date().toISOString() }).eq('empresa_id', 'default').eq('tipo', tipo);
+    return next;
+  }
+  const tabla = tipo === 'pedido' ? 'ventas_pedidos' : 'ventas_entregas';
+  const { data: docs } = await apiClient.from(tabla).select('numero').order('numero', { ascending: false }).limit(1);
+  return (Number(docs?.[0]?.numero || 0)) + 1;
+}
+
+function _vpCliente() {
+  const id = gId('vp-cliente')?.value;
+  return (appState.ventasClientes || []).find(c => String(c.id) === String(id));
+}
+function _precioParaCliente(p) {
+  const c = _vpCliente();
+  const tp = String(c?.tipo_precio || '').toLowerCase();
+  if (tp.includes('distrib')) return Number(p.precio_distribuidor || 0);
+  if (tp.includes('mayor')) return Number(p.precio_mayor || 0);
+  if (tp.includes('emple')) return Number(p.precio_empleado || 0);
+  return Number(p.precio_retail || 0);
+}
+
+async function cargarVentasPedidos() {
+  if (!_ventasPuede('ver')) return;
+  const { data, error } = await apiClient.from('ventas_pedidos').select('*').order('numero', { ascending: false }).limit(500);
+  if (error) { console.warn('ventas_pedidos:', error); return showToast('No se pudieron cargar pedidos', 'error'); }
+  appState.ventasPedidos = data || [];
+  renderVentasPedidos();
+}
+
+function renderVentasPedidos() {
+  const tbody = gId('ventas-pedidos-body'); if (!tbody) return;
+  const q = (gId('vp-buscar')?.value || '').toLowerCase().trim();
+  const estado = gId('vp-filtro-estado')?.value || '';
+  const mes = gId('vp-filtro-mes')?.value || '';
+  const nombreCliente = id => (appState.ventasClientes || []).find(c => String(c.id) === String(id))?.razon_social || '—';
+  const rifCliente = id => (appState.ventasClientes || []).find(c => String(c.id) === String(id))?.rif || '';
+  const rows = (appState.ventasPedidos || []).filter(p => {
+    if (estado && String(p.status) !== estado) return false;
+    if (mes && String(p.fecha || '').slice(0, 7) !== mes) return false;
+    if (!q) return true;
+    return [p.numero, nombreCliente(p.cliente_id), rifCliente(p.cliente_id), p.comentarios].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-500">Sin pedidos.</td></tr>'; return; }
+  const puedeEditar = _ventasPuede('editar');
+  tbody.innerHTML = rows.map(p => {
+    const st = String(p.status || 'Pendiente');
+    const badge = `<span class="px-2 py-0.5 rounded text-[10px] ${st === 'Entregado' ? 'bg-emerald-900/40 text-emerald-300' : st === 'Anulado' ? 'bg-rose-900/40 text-rose-300' : 'bg-amber-900/40 text-amber-300'}">${esc(st)}</span>`;
+    const pendiente = Number(p.total || 0) - _entregadoDePedido(p.id);
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="p-3 font-mono text-white">#${esc(p.numero)}</td>
+      <td class="p-3">${esc(p.fecha || '')}</td>
+      <td class="p-3">${esc(nombreCliente(p.cliente_id))}</td>
+      <td class="p-3 text-slate-400">${esc(p.vendedor_id || '—')}</td>
+      <td class="p-3 text-right text-white">$${Number(p.total || 0).toFixed(2)} <span class="text-[9px] text-slate-500">pend. $${pendiente.toFixed(2)}</span></td>
+      <td class="p-3">${badge}</td>
+      <td class="p-3 text-right whitespace-nowrap">
+        ${puedeEditar && st === 'Pendiente' ? `<button onclick="abrirModalVentaEntrega('${p.id}')" class="text-emerald-400 hover:text-emerald-300 mr-2" title="Generar nota de entrega"><i class="fa-solid fa-truck-arrow-right"></i></button>` : ''}
+        ${puedeEditar && st !== 'Anulado' ? `<button onclick="anularVentaPedido('${p.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Anular"><i class="fa-solid fa-ban"></i></button>` : ''}
+        ${_ventasPuede('borrar') ? `<button onclick="confirmarBorrarVentaPedido('${p.id}','${esc(String(p.numero))}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : (puedeEditar ? '' : '<span class="text-slate-600">—</span>')}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function _entregadoDePedido(pedidoId) {
+  return (appState.ventasEntregas || [])
+    .filter(e => String(e.pedido_id) === String(pedidoId) && String(e.status) !== 'Anulada')
+    .reduce((s, e) => s + Number(e.monto || 0), 0);
+}
+
+async function cargarVentasEntregas() {
+  if (!_ventasPuede('ver')) return;
+  const { data, error } = await apiClient.from('ventas_entregas').select('*').order('numero', { ascending: false }).limit(500);
+  if (error) { console.warn('ventas_entregas:', error); return showToast('No se pudieron cargar entregas', 'error'); }
+  appState.ventasEntregas = data || [];
+  renderVentasEntregas();
+}
+
+function renderVentasEntregas() {
+  const tbody = gId('ventas-entregas-body'); if (!tbody) return;
+  const q = (gId('ve-buscar')?.value || '').toLowerCase().trim();
+  const estado = gId('ve-filtro-estado')?.value || '';
+  const mes = gId('ve-filtro-mes')?.value || '';
+  const nombreCliente = id => (appState.ventasClientes || []).find(c => String(c.id) === String(id))?.razon_social || '—';
+  const numPedido = id => (appState.ventasPedidos || []).find(p => String(p.id) === String(id))?.numero || '—';
+  const rows = (appState.ventasEntregas || []).filter(e => {
+    if (estado && String(e.status) !== estado) return false;
+    if (mes && String(e.fecha || '').slice(0, 7) !== mes) return false;
+    if (!q) return true;
+    return [e.numero, numPedido(e.pedido_id), nombreCliente(e.cliente_id)].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-500">Sin entregas.</td></tr>'; return; }
+  const puedeEditar = _ventasPuede('editar');
+  tbody.innerHTML = rows.map(e => {
+    const st = String(e.status || 'Activa');
+    const badge = `<span class="px-2 py-0.5 rounded text-[10px] ${st === 'Recibida' ? 'bg-emerald-900/40 text-emerald-300' : st === 'Anulada' ? 'bg-rose-900/40 text-rose-300' : 'bg-sky-900/40 text-sky-300'}">${esc(st)}</span>`;
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="p-3 font-mono text-white">#${esc(e.numero)}</td>
+      <td class="p-3">#${esc(numPedido(e.pedido_id))}</td>
+      <td class="p-3">${esc(nombreCliente(e.cliente_id))}</td>
+      <td class="p-3">${esc(e.fecha || '')}</td>
+      <td class="p-3 text-right text-white">$${Number(e.monto || 0).toFixed(2)}</td>
+      <td class="p-3">${badge} ${e.recibida ? '<span class="text-[9px] text-emerald-400 ml-1">Recibido</span>' : ''}</td>
+      <td class="p-3 text-right whitespace-nowrap">
+        ${puedeEditar && st !== 'Anulada' ? `<button onclick="marcarRecibidaVentaEntrega('${e.id}')" class="text-emerald-400 hover:text-emerald-300 mr-2" title="Marcar recibida"><i class="fa-solid fa-check"></i></button><button onclick="anularVentaEntrega('${e.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Anular"><i class="fa-solid fa-ban"></i></button>` : ''}
+        ${_ventasPuede('borrar') ? `<button onclick="confirmarBorrarVentaEntrega('${e.id}','${esc(String(e.numero))}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : (puedeEditar ? '' : '<span class="text-slate-600">—</span>')}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------------- Pedido: formulario ---------------- */
+function _vpLlenarSelects() {
+  const sc = gId('vp-cliente');
+  if (sc) sc.innerHTML = '<option value="">Seleccione cliente</option>' + (appState.ventasClientes || []).filter(c => String(c.status || 'Activo') === 'Activo').map(c => `<option value="${esc(c.id)}">${esc(c.razon_social)} ${esc(c.rif || '')}</option>`).join('');
+  const sv = gId('vp-vendedor');
+  if (sv) sv.innerHTML = '<option value="">—</option>' + (appState.ventasClientes || []).map(c => c.vendedor_id).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+}
+
+async function abrirModalVentaPedido() {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso para crear pedidos', 'error');
+  if (!gId('vp-cliente')?.options.length || gId('vp-cliente')?.options.length === 1) {
+    if (typeof cargarVentasClientes === 'function') await cargarVentasClientes();
+    if (typeof cargarVentasProductos === 'function') await cargarVentasProductos();
+  }
+  _vpLlenarSelects();
+  gId('vp-fecha').value = new Date().toISOString().slice(0, 10);
+  gId('vp-comentarios').value = '';
+  gId('vp-direccion-entrega').value = '';
+  gId('vp-tasa').value = '0';
+  gId('vp-numero').innerText = '...';
+  _vpLineas = [];
+  _vpRenderLineas();
+  openModal('modal-venta-pedido');
+  const num = await _ventasSiguienteNumero('pedido');
+  gId('vp-numero').innerText = '#' + num;
+  gId('vp-numero').dataset.numero = num;
+}
+
+function _vpClienteCambio() {
+  const c = _vpCliente();
+  if (c) {
+    gId('vp-direccion-entrega').value = c.direccion_entrega || c.direccion || '';
+    gId('vp-vendedor').value = c.vendedor_id || '';
+  }
+  _vpLineas.forEach(l => {
+    const p = (appState.ventasProductos || []).find(x => String(x.id) === String(l.producto_id));
+    if (p) l.pvp = _precioParaCliente(p);
+  });
+  _vpRenderLineas();
+}
+
+function _vpAgregarLinea() {
+  _vpLineas.push({ producto_id: '', descripcion: '', cantidad: 1, pvp: 0, p_dcto: 0, iva_pct: 16, iva_tipo: 'G', iva: 0, total_linea: 0, obsequio: 0 });
+  _vpRenderLineas();
+}
+function _vpRenderLineas() {
+  const tb = gId('vp-lineas'); if (!tb) return;
+  const opts = '<option value="">Seleccione producto</option>' + (appState.ventasProductos || []).filter(p => String(p.status || 'Activo') === 'Activo').map(p => `<option value="${esc(p.id)}">${esc(p.codigo)} ${esc(p.descripcion)}</option>`).join('');
+  tb.innerHTML = _vpLineas.map((l, i) => `<tr>
+    <td class="p-1"><select onchange="_vpLineaProducto(${i},this.value)" class="bg-slate-800 border border-slate-700 rounded px-1 py-1 text-[11px] text-white w-48">${opts}</select></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.cantidad}" onchange="_vpLineaCalc(${i},'cantidad',this.value)" class="w-16 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.pvp}" onchange="_vpLineaCalc(${i},'pvp',this.value)" class="w-20 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.p_dcto}" onchange="_vpLineaCalc(${i},'p_dcto',this.value)" class="w-14 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.iva_pct}" onchange="_vpLineaCalc(${i},'iva_pct',this.value)" class="w-14 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1 text-right text-white" id="vp-lt-${i}">$${Number(l.total_linea || 0).toFixed(2)}</td>
+    <td class="p-1 text-center"><input type="checkbox" ${l.obsequio ? 'checked' : ''} onchange="_vpLineaCalc(${i},'obsequio',this.checked?1:0)" class="accent-sky-500"></td>
+    <td class="p-1"><button onclick="_vpQuitarLinea(${i})" class="text-rose-400" title="Quitar"><i class="fa-solid fa-xmark"></i></button></td>
+  </tr>`).join('');
+  gId('vp-total').innerText = '$' + _vpLineas.reduce((s, l) => s + Number(l.total_linea || 0), 0).toFixed(2);
+}
+function _vpLineaProducto(i, id) {
+  const p = (appState.ventasProductos || []).find(x => String(x.id) === String(id));
+  const l = _vpLineas[i];
+  l.producto_id = id;
+  l.descripcion = p?.descripcion || '';
+  l.pvp = p ? _precioParaCliente(p) : 0;
+  l.iva_tipo = p?.iva_tipo || 'G';
+  l.iva_pct = Number(p?.iva_pct || 16);
+  _vpCalcLinea(i); _vpRenderLineas();
+}
+function _vpLineaCalc(i, campo, val) {
+  _vpLineas[i][campo] = (campo === 'cantidad' || campo === 'pvp' || campo === 'p_dcto' || campo === 'iva_pct') ? Number(val || 0) : val;
+  _vpCalcLinea(i);
+  const cell = gId('vp-lt-' + i); if (cell) cell.innerText = '$' + Number(_vpLineas[i].total_linea || 0).toFixed(2);
+  gId('vp-total').innerText = '$' + _vpLineas.reduce((s, l) => s + Number(l.total_linea || 0), 0).toFixed(2);
+}
+function _vpCalcLinea(i) {
+  const l = _vpLineas[i];
+  const base = Number(l.cantidad || 0) * Number(l.pvp || 0) * (1 - Number(l.p_dcto || 0) / 100);
+  l.iva = String(l.iva_tipo).toUpperCase() === 'E' ? 0 : base * Number(l.iva_pct || 0) / 100;
+  l.total_linea = l.obsequio ? 0 : base + l.iva;
+}
+function _vpQuitarLinea(i) { _vpLineas.splice(i, 1); _vpRenderLineas(); }
+
+async function guardarVentaPedido() {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso', 'error');
+  const cliente_id = gId('vp-cliente').value;
+  if (!cliente_id) return showToast('Seleccione el cliente', 'error');
+  if (!gId('vp-fecha').value) return showToast('Seleccione la fecha', 'error');
+  if (!_vpLineas.length) return showToast('Agregue al menos una línea', 'error');
+  const id = 'vp-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const total = _vpLineas.reduce((s, l) => s + Number(l.total_linea || 0), 0);
+  const { error } = await apiClient.from('ventas_pedidos').insert([{
+    id, empresa_id: 'default', numero: Number(gId('vp-numero').dataset.numero || 0), fecha: gId('vp-fecha').value,
+    cliente_id, vendedor_id: gId('vp-vendedor').value || null, tienda_id: gId('vp-tienda').value || null,
+    tipo_tasa: gId('vp-tipo-tasa').value, tasa_cambio: Number(gId('vp-tasa').value || 0),
+    status: 'Pendiente', total, comentarios: gId('vp-comentarios').value, direccion_entrega: gId('vp-direccion-entrega').value,
+    facturaok: 0, created_at: new Date().toISOString(), created_by: appState.usuarioActual?.nombre || null
+  }]);
+  if (error) return showToast('No se pudo guardar: ' + (error.message || error), 'error');
+  for (const l of _vpLineas) {
+    await apiClient.from('ventas_pedido_items').insert([{ id: 'vpi-' + Date.now() + '-' + Math.floor(Math.random() * 10000), pedido_id: id, ...l }]);
+  }
+  showToast('Pedido guardado');
+  closeModal('modal-venta-pedido');
+  await cargarVentasPedidos();
+}
+
+async function anularVentaPedido(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso', 'error');
+  if (!confirm('¿Anular este pedido? Queda marcado como Anulado, no se borra.')) return;
+  const { error } = await apiClient.from('ventas_pedidos').update({ status: 'Anulado', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('No se pudo anular: ' + (error.message || error), 'error');
+  showToast('Pedido anulado');
+  await cargarVentasPedidos();
+}
+
+/* ---------------- Entrega: formulario ---------------- */
+function _veLlenarSelects() {
+  const sp = gId('ve-pedido');
+  if (sp) sp.innerHTML = '<option value="">Seleccione pedido</option>' + (appState.ventasPedidos || []).filter(p => String(p.status) === 'Pendiente').map(p => {
+    const cli = (appState.ventasClientes || []).find(c => String(c.id) === String(p.cliente_id));
+    return `<option value="${esc(p.id)}">#${esc(p.numero)} - ${esc(cli?.razon_social || 'Cliente')}</option>`;
+  }).join('');
+  const sv = gId('ve-vendedor');
+  if (sv) sv.innerHTML = '<option value="">—</option>' + (appState.ventasClientes || []).map(c => c.vendedor_id).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+}
+
+async function abrirModalVentaEntrega(pedidoId) {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso para crear entregas', 'error');
+  if (!gId('ve-pedido')?.options.length || gId('ve-pedido')?.options.length === 1) {
+    await cargarVentasPedidos(); await cargarVentasClientes(); await cargarVentasProductos();
+  }
+  _veLlenarSelects();
+  gId('ve-fecha').value = new Date().toISOString().slice(0, 10);
+  gId('ve-observacion').value = '';
+  gId('ve-tasa').value = '0';
+  gId('ve-numero').innerText = '...';
+  _veLineas = [];
+  _veRenderLineas();
+  openModal('modal-venta-entrega');
+  const num = await _ventasSiguienteNumero('entrega');
+  gId('ve-numero').innerText = '#' + num;
+  gId('ve-numero').dataset.numero = num;
+  if (pedidoId) { gId('ve-pedido').value = pedidoId; await _vePedidoCambio(); }
+}
+
+async function _vePedidoCambio() {
+  const p = (appState.ventasPedidos || []).find(x => String(x.id) === String(gId('ve-pedido').value));
+  if (!p) return;
+  const cli = (appState.ventasClientes || []).find(c => String(c.id) === String(p.cliente_id));
+  gId('ve-direccion-entrega').value = p.direccion_entrega || cli?.direccion_entrega || '';
+  gId('ve-tasa').value = String(p.tasa_cambio || 0);
+  gId('ve-vendedor').value = p.vendedor_id || '';
+  gId('ve-tienda').value = p.tienda_id || '';
+  const items = await apiClient.from('ventas_pedido_items').select('*').eq('pedido_id', p.id).limit(500);
+  _veLineas = (items.data || []).map(it => ({
+    pedido_item_id: it.id, producto_id: it.producto_id, descripcion: it.descripcion || '',
+    pvp: Number(it.pvp || 0), cantidad_pedido: Number(it.cantidad || 0), cantidad_entrega: 0,
+    p_dcto: Number(it.p_dcto || 0), iva_tipo: it.iva_tipo || 'G', iva_pct: Number(it.iva_pct || 16),
+    iva: 0, total: 0, obsequio: Number(it.obsequio || 0)
+  }));
+  _veRenderLineas();
+}
+
+function _veRellenar() {
+  _veLineas.forEach(l => { l.cantidad_entrega = l.cantidad_pedido; _veCalcLinea(l); });
+  _veRenderLineas();
+}
+function _veCalcLinea(l) {
+  const base = Number(l.cantidad_entrega || 0) * Number(l.pvp || 0) * (1 - Number(l.p_dcto || 0) / 100);
+  l.iva = String(l.iva_tipo).toUpperCase() === 'E' ? 0 : base * Number(l.iva_pct || 0) / 100;
+  l.total = l.obsequio ? 0 : base + l.iva;
+}
+function _veRenderLineas() {
+  const tb = gId('ve-lineas'); if (!tb) return;
+  tb.innerHTML = _veLineas.map((l, i) => `<tr>
+    <td class="p-1">${esc(l.descripcion || l.producto_id || '')}</td>
+    <td class="p-1 text-right">${Number(l.cantidad_pedido || 0)}</td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.cantidad_entrega}" onchange="_veLineaCant(${i},this.value)" class="w-20 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1 text-right">$${Number(l.pvp || 0).toFixed(2)}</td>
+    <td class="p-1 text-right text-white" id="ve-lt-${i}">$${Number(l.total || 0).toFixed(2)}</td>
+  </tr>`).join('');
+  gId('ve-total').innerText = '$' + _veLineas.reduce((s, l) => s + Number(l.total || 0), 0).toFixed(2);
+}
+function _veLineaCant(i, val) {
+  _veLineas[i].cantidad_entrega = Number(val || 0);
+  _veCalcLinea(_veLineas[i]);
+  const cell = gId('ve-lt-' + i); if (cell) cell.innerText = '$' + Number(_veLineas[i].total || 0).toFixed(2);
+  gId('ve-total').innerText = '$' + _veLineas.reduce((s, l) => s + Number(l.total || 0), 0).toFixed(2);
+}
+
+// Entregas parciales: permite entregar menos de lo pedido, nunca más.
+async function guardarVentaEntrega() {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso', 'error');
+  const pedido = (appState.ventasPedidos || []).find(x => String(x.id) === String(gId('ve-pedido').value));
+  if (!pedido) return showToast('Seleccione el pedido de origen', 'error');
+  if (!_veLineas.some(l => Number(l.cantidad_entrega) > 0)) return showToast('Indique cantidades a entregar', 'error');
+  for (const l of _veLineas) {
+    if (Number(l.cantidad_entrega) > Number(l.cantidad_pedido)) return showToast('No puede entregar más de lo pedido', 'error');
+  }
+  const id = 've-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const monto = _veLineas.reduce((s, l) => s + Number(l.total || 0), 0);
+  const { error } = await apiClient.from('ventas_entregas').insert([{
+    id, empresa_id: 'default', numero: Number(gId('ve-numero').dataset.numero || 0), pedido_id: pedido.id,
+    cliente_id: pedido.cliente_id, vendedor_id: gId('ve-vendedor').value || null, tienda_id: gId('ve-tienda').value || null,
+    fecha: gId('ve-fecha').value, tasa_cambio: Number(gId('ve-tasa').value || 0),
+    direccion_entrega: gId('ve-direccion-entrega').value, observacion: gId('ve-observacion').value,
+    facturaok: 0, status: 'Activa', recibida: 0, monto,
+    created_at: new Date().toISOString(), created_by: appState.usuarioActual?.nombre || null
+  }]);
+  if (error) return showToast('No se pudo guardar: ' + (error.message || error), 'error');
+  for (const l of _veLineas.filter(l => Number(l.cantidad_entrega) > 0)) {
+    await apiClient.from('ventas_entrega_items').insert([{ id: 'vei-' + Date.now() + '-' + Math.floor(Math.random() * 10000), entrega_id: id, ...l }]);
+  }
+  showToast('Nota de entrega guardada');
+  closeModal('modal-venta-entrega');
+  await cargarVentasEntregas();
+  await cargarVentasPedidos();
+}
+
+async function marcarRecibidaVentaEntrega(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso', 'error');
+  const { error } = await apiClient.from('ventas_entregas').update({ recibida: 1, status: 'Recibida', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('No se pudo marcar: ' + (error.message || error), 'error');
+  showToast('Entrega marcada como recibida');
+  await cargarVentasEntregas();
+}
+
+async function anularVentaEntrega(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso', 'error');
+  if (!confirm('¿Anular esta nota de entrega? Queda marcada como Anulada, no se borra.')) return;
+  const { error } = await apiClient.from('ventas_entregas').update({ status: 'Anulada', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('No se pudo anular: ' + (error.message || error), 'error');
+  showToast('Entrega anulada');
+  await cargarVentasEntregas();
+}
+
+function confirmarBorrarVentaPedido(id, numero) { confirmarBorrarVenta('ventas_pedidos', id, '#' + numero, 'pedido'); }
+function confirmarBorrarVentaEntrega(id, numero) { confirmarBorrarVenta('ventas_entregas', id, '#' + numero, 'nota de entrega'); }
+
+window.cargarVentasPedidos = cargarVentasPedidos;
+window.renderVentasPedidos = renderVentasPedidos;
+window.abrirModalVentaPedido = abrirModalVentaPedido;
+window.guardarVentaPedido = guardarVentaPedido;
+window.anularVentaPedido = anularVentaPedido;
+window.confirmarBorrarVentaPedido = confirmarBorrarVentaPedido;
+window.cargarVentasEntregas = cargarVentasEntregas;
+window.renderVentasEntregas = renderVentasEntregas;
+window.abrirModalVentaEntrega = abrirModalVentaEntrega;
+window.guardarVentaEntrega = guardarVentaEntrega;
+window.marcarRecibidaVentaEntrega = marcarRecibidaVentaEntrega;
+window.anularVentaEntrega = anularVentaEntrega;
+window.confirmarBorrarVentaEntrega = confirmarBorrarVentaEntrega;
+window._vpClienteCambio = _vpClienteCambio;
+window._vpAgregarLinea = _vpAgregarLinea;
+window._vpLineaProducto = _vpLineaProducto;
+window._vpLineaCalc = _vpLineaCalc;
+window._vpQuitarLinea = _vpQuitarLinea;
+window._vePedidoCambio = _vePedidoCambio;
+window._veRellenar = _veRellenar;
+window._veLineaCant = _veLineaCant;

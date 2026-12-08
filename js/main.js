@@ -78,7 +78,7 @@ async function switchTab(tab) {
     const modulosConsultaPermitidos = ['historico', 'vacaciones-historico', 'utilidades-historico', 'antiguedad-historico', 'liquidaciones-historico', 'impuestos'];
 
     // Tabs de Ventas: acceso por módulo de producto mod_ventas
-    if (tab === 'ventas-clientes' || tab === 'ventas-productos') {
+    if (tab === 'ventas-clientes' || tab === 'ventas-productos' || tab === 'ventas-parametros' || tab === 'ventas-pedidos' || tab === 'ventas-entregas') {
         const mods = (usr && usr.modulos) || appState.modulos || {};
         const mv = mods.mod_ventas;
         const puedeVentas = (mv && mv.ver) || (usr?.rol === 'master' || usr?.rol === 'administrador');
@@ -149,6 +149,13 @@ async function switchTab(tab) {
         if (typeof cargarVentasProductos === 'function') await cargarVentasProductos();
     } else if (tab === 'ventas-parametros') {
         if (typeof cargarVentasMaestros === 'function') await cargarVentasMaestros();
+    } else if (tab === 'ventas-pedidos') {
+        if (typeof cargarVentasClientes === 'function') await cargarVentasClientes();
+        if (typeof cargarVentasProductos === 'function') await cargarVentasProductos();
+        if (typeof cargarVentasPedidos === 'function') await cargarVentasPedidos();
+    } else if (tab === 'ventas-entregas') {
+        if (typeof cargarVentasPedidos === 'function') await cargarVentasPedidos();
+        if (typeof cargarVentasEntregas === 'function') await cargarVentasEntregas();
     }
 
     if (tab === 'vacaciones' || tab === 'antiguedad' || tab === 'liquidaciones' || tab === 'salarios') {

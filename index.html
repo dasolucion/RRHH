@@ -282,6 +282,8 @@
                     <button id="nav-ventas-clientes" onclick="switchTab('ventas-clientes')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-address-book w-5 text-center"></i><span>Clientes</span></button>
                     <button id="nav-ventas-productos" onclick="switchTab('ventas-productos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i><span>Productos</span></button>
                     <button id="nav-ventas-parametros" onclick="switchTab('ventas-parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center"></i><span>Parámetros</span></button>
+                    <button id="nav-ventas-pedidos" onclick="switchTab('ventas-pedidos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-clipboard-list w-5 text-center"></i><span>Pedidos</span></button>
+                    <button id="nav-ventas-entregas" onclick="switchTab('ventas-entregas')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-truck-arrow-right w-5 text-center"></i><span>Entregas</span></button>
                     <div class="pt-2 my-1 border-t border-slate-800"></div>
                     <button onclick="volverASelectorModulos()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left w-5 text-center"></i><span>Volver a módulos</span></button>
                   </div>
@@ -676,6 +678,119 @@
         <button onclick="crearVentasMaestro('tipos')" class="bg-sky-600 text-white text-xs px-3 py-2 rounded-lg font-bold"><i class="fa-solid fa-plus"></i></button>
       </div>
       <table class="w-full table-fixed text-left text-xs text-slate-300"><thead class="text-slate-500 text-[10px] uppercase"><tr><th class="p-2 w-auto">Nombre</th><th class="p-2 w-20">Estado</th><th class="p-2 w-28 text-right">Acciones</th></tr></thead><tbody id="ventas-tipo-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VENTAS (Etapa 2a: Pedidos y Entregas) ==================== -->
+<div id="tab-ventas-pedidos-content" class="tab-content hidden space-y-6">
+  <div class="flex justify-between items-start flex-wrap gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-clipboard-list text-sky-400 mr-2"></i>Pedidos</h2>
+      <p class="text-sm text-slate-400">Pedidos de venta. Numeración automática. Un pedido puede tener varias entregas parciales.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap items-end">
+      <input id="vp-buscar" oninput="renderVentasPedidos()" placeholder="Buscar por número, cliente o RIF..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
+      <select id="vp-filtro-estado" onchange="renderVentasPedidos()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <option value="">Todos los estados</option><option value="Pendiente">Pendientes</option><option value="Entregado">Entregados</option><option value="Anulado">Anulados</option>
+      </select>
+      <input id="vp-filtro-mes" type="month" onchange="renderVentasPedidos()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+      <button onclick="abrirModalVentaPedido()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nuevo pedido</button>
+    </div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-300">
+        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider">
+          <tr><th class="p-3">Pedido No.</th><th class="p-3">Fecha</th><th class="p-3">Cliente</th><th class="p-3">Vendedor</th><th class="p-3 text-right">Total</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr>
+        </thead>
+        <tbody id="ventas-pedidos-body" class="divide-y divide-slate-800/70">
+          <tr><td colspan="7" class="p-4 text-center text-slate-500">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tab-ventas-entregas-content" class="tab-content hidden space-y-6">
+  <div class="flex justify-between items-start flex-wrap gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-truck-arrow-right text-sky-400 mr-2"></i>Notas de Entrega</h2>
+      <p class="text-sm text-slate-400">Entregas parciales de pedidos. Se generan desde un pedido.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap items-end">
+      <input id="ve-buscar" oninput="renderVentasEntregas()" placeholder="Buscar por número, pedido o cliente..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
+      <select id="ve-filtro-estado" onchange="renderVentasEntregas()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <option value="">Todos los estados</option><option value="Activa">Activas</option><option value="Recibida">Recibidas</option><option value="Anulada">Anuladas</option>
+      </select>
+      <input id="ve-filtro-mes" type="month" onchange="renderVentasEntregas()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+    </div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-300">
+        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider">
+          <tr><th class="p-3">Nota</th><th class="p-3">Pedido No.</th><th class="p-3">Cliente</th><th class="p-3">Fecha</th><th class="p-3 text-right">Monto</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr>
+        </thead>
+        <tbody id="ventas-entregas-body" class="divide-y divide-slate-800/70">
+          <tr><td colspan="7" class="p-4 text-center text-slate-500">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PEDIDO NUEVO -->
+<div id="modal-venta-pedido" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-4xl p-5 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-start mb-4">
+      <div><h3 class="text-lg font-bold text-white"><i class="fa-solid fa-clipboard-list text-sky-400 mr-2"></i>Nuevo pedido</h3><p class="text-xs text-slate-400">Pedido No. <span id="vp-numero" class="font-mono text-white">—</span></p></div>
+      <button onclick="closeModal('modal-venta-pedido')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Cliente *</span><select id="vp-cliente" onchange="_vpClienteCambio()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">Seleccione cliente</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Fecha *</span><input id="vp-fecha" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Vendedor</span><select id="vp-vendedor" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">—</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tienda / Almacén</span><input id="vp-tienda" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none" placeholder="Almacen Ppal"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tipo de tasa</span><select id="vp-tipo-tasa" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option>Oficial</option><option>Promedio</option><option>Paralelo</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tasa cambio</span><input id="vp-tasa" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block md:col-span-3"><span class="text-[10px] uppercase text-slate-500">Dirección de entrega</span><input id="vp-direccion-entrega" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block md:col-span-3"><span class="text-[10px] uppercase text-slate-500">Comentarios</span><textarea id="vp-comentarios" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></textarea></label>
+    </div>
+    <div class="mb-3">
+      <div class="flex justify-between items-center mb-2"><h4 class="text-xs font-bold text-white uppercase">Líneas del pedido</h4><button onclick="_vpAgregarLinea()" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded"><i class="fa-solid fa-plus mr-1"></i>Agregar línea</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-[11px] text-slate-300"><thead class="text-slate-500 uppercase text-[9px]"><tr><th class="p-1 text-left">Producto</th><th class="p-1 text-right">Cant.</th><th class="p-1 text-right">PVP</th><th class="p-1 text-right">Dcto %</th><th class="p-1 text-right">IVA %</th><th class="p-1 text-right">Total</th><th class="p-1 text-center">Obseq.</th><th></th></tr></thead><tbody id="vp-lineas"></tbody></table></div>
+    </div>
+    <div class="flex justify-between items-center border-t border-slate-700 pt-3">
+      <div class="text-sm text-white">Total pedido: <span id="vp-total" class="font-bold text-sky-400">$0.00</span></div>
+      <div class="flex gap-2"><button onclick="closeModal('modal-venta-pedido')" class="px-3 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button><button onclick="guardarVentaPedido()" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar pedido</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ENTREGA NUEVA -->
+<div id="modal-venta-entrega" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-4xl p-5 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-start mb-4">
+      <div><h3 class="text-lg font-bold text-white"><i class="fa-solid fa-truck-arrow-right text-sky-400 mr-2"></i>Nueva nota de entrega</h3><p class="text-xs text-slate-400">Nota No. <span id="ve-numero" class="font-mono text-white">—</span></p></div>
+      <button onclick="closeModal('modal-venta-entrega')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+      <label class="block md:col-span-2"><span class="text-[10px] uppercase text-slate-500">Pedido de origen *</span><select id="ve-pedido" onchange="_vePedidoCambio()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">Seleccione pedido</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Fecha *</span><input id="ve-fecha" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Vendedor</span><select id="ve-vendedor" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">—</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tienda / Almacén</span><input id="ve-tienda" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none" placeholder="Almacen Ppal"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tasa cambio</span><input id="ve-tasa" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block md:col-span-3"><span class="text-[10px] uppercase text-slate-500">Dirección de entrega</span><input id="ve-direccion-entrega" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block md:col-span-3"><span class="text-[10px] uppercase text-slate-500">Observación</span><textarea id="ve-observacion" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></textarea></label>
+    </div>
+    <div class="mb-3">
+      <div class="flex justify-between items-center mb-2"><h4 class="text-xs font-bold text-white uppercase">Líneas a entregar</h4><button onclick="_veRellenar()" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded"><i class="fa-solid fa-rotate mr-1"></i>Rellenar entrega</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-[11px] text-slate-300"><thead class="text-slate-500 uppercase text-[9px]"><tr><th class="p-1 text-left">Producto</th><th class="p-1 text-right">Pedido</th><th class="p-1 text-right">Entregar</th><th class="p-1 text-right">PVP</th><th class="p-1 text-right">Total</th></tr></thead><tbody id="ve-lineas"></tbody></table></div>
+    </div>
+    <div class="flex justify-between items-center border-t border-slate-700 pt-3">
+      <div class="text-sm text-white">Monto: <span id="ve-total" class="font-bold text-sky-400">$0.00</span></div>
+      <div class="flex gap-2"><button onclick="closeModal('modal-venta-entrega')" class="px-3 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button><button onclick="guardarVentaEntrega()" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar entrega</button></div>
     </div>
   </div>
 </div>

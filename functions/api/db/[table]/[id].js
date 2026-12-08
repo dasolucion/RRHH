@@ -127,6 +127,11 @@ const MAESTRO_USO = {
   ventas_grupos: [['ventas_productos','grupo_id']],
   ventas_tipos_cliente: [['ventas_clientes','tipo_cliente']]
 };
+// Documentos con dependencias: no se borran físicamente, se anulan (cambio de status).
+const DOC_USO = {
+  ventas_pedidos: [['ventas_pedido_items','pedido_id'], ['ventas_entregas','pedido_id']],
+  ventas_entregas: [['ventas_entrega_items','entrega_id']]
+};
 async function maestroEnUso(env, table, nombre) {
   const checks = MAESTRO_USO[table] || [];
   for (const [tabla, col] of checks) {
@@ -147,6 +152,14 @@ export async function onRequestDelete(context) {
     if (!access.ok) return error(access.reason || 'No autorizado', 403);
   }
   if (NO_PHYSICAL_DELETE.has(table)) return error('Borrado físico no permitido; use desactivación', 403);
+  if (DOC_USO[table]) {
+    let n = 0;
+    for (const [tabla, col] of DOC_USO[table]) {
+      const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM "${tabla}" WHERE "${col}" = ?`).bind(id).first();
+      if (row && row.n > 0) n += row.n;
+    }
+    if (n > 0) return error(`En uso por ${n} registro(s); anule el documento en vez de borrarlo`, 409);
+  }
   if (MAESTRO_USO[table]) {
     const fila = await env.DB.prepare(`SELECT nombre FROM "${table}" WHERE "id" = ?`).bind(id).first();
     if (!fila) return error('No encontrado', 404);
