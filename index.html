@@ -281,6 +281,7 @@
                   <div id="nav-block-ventas" class="hidden space-y-1">
                     <button id="nav-ventas-clientes" onclick="switchTab('ventas-clientes')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-address-book w-5 text-center"></i><span>Clientes</span></button>
                     <button id="nav-ventas-productos" onclick="switchTab('ventas-productos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i><span>Productos</span></button>
+                    <button id="nav-ventas-parametros" onclick="switchTab('ventas-parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center"></i><span>Parámetros</span></button>
                     <div class="pt-2 my-1 border-t border-slate-800"></div>
                     <button onclick="volverASelectorModulos()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left w-5 text-center"></i><span>Volver a módulos</span></button>
                   </div>
@@ -646,6 +647,53 @@
   </div>
 </div>
 
+<div id="tab-ventas-parametros-content" class="tab-content hidden space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-sliders text-sky-400 mr-2"></i>Parámetros de Ventas</h2>
+    <p class="text-sm text-slate-400">Opciones de catálogos. Se pueden crear, renombrar y desactivar. Borrar físico requiere permiso BORRAR de este módulo.</p>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <h3 class="text-sm font-bold text-white mb-3"><i class="fa-solid fa-layer-group text-sky-400 mr-1"></i>Categorías de producto</h3>
+      <div class="flex gap-2 mb-3">
+        <input id="ventas-cat-nuevo" placeholder="Nueva categoría..." class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <button onclick="crearVentasMaestro('categorias')" class="bg-sky-600 text-white text-xs px-3 py-2 rounded-lg font-bold"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <table class="w-full text-left text-xs text-slate-300"><thead class="text-slate-500 text-[10px] uppercase"><tr><th class="p-2">Nombre</th><th class="p-2"></th></tr></thead><tbody id="ventas-cat-body"></tbody></table>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <h3 class="text-sm font-bold text-white mb-3"><i class="fa-solid fa-object-group text-sky-400 mr-1"></i>Grupos de producto</h3>
+      <div class="flex gap-2 mb-3">
+        <input id="ventas-grupo-nuevo" placeholder="Nuevo grupo..." class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <button onclick="crearVentasMaestro('grupos')" class="bg-sky-600 text-white text-xs px-3 py-2 rounded-lg font-bold"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <table class="w-full text-left text-xs text-slate-300"><thead class="text-slate-500 text-[10px] uppercase"><tr><th class="p-2">Nombre</th><th class="p-2"></th></tr></thead><tbody id="ventas-grupo-body"></tbody></table>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <h3 class="text-sm font-bold text-white mb-3"><i class="fa-solid fa-users text-sky-400 mr-1"></i>Tipos de cliente</h3>
+      <div class="flex gap-2 mb-3">
+        <input id="ventas-tipo-nuevo" placeholder="Nuevo tipo..." class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <button onclick="crearVentasMaestro('tipos')" class="bg-sky-600 text-white text-xs px-3 py-2 rounded-lg font-bold"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <table class="w-full text-left text-xs text-slate-300"><thead class="text-slate-500 text-[10px] uppercase"><tr><th class="p-2">Nombre</th><th class="p-2"></th></tr></thead><tbody id="ventas-tipo-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR BORRADO FISICO VENTAS -->
+<div id="modal-ventas-borrar" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-rose-900 rounded-xl shadow-2xl w-full max-w-sm p-5">
+    <h3 class="text-lg font-bold text-rose-300 mb-2"><i class="fa-solid fa-trash mr-2"></i>Eliminar registro</h3>
+    <p class="text-sm text-slate-300 mb-1">¿Eliminar definitivamente el <span id="ventas-borrar-tipo" class="font-bold"></span>?</p>
+    <p class="text-xs font-mono text-white bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 mb-4" id="ventas-borrar-codigo"></p>
+    <p class="text-[11px] text-rose-300 mb-4">Esta acción no se puede deshacer.</p>
+    <div class="flex justify-end gap-2">
+      <button onclick="closeModal('modal-ventas-borrar')" class="px-4 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button>
+      <button onclick="ejecutarBorrarVenta()" class="px-4 py-2 text-xs rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">Eliminar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL CLIENTE VENTAS -->
 <div id="modal-venta-cliente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -663,7 +711,7 @@
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Teléfono</label><input id="vc-telefono" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
         <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Dirección</label><input id="vc-direccion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Email</label><input id="vc-email" type="email" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo cliente</label><input id="vc-tipo" list="vc-tipo-list" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ej. MAYORISTA"><datalist id="vc-tipo-list"><option>ANAQUEL</option><option>CONSIGNACION</option><option>EMPLEADO</option><option>EVENTO</option><option>FOOD SERVICE</option><option>JURIDICO</option><option>MAYORISTA</option><option>PARTICULAR</option><option>RETAIL</option></datalist></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo cliente</label><select id="vc-tipo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="">Seleccione tipo</option></select></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo precio</label><select id="vc-tipo-precio" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="Distribuidor">Distribuidor</option><option value="Mayor">Mayor</option><option value="Retail">Retail</option><option value="Empleado">Empleado</option></select></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Estado</label><select id="vc-status" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Crédito (días)</label><input id="vc-credito-dias" type="number" min="0" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
@@ -690,8 +738,8 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Código *</label><input id="vp-codigo" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
         <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Descripción *</label><input id="vp-descripcion" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Categoría</label><input id="vp-categoria" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Grupo</label><input id="vp-grupo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Categoría</label><select id="vp-categoria" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="">Seleccione categoría</option></select></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Grupo</label><select id="vp-grupo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="">Seleccione grupo</option></select></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Presentación</label><input id="vp-presentacion" type="number" step="0.001" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">IVA</label><select id="vp-iva-tipo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="G">G (Gravado)</option><option value="E">E (Exento)</option></select></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">IVA %</label><input id="vp-iva-pct" type="number" step="0.01" value="16" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>

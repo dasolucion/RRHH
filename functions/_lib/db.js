@@ -10,7 +10,9 @@ export const ALLOWED_TABLES = new Set([
   'parametros_config','tokens_portal_empleado','firmas_recibos','roles_permisos',
   'expediente_documentos','prenomina_borrador','prestamos_abonos','prestamos_anticipos',
   // Ventas (catálogos base - etapa 1)
-  'ventas_clientes','ventas_productos','ventas_secuencias'
+  'ventas_clientes','ventas_productos','ventas_secuencias',
+  // Ventas (datos maestros - mejora etapa 1)
+  'ventas_categorias','ventas_grupos','ventas_tipos_cliente'
 ]);
 
 // Columnas que nunca se devuelven por la API (lectura).
@@ -39,7 +41,7 @@ export function isPortal(session) {
 export const TEXT_ID_TABLES = new Set([
   'expediente_documentos','firmas_recibos','justificativos_faltas','prestamos_abonos',
   'prestamos_anticipos','roles_permisos','tokens_portal_empleado',
-  'ventas_clientes','ventas_productos'
+  'ventas_clientes','ventas_productos','ventas_categorias','ventas_grupos','ventas_tipos_cliente'
 ]);
 
 // Tablas con token de acceso que debe existir siempre.
@@ -52,10 +54,10 @@ export const CREATED_AT_TABLES = new Set([
   'antiguedad','justificativos_faltas','solicitudes_ari','tokens_portal_empleado',
   'firmas_recibos','expediente_documentos','prenomina_borrador','prestamos_abonos',
   'prestamos_anticipos',
-  'ventas_clientes','ventas_productos'
+  'ventas_clientes','ventas_productos','ventas_categorias','ventas_grupos','ventas_tipos_cliente'
 ]);
 
-export const UPDATED_AT_TABLES = new Set(['parametros_config', 'tasas_mensuales', 'prenomina_borrador', 'ventas_clientes', 'ventas_productos', 'ventas_secuencias']);
+export const UPDATED_AT_TABLES = new Set(['parametros_config', 'tasas_mensuales', 'prenomina_borrador', 'ventas_clientes', 'ventas_productos', 'ventas_secuencias', 'ventas_categorias', 'ventas_grupos', 'ventas_tipos_cliente']);
 
 // Claves de conflicto por defecto para upsert sin id.
 export const UPSERT_KEYS = {

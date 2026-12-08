@@ -142,9 +142,13 @@ async function switchTab(tab) {
     } else if (tab === 'liquidaciones-historico') {
         renderHistoricoPrestaciones();
     } else if (tab === 'ventas-clientes') {
+        if (typeof cargarVentasMaestros === 'function') await cargarVentasMaestros();
         if (typeof cargarVentasClientes === 'function') await cargarVentasClientes();
     } else if (tab === 'ventas-productos') {
+        if (typeof cargarVentasMaestros === 'function') await cargarVentasMaestros();
         if (typeof cargarVentasProductos === 'function') await cargarVentasProductos();
+    } else if (tab === 'ventas-parametros') {
+        if (typeof cargarVentasMaestros === 'function') await cargarVentasMaestros();
     }
 
     if (tab === 'vacaciones' || tab === 'antiguedad' || tab === 'liquidaciones' || tab === 'salarios') {

@@ -7,16 +7,117 @@ function _ventasPuede(accion) {
   const mods = (appState.usuarioActual && appState.usuarioActual.modulos) || appState.modulos || {};
   const m = mods.mod_ventas;
   if (!m) {
-    // fallback por rol
     const rol = appState.usuarioActual?.rol;
     if (rol === 'master' || rol === 'administrador') return accion === 'ver' || accion === 'crear' || accion === 'editar';
     return false;
   }
   if (accion === 'ver') return !!m.ver;
   if (accion === 'crear' || accion === 'editar') return !!m.escribir;
-  if (accion === 'borrar') return false;
+  if (accion === 'borrar') return !!m.borrar; // NO encendido por default
   return false;
 }
+
+/* ---------------- Datos maestros ---------------- */
+const VENTAS_MAESTROS = {
+  categorias: { tabla: 'ventas_categorias', tbody: 'ventas-cat-body', input: 'ventas-cat-nuevo', label: 'categoría' },
+  grupos:     { tabla: 'ventas_grupos', tbody: 'ventas-grupo-body', input: 'ventas-grupo-nuevo', label: 'grupo' },
+  tipos:      { tabla: 'ventas_tipos_cliente', tbody: 'ventas-tipo-body', input: 'ventas-tipo-nuevo', label: 'tipo de cliente' }
+};
+appState.ventasMaestros = appState.ventasMaestros || { categorias: [], grupos: [], tipos: [] };
+
+async function cargarVentasMaestros() {
+  if (!_ventasPuede('ver')) return;
+  for (const [k, cfg] of Object.entries(VENTAS_MAESTROS)) {
+    const { data, error } = await apiClient.from(cfg.tabla).select('*').order('nombre', { ascending: true }).limit(500);
+    if (error) { console.warn(cfg.tabla, error); continue; }
+    appState.ventasMaestros[k] = data || [];
+    renderVentasMaestro(k);
+  }
+  _poblarSelectsMaestros();
+}
+
+function renderVentasMaestro(k) {
+  const cfg = VENTAS_MAESTROS[k];
+  const tbody = gId(cfg.tbody); if (!tbody) return;
+  const rows = (appState.ventasMaestros[k] || []).filter(r => String(r.estado||'Activo') === 'Activo');
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-500">Sin ${cfg.label}s.</td></tr>`; return; }
+  const puedeEditar = _ventasPuede('editar');
+  tbody.innerHTML = rows.map(r => `<tr class="hover:bg-slate-800/40">
+    <td class="p-2.5 font-mono text-slate-500 text-[10px]">${esc(String(r.id).slice(0,14))}</td>
+    <td class="p-2.5 text-white">${esc(r.nombre||'')}</td>
+    <td class="p-2.5 text-slate-400 text-[10px]">${esc(r.estado||'Activo')}</td>
+    <td class="p-2.5 text-right">${puedeEditar ? `<button onclick="renombrarVentasMaestro('${k}','${r.id}')" class="text-sky-400 mr-2" title="Renombrar"><i class="fa-solid fa-pen"></i></button><button onclick="desactivarVentasMaestro('${k}','${r.id}')" class="text-amber-400" title="Desactivar"><i class="fa-solid fa-power-off"></i></button>` : '<span class="text-slate-600">—</span>'}</td>
+  </tr>`).join('');
+}
+
+async function crearVentasMaestro(k) {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso para crear', 'error');
+  const input = gId(VENTAS_MAESTROS[k].input);
+  const nombre = (input?.value || '').trim();
+  if (!nombre) return showToast('Escriba el nombre', 'error');
+  const { error } = await apiClient.from(VENTAS_MAESTROS[k].tabla).insert([{ id: 'usr-' + Date.now() + '-' + Math.floor(Math.random()*1000), nombre, estado: 'Activo' }]);
+  if (error) return showToast('Error: ' + (error.message||error), 'error');
+  input.value = '';
+  showToast(`${VENTAS_MAESTROS[k].label} creado`);
+  await cargarVentasMaestros();
+}
+
+async function renombrarVentasMaestro(k, id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso para editar', 'error');
+  const item = (appState.ventasMaestros[k]||[]).find(x => String(x.id) === String(id));
+  const nombre = prompt('Nuevo nombre:', item?.nombre || '');
+  if (!nombre || !nombre.trim()) return;
+  const { error } = await apiClient.from(VENTAS_MAESTROS[k].tabla).update({ nombre: nombre.trim() }).eq('id', id);
+  if (error) return showToast('Error: ' + (error.message||error), 'error');
+  showToast('Actualizado');
+  await cargarVentasMaestros();
+}
+
+async function desactivarVentasMaestro(k, id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso', 'error');
+  const { error } = await apiClient.from(VENTAS_MAESTROS[k].tabla).update({ estado: 'Inactivo' }).eq('id', id);
+  if (error) return showToast('Error: ' + (error.message||error), 'error');
+  showToast('Desactivado');
+  await cargarVentasMaestros();
+}
+
+function _poblarSelectsMaestros() {
+  const llenar = (id, lista, placeholder) => {
+    const sel = gId(id); if (!sel) return;
+    const actual = sel.value;
+    sel.innerHTML = `<option value="">${placeholder}</option>` + (lista||[]).filter(r => String(r.estado||'Activo')==='Activo').map(r => `<option value="${esc(r.nombre)}">${esc(r.nombre)}</option>`).join('');
+    if ([...sel.options].some(o => o.value === actual)) sel.value = actual;
+  };
+  llenar('vp-categoria', appState.ventasMaestros.categorias, 'Seleccione categoría');
+  llenar('vp-grupo', appState.ventasMaestros.grupos, 'Seleccione grupo');
+  llenar('vc-tipo', appState.ventasMaestros.tipos, 'Seleccione tipo');
+  const dl = gId('vc-tipo-list');
+  if (dl) dl.innerHTML = (appState.ventasMaestros.tipos||[]).map(r => `<option value="${esc(r.nombre)}">`).join('');
+}
+
+function _enUso(tablas) {
+  // devuelve cuántos registros activos usan un valor
+  return tablas;
+}
+
+async function contarUsoMaestro(k, nombre) {
+  const checks = {
+    categorias: [['ventas_productos','categoria',nombre]],
+    grupos: [['ventas_productos','grupo_id',nombre]],
+    tipos: [['ventas_clientes','tipo_cliente',nombre]]
+  }[k] || [];
+  let total = 0;
+  for (const [tabla, col, val] of checks) {
+    const { data, error } = await apiClient.from(tabla).select('id').eq(col, val).limit(1000);
+    if (!error && data) total += data.length;
+  }
+  return total;
+}
+
+window.crearVentasMaestro = crearVentasMaestro;
+window.renombrarVentasMaestro = renombrarVentasMaestro;
+window.desactivarVentasMaestro = desactivarVentasMaestro;
+window.cargarVentasMaestros = cargarVentasMaestros;
 
 async function cargarVentasClientes() {
   if (!_ventasPuede('ver')) return;
@@ -46,7 +147,7 @@ function renderVentasClientes() {
       <td class="p-3 text-slate-400">${esc(c.tipo_cliente||'')}</td>
       <td class="p-3 text-slate-400">${esc(c.vendedor_id||'')}</td>
       <td class="p-3">${badge}</td>
-      <td class="p-3 text-right">${puedeEditar ? `<button onclick="editarVentaCliente('${c.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button><button onclick="toggleVentaCliente('${c.id}')" class="text-amber-400 hover:text-amber-300" title="Activar/Desactivar"><i class="fa-solid fa-power-off"></i></button>` : '<span class="text-slate-600">—</span>'}</td>
+      <td class="p-3 text-right">${puedeEditar ? `<button onclick="editarVentaCliente('${c.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button><button onclick="toggleVentaCliente('${c.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Activar/Desactivar"><i class="fa-solid fa-power-off"></i></button>` : ''}${_ventasPuede('borrar') ? `<button onclick="confirmarBorrarVentaCliente('${c.id}','${esc(c.cod_cliente||'')}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : (puedeEditar?'':'<span class="text-slate-600">—</span>')}</td>
     </tr>`;
   }).join('');
 }
@@ -171,7 +272,7 @@ function renderVentasProductos() {
       <td class="p-3 text-right font-mono">${n(p.precio_mayor)}</td>
       <td class="p-3 text-right font-mono">${n(p.precio_retail)}</td>
       <td class="p-3">${badge}</td>
-      <td class="p-3 text-right">${puedeEditar ? `<button onclick="editarVentaProducto('${p.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button><button onclick="toggleVentaProducto('${p.id}')" class="text-amber-400 hover:text-amber-300" title="Activar/Desactivar"><i class="fa-solid fa-power-off"></i></button>` : '<span class="text-slate-600">—</span>'}</td>
+      <td class="p-3 text-right">${puedeEditar ? `<button onclick="editarVentaProducto('${p.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button><button onclick="toggleVentaProducto('${p.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Activar/Desactivar"><i class="fa-solid fa-power-off"></i></button>` : ''}${_ventasPuede('borrar') ? `<button onclick="confirmarBorrarVentaProducto('${p.id}','${esc(p.codigo||'')}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : (puedeEditar?'':'<span class="text-slate-600">—</span>')}</td>
     </tr>`;
   }).join('');
 }
@@ -249,6 +350,37 @@ async function toggleVentaProducto(id) {
   showToast(`Producto ${nuevo.toLowerCase()}`);
   await cargarVentasProductos();
 }
+
+/* ---------------- Borrado físico (requiere permiso BORRAR explícito) ---------------- */
+let _ventasBorrarPendiente = null;
+
+function confirmarBorrarVenta(tabla, id, codigo, tipo) {
+  if (!_ventasPuede('borrar')) return showToast('Su rol no tiene permiso BORRAR en Ventas', 'error');
+  _ventasBorrarPendiente = { tabla, id, codigo, tipo };
+  gId('ventas-borrar-codigo').innerText = codigo;
+  gId('ventas-borrar-tipo').innerText = tipo;
+  openModal('modal-ventas-borrar');
+}
+
+function confirmarBorrarVentaCliente(id, codigo) { confirmarBorrarVenta('ventas_clientes', id, codigo, 'cliente'); }
+function confirmarBorrarVentaProducto(id, codigo) { confirmarBorrarVenta('ventas_productos', id, codigo, 'producto'); }
+
+async function ejecutarBorrarVenta() {
+  if (!_ventasBorrarPendiente) return;
+  const p = _ventasBorrarPendiente;
+  const { error } = await apiClient.from(p.tabla).delete().eq('id', p.id);
+  _ventasBorrarPendiente = null;
+  closeModal('modal-ventas-borrar');
+  if (error) return showToast('No se pudo eliminar: ' + (error.message||error), 'error');
+  showToast(`${p.tipo} ${p.codigo} eliminado`);
+  if (p.tabla === 'ventas_productos') await cargarVentasProductos();
+  else await cargarVentasClientes();
+}
+
+window.confirmarBorrarVentaCliente = confirmarBorrarVentaCliente;
+window.confirmarBorrarVentaProducto = confirmarBorrarVentaProducto;
+window.ejecutarBorrarVenta = ejecutarBorrarVenta;
+window.contarUsoMaestro = contarUsoMaestro;
 
 window.cargarVentasClientes = cargarVentasClientes;
 window.renderVentasClientes = renderVentasClientes;

@@ -12,7 +12,8 @@ const RRHH_TABLES = new Set([
 ]);
 
 const VENTAS_TABLES = new Set([
-  'ventas_clientes','ventas_productos','ventas_secuencias'
+  'ventas_clientes','ventas_productos','ventas_secuencias',
+  'ventas_categorias','ventas_grupos','ventas_tipos_cliente'
 ]);
 
 export function moduleForTable(table) {
@@ -72,9 +73,20 @@ export async function getEffectiveModules(env, user) {
     const eff = explicit || defaultForRole(rol, m.key); // sin fila => default compatibilidad por rol (nomina); filas expl?citas ganan
     const ver = rowAllows(eff, 'read');
     const escribir = rowAllows(eff, 'write');
-    out[m.key] = { ver, escribir, status: m.status, source: explicit ? (userRow ? 'user' : 'role') : 'default' };
+    const borrar = ver && Number(eff.puede_borrar) === 1;
+    out[m.key] = { ver, escribir, borrar, status: m.status, source: explicit ? (userRow ? 'user' : 'role') : 'default' };
   }
   return out;
+}
+
+export async function canDeleteTable(env, session, table) {
+  if (!session || session.kind === 'portal') return { ok:false, reason:'No autenticado' };
+  const mod = moduleForTable(table);
+  if (!mod) return { ok:true };
+  const mods = await getEffectiveModules(env, { id: session.sub ?? session.id, rol: session.rol });
+  const perm = mods[mod];
+  if (!perm || !perm.borrar) return { ok:false, reason:'Sin permiso de borrado en el módulo' };
+  return { ok:true };
 }
 
 export async function canAccessTable(env, session, table, mode) {

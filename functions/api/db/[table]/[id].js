@@ -2,7 +2,7 @@ import { error, ok } from '../../../_lib/response.js';
 import { ALLOWED_TABLES, canWrite, SENSITIVE_COLUMNS, UPDATED_AT_TABLES } from '../../../_lib/db.js';
 import { filterFields, isPortal, portalWriteScope } from '../../../_lib/portal.js';
 import { hashPassword } from '../../../_lib/crypto.js';
-import { canAccessTable } from '../../../_lib/access.js';
+import { canAccessTable, canDeleteTable } from '../../../_lib/access.js';
 
 function isIdent(name) { return /^[a-zA-Z0-9_]+$/.test(name); }
 
@@ -116,7 +116,9 @@ export async function onRequestPatch(context) {
   return ok({ data: stripSensitive(table, res) });
 }
 
-const NO_PHYSICAL_DELETE = new Set(['ventas_clientes','ventas_productos','ventas_secuencias']);
+// Borrado físico permitido solo si el rol tiene BORRAR explícito en mod_ventas.
+// Los datos maestros tampoco se borran físicamente: se desactivan.
+const NO_PHYSICAL_DELETE = new Set(['ventas_secuencias','ventas_categorias','ventas_grupos','ventas_tipos_cliente']);
 
 export async function onRequestDelete(context) {
   const { env, params, data } = context;
@@ -125,7 +127,7 @@ export async function onRequestDelete(context) {
   if (!env.DB) return error('DB binding no configurado', 500);
   if (isPortal(data.session) || !canWrite(data.session, table)) return error('No autorizado', 403);
   if (!isPortal(data.session)) {
-    const access = await canAccessTable(env, data.session, table, 'write');
+    const access = await canDeleteTable(env, data.session, table);
     if (!access.ok) return error(access.reason || 'No autorizado', 403);
   }
   if (NO_PHYSICAL_DELETE.has(table)) return error('Borrado físico no permitido; use desactivación', 403);
