@@ -284,6 +284,8 @@
                     <button id="nav-ventas-parametros" onclick="switchTab('ventas-parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center"></i><span>Parámetros</span></button>
                     <button id="nav-ventas-pedidos" onclick="switchTab('ventas-pedidos')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-clipboard-list w-5 text-center"></i><span>Pedidos</span></button>
                     <button id="nav-ventas-entregas" onclick="switchTab('ventas-entregas')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-truck-arrow-right w-5 text-center"></i><span>Entregas</span></button>
+                    <button id="nav-ventas-facturas" onclick="switchTab('ventas-facturas')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i><span>Facturas</span></button>
+                    <button id="nav-ventas-cobros" onclick="switchTab('ventas-cobros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-hand-holding-dollar w-5 text-center"></i><span>Cobros</span></button>
                     <div class="pt-2 my-1 border-t border-slate-800"></div>
                     <button onclick="volverASelectorModulos()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left w-5 text-center"></i><span>Volver a módulos</span></button>
                   </div>
@@ -736,6 +738,117 @@
           <tr><td colspan="7" class="p-4 text-center text-slate-500">Cargando...</td></tr>
         </tbody>
       </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VENTAS (Etapa 2b: Facturas y Cobros) ==================== -->
+<div id="tab-ventas-facturas-content" class="tab-content hidden space-y-6">
+  <div class="flex justify-between items-start flex-wrap gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-file-invoice-dollar text-sky-400 mr-2"></i>Facturas</h2>
+      <p class="text-sm text-slate-400">Facturas desde una entrega o manuales. Abonos y saldo se calculan con los cobros.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap items-end">
+      <input id="vf-buscar" oninput="renderVentasFacturas()" placeholder="Buscar por número, control o cliente..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
+      <select id="vf-filtro-estado" onchange="renderVentasFacturas()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <option value="">Todos los estados</option><option value="Activa">Activas</option><option value="Pagada">Pagadas</option><option value="Anulada">Anuladas</option>
+      </select>
+      <input id="vf-filtro-mes" type="month" onchange="renderVentasFacturas()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+      <button onclick="abrirModalVentaFactura()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nueva factura</button>
+    </div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-300">
+        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider">
+          <tr><th class="p-3">Factura No.</th><th class="p-3">No Control</th><th class="p-3">Entrega</th><th class="p-3">Cliente</th><th class="p-3">Fecha</th><th class="p-3 text-right">Total</th><th class="p-3 text-right">Abonos</th><th class="p-3 text-right">Saldo</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr>
+        </thead>
+        <tbody id="ventas-facturas-body" class="divide-y divide-slate-800/70">
+          <tr><td colspan="10" class="p-4 text-center text-slate-500">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tab-ventas-cobros-content" class="tab-content hidden space-y-6">
+  <div class="flex justify-between items-start flex-wrap gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-hand-holding-dollar text-sky-400 mr-2"></i>Cobros</h2>
+      <p class="text-sm text-slate-400">Recibos aplicados a facturas. Montos en USD y Bs según la tasa.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap items-end">
+      <input id="vc2-buscar" oninput="renderVentasCobros()" placeholder="Buscar por recibo, factura o cliente..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
+      <select id="vc2-filtro-estado" onchange="renderVentasCobros()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <option value="">Todos los estados</option><option value="Activo">Activos</option><option value="Conciliado">Conciliados</option><option value="Anulado">Anulados</option>
+      </select>
+      <input id="vc2-filtro-mes" type="month" onchange="renderVentasCobros()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+      <button onclick="abrirModalVentaCobro()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nuevo cobro</button>
+    </div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-300">
+        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider">
+          <tr><th class="p-3">Recibo No.</th><th class="p-3">Factura</th><th class="p-3">Cliente</th><th class="p-3">Fecha</th><th class="p-3">Forma pago</th><th class="p-3 text-right">Monto $</th><th class="p-3 text-right">Monto Bs</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr>
+        </thead>
+        <tbody id="ventas-cobros-body" class="divide-y divide-slate-800/70">
+          <tr><td colspan="9" class="p-4 text-center text-slate-500">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FACTURA NUEVA -->
+<div id="modal-venta-factura" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-4xl p-5 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-start mb-4">
+      <div><h3 class="text-lg font-bold text-white"><i class="fa-solid fa-file-invoice-dollar text-sky-400 mr-2"></i>Nueva factura</h3><p class="text-xs text-slate-400">Factura No. <span id="vf-numero" class="font-mono text-white">—</span></p></div>
+      <button onclick="closeModal('modal-venta-factura')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+      <label class="block md:col-span-2"><span class="text-[10px] uppercase text-slate-500">Entrega de origen (opcional)</span><select id="vf-entrega" onchange="_vfEntregaCambio()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">Factura manual</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Cliente *</span><select id="vf-cliente" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">Seleccione cliente</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">No Control</span><input id="vf-control" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none" placeholder="00-003772"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Fecha *</span><input id="vf-fecha" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Vendedor</span><select id="vf-vendedor" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">—</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tienda / Almacén</span><input id="vf-tienda" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tasa cambio</span><input id="vf-tasa" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block md:col-span-3"><span class="text-[10px] uppercase text-slate-500">Dirección / Observaciones</span><input id="vf-observacion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+    </div>
+    <div class="mb-3">
+      <div class="flex justify-between items-center mb-2"><h4 class="text-xs font-bold text-white uppercase">Líneas de factura</h4><button onclick="_vfAgregarLinea()" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded"><i class="fa-solid fa-plus mr-1"></i>Agregar línea</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-[11px] text-slate-300"><thead class="text-slate-500 uppercase text-[9px]"><tr><th class="p-1 text-left">Descripción</th><th class="p-1 text-right">Cant.</th><th class="p-1 text-right">PVP</th><th class="p-1 text-right">Dcto %</th><th class="p-1 text-right">IVA %</th><th class="p-1 text-right">Total</th><th></th></tr></thead><tbody id="vf-lineas"></tbody></table></div>
+    </div>
+    <div class="flex justify-between items-center border-t border-slate-700 pt-3">
+      <div class="text-sm text-white">Total factura: <span id="vf-total" class="font-bold text-sky-400">$0.00</span></div>
+      <div class="flex gap-2"><button onclick="closeModal('modal-venta-factura')" class="px-3 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button><button onclick="guardarVentaFactura()" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar factura</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COBRO NUEVO -->
+<div id="modal-venta-cobro" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-lg p-5 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-start mb-4">
+      <div><h3 class="text-lg font-bold text-white"><i class="fa-solid fa-hand-holding-dollar text-sky-400 mr-2"></i>Nuevo cobro</h3><p class="text-xs text-slate-400">Recibo No. <span id="vc2-numero" class="font-mono text-white">—</span></p></div>
+      <button onclick="closeModal('modal-venta-cobro')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+      <label class="block md:col-span-2"><span class="text-[10px] uppercase text-slate-500">Factura *</span><select id="vc2-factura" onchange="_vc2FacturaCambio()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"><option value="">Seleccione factura</option></select></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Fecha *</span><input id="vc2-fecha" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Forma de pago</span><input id="vc2-forma" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none" placeholder="EFECTIVO, ZELLE, BANESCO..."></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Referencia</span><input id="vc2-referencia" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Tasa</span><input id="vc2-tasa" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Monto USD *</span><input id="vc2-monto-usd" type="number" step="0.01" value="0" oninput="_vc2CalcBs()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block"><span class="text-[10px] uppercase text-slate-500">Monto Bs</span><input id="vc2-monto-bs" type="number" step="0.01" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></label>
+      <label class="block md:col-span-2"><span class="text-[10px] uppercase text-slate-500">Observación</span><textarea id="vc2-observacion" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"></textarea></label>
+    </div>
+    <div class="flex justify-between items-center border-t border-slate-700 pt-3">
+      <div class="text-xs text-slate-300">Saldo factura: <span id="vc2-saldo" class="font-bold text-amber-300">$0.00</span></div>
+      <div class="flex gap-2"><button onclick="closeModal('modal-venta-cobro')" class="px-3 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button><button onclick="guardarVentaCobro()" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar cobro</button></div>
     </div>
   </div>
 </div>

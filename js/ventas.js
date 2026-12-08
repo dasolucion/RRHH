@@ -386,6 +386,8 @@ async function ejecutarBorrarVenta() {
   if (p.tabla === 'ventas_productos') await cargarVentasProductos();
   else if (p.tabla === 'ventas_pedidos') await cargarVentasPedidos();
   else if (p.tabla === 'ventas_entregas') await cargarVentasEntregas();
+  else if (p.tabla === 'ventas_facturas') await cargarVentasFacturas();
+  else if (p.tabla === 'ventas_cobros') await cargarVentasCobros();
   else await cargarVentasClientes();
 }
 
@@ -800,3 +802,319 @@ window._vpQuitarLinea = _vpQuitarLinea;
 window._vePedidoCambio = _vePedidoCambio;
 window._veRellenar = _veRellenar;
 window._veLineaCant = _veLineaCant;
+
+/* =====================================================================
+   ETAPA 2b — Facturas y Cobros
+   ===================================================================== */
+appState.ventasFacturas = appState.ventasFacturas || [];
+appState.ventasCobros = appState.ventasCobros || [];
+let _vfLineas = [];
+
+async function cargarVentasFacturas() {
+  if (!_ventasPuede('ver')) return;
+  const { data, error } = await apiClient.from('ventas_facturas').select('*').order('numero', { ascending: false }).limit(500);
+  if (error) { console.warn('ventas_facturas:', error); return showToast('No se pudieron cargar facturas', 'error'); }
+  appState.ventasFacturas = data || [];
+  renderVentasFacturas();
+}
+async function cargarVentasCobros() {
+  if (!_ventasPuede('ver')) return;
+  const { data, error } = await apiClient.from('ventas_cobros').select('*').order('numero', { ascending: false }).limit(500);
+  if (error) { console.warn('ventas_cobros:', error); return showToast('No se pudieron cargar cobros', 'error'); }
+  appState.ventasCobros = data || [];
+  renderVentasCobros();
+}
+
+function _cliNombre(id) { return (appState.ventasClientes || []).find(c => String(c.id) === String(id))?.razon_social || '—'; }
+function _entregaNum(id) { return (appState.ventasEntregas || []).find(e => String(e.id) === String(id))?.numero; }
+function _facturaNum(id) { return (appState.ventasFacturas || []).find(f => String(f.id) === String(id))?.numero; }
+
+function renderVentasFacturas() {
+  const tbody = gId('ventas-facturas-body'); if (!tbody) return;
+  const q = (gId('vf-buscar')?.value || '').toLowerCase().trim();
+  const estado = gId('vf-filtro-estado')?.value || '';
+  const mes = gId('vf-filtro-mes')?.value || '';
+  const rows = (appState.ventasFacturas || []).filter(f => {
+    if (estado && String(f.status) !== estado) return false;
+    if (mes && String(f.fecha || '').slice(0, 7) !== mes) return false;
+    if (!q) return true;
+    return [f.numero, f.no_control, _cliNombre(f.cliente_id), _entregaNum(f.entrega_id)].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-slate-500">Sin facturas.</td></tr>'; return; }
+  const puedeEditar = _ventasPuede('editar');
+  tbody.innerHTML = rows.map(f => {
+    const st = String(f.status || 'Activa');
+    const badge = `<span class="px-2 py-0.5 rounded text-[10px] ${st === 'Pagada' ? 'bg-emerald-900/40 text-emerald-300' : st === 'Anulada' ? 'bg-rose-900/40 text-rose-300' : 'bg-sky-900/40 text-sky-300'}">${esc(st)}</span>`;
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="p-3 font-mono text-white">#${esc(f.numero)}</td>
+      <td class="p-3 font-mono text-slate-400">${esc(f.no_control || '—')}</td>
+      <td class="p-3">${_entregaNum(f.entrega_id) ? '#' + esc(_entregaNum(f.entrega_id)) : 'Manual'}</td>
+      <td class="p-3">${esc(_cliNombre(f.cliente_id))}</td>
+      <td class="p-3">${esc(f.fecha || '')}</td>
+      <td class="p-3 text-right text-white">$${Number(f.total || 0).toFixed(2)}</td>
+      <td class="p-3 text-right text-emerald-300">$${Number(f.abonos || 0).toFixed(2)}</td>
+      <td class="p-3 text-right text-amber-300">$${Number(f.saldo || 0).toFixed(2)}</td>
+      <td class="p-3">${badge}</td>
+      <td class="p-3 text-right whitespace-nowrap">
+        ${puedeEditar && st !== 'Anulada' ? `<button onclick="abrirModalVentaCobro('${f.id}')" class="text-emerald-400 hover:text-emerald-300 mr-2" title="Cobrar"><i class="fa-solid fa-hand-holding-dollar"></i></button><button onclick="anularVentaFactura('${f.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Anular"><i class="fa-solid fa-ban"></i></button>` : ''}
+        ${_ventasPuede('borrar') ? `<button onclick="confirmarBorrarVentaFactura('${f.id}','${esc(String(f.numero))}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : (puedeEditar ? '' : '<span class="text-slate-600">—</span>')}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderVentasCobros() {
+  const tbody = gId('ventas-cobros-body'); if (!tbody) return;
+  const q = (gId('vc2-buscar')?.value || '').toLowerCase().trim();
+  const estado = gId('vc2-filtro-estado')?.value || '';
+  const mes = gId('vc2-filtro-mes')?.value || '';
+  const rows = (appState.ventasCobros || []).filter(c => {
+    if (estado && String(c.status) !== estado) return false;
+    if (mes && String(c.fecha || '').slice(0, 7) !== mes) return false;
+    if (!q) return true;
+    return [c.numero, _facturaNum(c.factura_id), _cliNombre(c.cliente_id), c.forma_pago].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-500">Sin cobros.</td></tr>'; return; }
+  const puedeEditar = _ventasPuede('editar');
+  tbody.innerHTML = rows.map(c => {
+    const st = String(c.status || 'Activo');
+    const badge = `<span class="px-2 py-0.5 rounded text-[10px] ${st === 'Conciliado' ? 'bg-emerald-900/40 text-emerald-300' : st === 'Anulado' ? 'bg-rose-900/40 text-rose-300' : 'bg-sky-900/40 text-sky-300'}">${esc(st)}</span>`;
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="p-3 font-mono text-white">#${esc(c.numero)}</td>
+      <td class="p-3">#${esc(_facturaNum(c.factura_id))}</td>
+      <td class="p-3">${esc(_cliNombre(c.cliente_id))}</td>
+      <td class="p-3">${esc(c.fecha || '')}</td>
+      <td class="p-3 text-slate-400">${esc(c.forma_pago || '—')}</td>
+      <td class="p-3 text-right text-white">$${Number(c.monto_usd || 0).toFixed(2)}</td>
+      <td class="p-3 text-right">${Number(c.monto_bs || 0).toFixed(2)}</td>
+      <td class="p-3">${badge} ${c.conciliado ? '<span class="text-[9px] text-emerald-400 ml-1">Conc.</span>' : ''}</td>
+      <td class="p-3 text-right whitespace-nowrap">
+        ${puedeEditar && st !== 'Anulado' ? `<button onclick="conciliarVentaCobro('${c.id}')" class="text-emerald-400 hover:text-emerald-300 mr-2" title="Conciliar"><i class="fa-solid fa-check-double"></i></button><button onclick="anularVentaCobro('${c.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Anular"><i class="fa-solid fa-ban"></i></button>` : ''}
+        ${_ventasPuede('borrar') ? `<button onclick="confirmarBorrarVentaCobro('${c.id}','${esc(String(c.numero))}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : (puedeEditar ? '' : '<span class="text-slate-600">—</span>')}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------------- Factura ---------------- */
+function _vfLlenarSelects() {
+  const sc = gId('vf-cliente');
+  if (sc) sc.innerHTML = '<option value="">Seleccione cliente</option>' + (appState.ventasClientes || []).filter(c => String(c.status || 'Activo') === 'Activo').map(c => `<option value="${esc(c.id)}">${esc(c.razon_social)}</option>`).join('');
+  const sv = gId('vf-vendedor');
+  if (sv) sv.innerHTML = '<option value="">—</option>' + (appState.ventasClientes || []).map(c => c.vendedor_id).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  const se = gId('vf-entrega');
+  if (se) se.innerHTML = '<option value="">Factura manual</option>' + (appState.ventasEntregas || []).filter(e => String(e.status) !== 'Anulada').map(e => `<option value="${esc(e.id)}">#${esc(e.numero)} - ${esc(_cliNombre(e.cliente_id))}</option>`).join('');
+}
+
+async function abrirModalVentaFactura() {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso para crear facturas', 'error');
+  if (!gId('vf-cliente')?.options.length || gId('vf-cliente')?.options.length === 1) {
+    await cargarVentasClientes(); await cargarVentasEntregas(); await cargarVentasProductos();
+  }
+  _vfLlenarSelects();
+  gId('vf-fecha').value = new Date().toISOString().slice(0, 10);
+  gId('vf-control').value = ''; gId('vf-observacion').value = ''; gId('vf-tasa').value = '0';
+  gId('vf-numero').innerText = '...';
+  _vfLineas = []; _vfRenderLineas();
+  openModal('modal-venta-factura');
+  const num = await _ventasSiguienteNumero('factura');
+  gId('vf-numero').innerText = '#' + num;
+  gId('vf-numero').dataset.numero = num;
+}
+
+async function _vfEntregaCambio() {
+  const e = (appState.ventasEntregas || []).find(x => String(x.id) === String(gId('vf-entrega').value));
+  if (!e) return;
+  gId('vf-cliente').value = e.cliente_id || '';
+  gId('vf-vendedor').value = e.vendedor_id || '';
+  gId('vf-tienda').value = e.tienda_id || '';
+  gId('vf-tasa').value = String(e.tasa_cambio || 0);
+  gId('vf-observacion').value = e.observacion || '';
+  const items = await apiClient.from('ventas_entrega_items').select('*').eq('entrega_id', e.id).limit(500);
+  _vfLineas = (items.data || []).map(it => ({
+    entrega_item_id: it.id, producto_id: it.producto_id, descripcion: it.descripcion || '',
+    cantidad: Number(it.cantidad_entrega || 0), pvp: Number(it.pvp || 0), p_dcto: Number(it.p_dcto || 0),
+    iva_tipo: it.iva_tipo || 'G', iva_pct: Number(it.iva_pct || 16), iva: 0, total_linea: 0, obsequio: Number(it.obsequio || 0)
+  }));
+  _vfLineas.forEach(_vfCalcLinea);
+  _vfRenderLineas();
+}
+
+function _vfAgregarLinea() {
+  _vfLineas.push({ descripcion: '', cantidad: 1, pvp: 0, p_dcto: 0, iva_tipo: 'G', iva_pct: 16, iva: 0, total_linea: 0, obsequio: 0 });
+  _vfRenderLineas();
+}
+function _vfCalcLinea(l) {
+  const base = Number(l.cantidad || 0) * Number(l.pvp || 0) * (1 - Number(l.p_dcto || 0) / 100);
+  l.iva = String(l.iva_tipo).toUpperCase() === 'E' ? 0 : base * Number(l.iva_pct || 0) / 100;
+  l.total_linea = l.obsequio ? 0 : base + l.iva;
+}
+function _vfRenderLineas() {
+  const tb = gId('vf-lineas'); if (!tb) return;
+  tb.innerHTML = _vfLineas.map((l, i) => `<tr>
+    <td class="p-1"><input value="${esc(l.descripcion)}" onchange="_vfLinea(${i},'descripcion',this.value)" class="w-44 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-[11px] text-white"></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.cantidad}" onchange="_vfLinea(${i},'cantidad',this.value)" class="w-16 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.pvp}" onchange="_vfLinea(${i},'pvp',this.value)" class="w-20 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.p_dcto}" onchange="_vfLinea(${i},'p_dcto',this.value)" class="w-14 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1"><input type="number" step="0.01" value="${l.iva_pct}" onchange="_vfLinea(${i},'iva_pct',this.value)" class="w-14 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-right text-white"></td>
+    <td class="p-1 text-right text-white" id="vf-lt-${i}">$${Number(l.total_linea || 0).toFixed(2)}</td>
+    <td class="p-1"><button onclick="_vfQuitar(${i})" class="text-rose-400"><i class="fa-solid fa-xmark"></i></button></td>
+  </tr>`).join('');
+  gId('vf-total').innerText = '$' + _vfLineas.reduce((s, l) => s + Number(l.total_linea || 0), 0).toFixed(2);
+}
+function _vfLinea(i, campo, val) {
+  _vfLineas[i][campo] = ['cantidad','pvp','p_dcto','iva_pct'].includes(campo) ? Number(val || 0) : val;
+  _vfCalcLinea(_vfLineas[i]);
+  const cell = gId('vf-lt-' + i); if (cell) cell.innerText = '$' + Number(_vfLineas[i].total_linea || 0).toFixed(2);
+  gId('vf-total').innerText = '$' + _vfLineas.reduce((s, l) => s + Number(l.total_linea || 0), 0).toFixed(2);
+}
+function _vfQuitar(i) { _vfLineas.splice(i, 1); _vfRenderLineas(); }
+
+async function guardarVentaFactura() {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso', 'error');
+  const cliente_id = gId('vf-cliente').value;
+  if (!cliente_id) return showToast('Seleccione el cliente', 'error');
+  if (!gId('vf-fecha').value) return showToast('Seleccione la fecha', 'error');
+  if (!_vfLineas.length) return showToast('Agregue al menos una línea', 'error');
+  const entrega = (appState.ventasEntregas || []).find(e => String(e.id) === String(gId('vf-entrega').value));
+  const id = 'vf-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const total = _vfLineas.reduce((s, l) => s + Number(l.total_linea || 0), 0);
+  const { error } = await apiClient.from('ventas_facturas').insert([{
+    id, empresa_id: 'default', numero: Number(gId('vf-numero').dataset.numero || 0), no_control: gId('vf-control').value,
+    pedido_id: entrega?.pedido_id || null, entrega_id: entrega?.id || null, cliente_id,
+    vendedor_id: gId('vf-vendedor').value || null, tienda_id: gId('vf-tienda').value || null,
+    fecha: gId('vf-fecha').value, tasa_cambio: Number(gId('vf-tasa').value || 0),
+    direccion_entrega: '', observacion: gId('vf-observacion').value,
+    total, abonos: 0, saldo: total, status: 'Activa', impresiondo: 0,
+    created_at: new Date().toISOString(), created_by: appState.usuarioActual?.nombre || null
+  }]);
+  if (error) return showToast('No se pudo guardar: ' + (error.message || error), 'error');
+  for (const l of _vfLineas) {
+    await apiClient.from('ventas_factura_items').insert([{ id: 'vfi-' + Date.now() + '-' + Math.floor(Math.random() * 10000), factura_id: id, ...l }]);
+  }
+  showToast('Factura guardada');
+  closeModal('modal-venta-factura');
+  await cargarVentasFacturas();
+}
+
+async function anularVentaFactura(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso', 'error');
+  if (!confirm('¿Anular esta factura? Queda marcada como Anulada, no se borra.')) return;
+  const { error } = await apiClient.from('ventas_facturas').update({ status: 'Anulada', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('No se pudo anular: ' + (error.message || error), 'error');
+  showToast('Factura anulada');
+  await cargarVentasFacturas();
+}
+
+/* ---------------- Cobro ---------------- */
+async function abrirModalVentaCobro(facturaId) {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso para crear cobros', 'error');
+  if (!gId('vc2-factura')?.options.length || gId('vc2-factura')?.options.length === 1) {
+    await cargarVentasFacturas(); await cargarVentasClientes();
+  }
+  gId('vc2-factura').innerHTML = '<option value="">Seleccione factura</option>' + (appState.ventasFacturas || []).filter(f => String(f.status) !== 'Anulada').map(f => `<option value="${esc(f.id)}">#${esc(f.numero)} - ${esc(_cliNombre(f.cliente_id))} - saldo $${Number(f.saldo || 0).toFixed(2)}</option>`).join('');
+  gId('vc2-fecha').value = new Date().toISOString().slice(0, 10);
+  gId('vc2-forma').value = ''; gId('vc2-referencia').value = ''; gId('vc2-tasa').value = '0';
+  gId('vc2-monto-usd').value = '0'; gId('vc2-monto-bs').value = '0'; gId('vc2-observacion').value = '';
+  gId('vc2-numero').innerText = '...';
+  openModal('modal-venta-cobro');
+  const num = await _ventasSiguienteNumero('cobro');
+  gId('vc2-numero').innerText = '#' + num;
+  gId('vc2-numero').dataset.numero = num;
+  if (facturaId) { gId('vc2-factura').value = facturaId; _vc2FacturaCambio(); }
+}
+
+function _vc2FacturaCambio() {
+  const f = (appState.ventasFacturas || []).find(x => String(x.id) === String(gId('vc2-factura').value));
+  gId('vc2-saldo').innerText = '$' + Number(f?.saldo || 0).toFixed(2);
+  gId('vc2-tasa').value = String(f?.tasa_cambio || 0);
+  gId('vc2-monto-usd').value = String(Number(f?.saldo || 0).toFixed(2));
+  _vc2CalcBs();
+}
+function _vc2CalcBs() {
+  const usd = Number(gId('vc2-monto-usd').value || 0);
+  const tasa = Number(gId('vc2-tasa').value || 0);
+  gId('vc2-monto-bs').value = (usd * tasa).toFixed(2);
+}
+
+async function guardarVentaCobro() {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso', 'error');
+  const factura = (appState.ventasFacturas || []).find(f => String(f.id) === String(gId('vc2-factura').value));
+  if (!factura) return showToast('Seleccione la factura', 'error');
+  const monto = Number(gId('vc2-monto-usd').value || 0);
+  if (monto <= 0) return showToast('El monto debe ser mayor a cero', 'error');
+  if (monto > Number(factura.saldo || 0) + 0.01) return showToast('El monto supera el saldo de la factura', 'error');
+  const id = 'vc-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const { error } = await apiClient.from('ventas_cobros').insert([{
+    id, empresa_id: 'default', numero: Number(gId('vc2-numero').dataset.numero || 0),
+    factura_id: factura.id, cliente_id: factura.cliente_id, fecha: gId('vc2-fecha').value,
+    forma_pago: gId('vc2-forma').value || null, referencia: gId('vc2-referencia').value || null,
+    tasa: Number(gId('vc2-tasa').value || 0), monto_usd: monto,
+    monto_bs: Number(gId('vc2-monto-bs').value || 0), observacion: gId('vc2-observacion').value,
+    status: 'Activo', conciliado: 0,
+    created_at: new Date().toISOString(), created_by: appState.usuarioActual?.nombre || null
+  }]);
+  if (error) return showToast('No se pudo guardar: ' + (error.message || error), 'error');
+  await apiClient.from('ventas_cobro_items').insert([{
+    id: 'vci-' + Date.now() + '-' + Math.floor(Math.random() * 10000), cobro_id: id,
+    forma_pago: gId('vc2-forma').value || null, referencia: gId('vc2-referencia').value || null,
+    tasa: Number(gId('vc2-tasa').value || 0), monto
+  }]);
+  const abonos = Number(factura.abonos || 0) + monto;
+  const saldo = Math.max(0, Number(factura.total || 0) - abonos);
+  await apiClient.from('ventas_facturas').update({ abonos, saldo, status: saldo === 0 ? 'Pagada' : 'Activa', updated_at: new Date().toISOString() }).eq('id', factura.id);
+  showToast('Cobro guardado');
+  closeModal('modal-venta-cobro');
+  await cargarVentasCobros();
+  await cargarVentasFacturas();
+}
+
+async function conciliarVentaCobro(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso', 'error');
+  const { error } = await apiClient.from('ventas_cobros').update({ conciliado: 1, status: 'Conciliado', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('No se pudo conciliar: ' + (error.message || error), 'error');
+  showToast('Cobro conciliado');
+  await cargarVentasCobros();
+}
+
+async function anularVentaCobro(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso', 'error');
+  if (!confirm('¿Anular este cobro? Se descontará de los abonos de la factura.')) return;
+  const c = (appState.ventasCobros || []).find(x => String(x.id) === String(id));
+  const { error } = await apiClient.from('ventas_cobros').update({ status: 'Anulado', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('No se pudo anular: ' + (error.message || error), 'error');
+  if (c) {
+    const f = (appState.ventasFacturas || []).find(x => String(x.id) === String(c.factura_id));
+    if (f) {
+      const abonos = Math.max(0, Number(f.abonos || 0) - Number(c.monto_usd || 0));
+      const saldo = Math.max(0, Number(f.total || 0) - abonos);
+      await apiClient.from('ventas_facturas').update({ abonos, saldo, status: 'Activa', updated_at: new Date().toISOString() }).eq('id', f.id);
+    }
+  }
+  showToast('Cobro anulado');
+  await cargarVentasCobros();
+  await cargarVentasFacturas();
+}
+
+function confirmarBorrarVentaFactura(id, numero) { confirmarBorrarVenta('ventas_facturas', id, '#' + numero, 'factura'); }
+function confirmarBorrarVentaCobro(id, numero) { confirmarBorrarVenta('ventas_cobros', id, '#' + numero, 'cobro'); }
+
+window.cargarVentasFacturas = cargarVentasFacturas;
+window.renderVentasFacturas = renderVentasFacturas;
+window.abrirModalVentaFactura = abrirModalVentaFactura;
+window.guardarVentaFactura = guardarVentaFactura;
+window.anularVentaFactura = anularVentaFactura;
+window.confirmarBorrarVentaFactura = confirmarBorrarVentaFactura;
+window.cargarVentasCobros = cargarVentasCobros;
+window.renderVentasCobros = renderVentasCobros;
+window.abrirModalVentaCobro = abrirModalVentaCobro;
+window.guardarVentaCobro = guardarVentaCobro;
+window.conciliarVentaCobro = conciliarVentaCobro;
+window.anularVentaCobro = anularVentaCobro;
+window.confirmarBorrarVentaCobro = confirmarBorrarVentaCobro;
+window._vfEntregaCambio = _vfEntregaCambio;
+window._vfAgregarLinea = _vfAgregarLinea;
+window._vfLinea = _vfLinea;
+window._vfQuitar = _vfQuitar;
+window._vc2FacturaCambio = _vc2FacturaCambio;
+window._vc2CalcBs = _vc2CalcBs;
