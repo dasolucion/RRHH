@@ -117,8 +117,24 @@ export async function onRequestPatch(context) {
 }
 
 // Borrado físico permitido solo si el rol tiene BORRAR explícito en mod_ventas.
-// Los datos maestros tampoco se borran físicamente: se desactivan.
-const NO_PHYSICAL_DELETE = new Set(['ventas_secuencias','ventas_categorias','ventas_grupos','ventas_tipos_cliente']);
+// Solo la tabla de secuencias queda protegida; los maestros se pueden borrar
+// siempre que no estén en uso (validado abajo).
+const NO_PHYSICAL_DELETE = new Set(['ventas_secuencias']);
+
+// Un maestro no se borra si todavía lo usa algún producto/cliente.
+const MAESTRO_USO = {
+  ventas_categorias: [['ventas_productos','categoria']],
+  ventas_grupos: [['ventas_productos','grupo_id']],
+  ventas_tipos_cliente: [['ventas_clientes','tipo_cliente']]
+};
+async function maestroEnUso(env, table, nombre) {
+  const checks = MAESTRO_USO[table] || [];
+  for (const [tabla, col] of checks) {
+    const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM "${tabla}" WHERE "${col}" = ?`).bind(nombre).first();
+    if (row && row.n > 0) return row.n;
+  }
+  return 0;
+}
 
 export async function onRequestDelete(context) {
   const { env, params, data } = context;
@@ -131,6 +147,12 @@ export async function onRequestDelete(context) {
     if (!access.ok) return error(access.reason || 'No autorizado', 403);
   }
   if (NO_PHYSICAL_DELETE.has(table)) return error('Borrado físico no permitido; use desactivación', 403);
+  if (MAESTRO_USO[table]) {
+    const fila = await env.DB.prepare(`SELECT nombre FROM "${table}" WHERE "id" = ?`).bind(id).first();
+    if (!fila) return error('No encontrado', 404);
+    const n = await maestroEnUso(env, table, fila.nombre);
+    if (n > 0) return error(`En uso por ${n} registro(s); no se puede eliminar`, 409);
+  }
 
   const res = await env.DB.prepare(`DELETE FROM "${table}" WHERE "id" = ? RETURNING "id"`).bind(id).first();
   if (!res) return error('No encontrado', 404);

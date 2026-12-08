@@ -43,10 +43,10 @@ function renderVentasMaestro(k) {
   if (!rows.length) { tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-500">Sin ${cfg.label}s.</td></tr>`; return; }
   const puedeEditar = _ventasPuede('editar');
   tbody.innerHTML = rows.map(r => `<tr class="hover:bg-slate-800/40">
-    <td class="p-2.5 font-mono text-slate-500 text-[10px]">${esc(String(r.id).slice(0,14))}</td>
+    <td class="p-2.5 font-mono text-slate-500 text-[10px] truncate">${esc(String(r.id).slice(0,8))}</td>
     <td class="p-2.5 text-white">${esc(r.nombre||'')}</td>
     <td class="p-2.5 text-slate-400 text-[10px]">${esc(r.estado||'Activo')}</td>
-    <td class="p-2.5 text-right">${puedeEditar ? `<button onclick="renombrarVentasMaestro('${k}','${r.id}')" class="text-sky-400 mr-2" title="Renombrar"><i class="fa-solid fa-pen"></i></button><button onclick="desactivarVentasMaestro('${k}','${r.id}')" class="text-amber-400" title="Desactivar"><i class="fa-solid fa-power-off"></i></button>` : '<span class="text-slate-600">—</span>'}</td>
+    <td class="p-2.5 text-right whitespace-nowrap">${puedeEditar ? `<button onclick="renombrarVentasMaestro('${k}','${r.id}')" class="text-sky-400 mr-2" title="Renombrar"><i class="fa-solid fa-pen"></i></button><button onclick="desactivarVentasMaestro('${k}','${r.id}')" class="text-amber-400 mr-2" title="Desactivar"><i class="fa-solid fa-power-off"></i></button>` : ''}<button onclick="confirmarBorrarVentasMaestro('${k}','${r.id}','${esc(r.nombre||'')}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td>
   </tr>`).join('');
 }
 
@@ -365,6 +365,16 @@ function confirmarBorrarVenta(tabla, id, codigo, tipo) {
 function confirmarBorrarVentaCliente(id, codigo) { confirmarBorrarVenta('ventas_clientes', id, codigo, 'cliente'); }
 function confirmarBorrarVentaProducto(id, codigo) { confirmarBorrarVenta('ventas_productos', id, codigo, 'producto'); }
 
+async function confirmarBorrarVentasMaestro(k, id, nombre) {
+  if (!_ventasPuede('borrar')) return showToast('Su rol no tiene permiso BORRAR en Ventas', 'error');
+  const n = await contarUsoMaestro(k, nombre);
+  if (n > 0) return showToast(`En uso por ${n} registro(s); no se puede eliminar`, 'error');
+  _ventasBorrarPendiente = { tabla: VENTAS_MAESTROS[k].tabla, id, codigo: nombre, tipo: VENTAS_MAESTROS[k].label, maestro: k };
+  gId('ventas-borrar-codigo').innerText = nombre;
+  gId('ventas-borrar-tipo').innerText = VENTAS_MAESTROS[k].label;
+  openModal('modal-ventas-borrar');
+}
+
 async function ejecutarBorrarVenta() {
   if (!_ventasBorrarPendiente) return;
   const p = _ventasBorrarPendiente;
@@ -373,12 +383,14 @@ async function ejecutarBorrarVenta() {
   closeModal('modal-ventas-borrar');
   if (error) return showToast('No se pudo eliminar: ' + (error.message||error), 'error');
   showToast(`${p.tipo} ${p.codigo} eliminado`);
+  if (p.maestro) { await cargarVentasMaestros(); return; }
   if (p.tabla === 'ventas_productos') await cargarVentasProductos();
   else await cargarVentasClientes();
 }
 
 window.confirmarBorrarVentaCliente = confirmarBorrarVentaCliente;
 window.confirmarBorrarVentaProducto = confirmarBorrarVentaProducto;
+window.confirmarBorrarVentasMaestro = confirmarBorrarVentasMaestro;
 window.ejecutarBorrarVenta = ejecutarBorrarVenta;
 window.contarUsoMaestro = contarUsoMaestro;
 
