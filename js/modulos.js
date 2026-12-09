@@ -19,11 +19,15 @@ function moduloEstado(key){
   const mods = appState.modulos || (appState.usuarioActual && appState.usuarioActual.modulos) || {};
   const m = mods[key];
   if (m) return { ver: !!m.ver, escribir: !!m.escribir, status: m.status || (key==='mod_nomina'?'active':'soon') };
-  // Compatibilidad: sin filas/sin datos => default por rol solo para n?mina; ventas/producci?n cerrados
+  // Compatibilidad: sin filas/sin datos => default por rol.
   const rol = (appState.usuarioActual && appState.usuarioActual.rol) || 'consulta';
   if (key === 'mod_nomina') {
     if (rol === 'master' || rol === 'administrador') return { ver:true, escribir:true, status:'active' };
     if (rol === 'consulta') return { ver:true, escribir:false, status:'active' };
+  }
+  // Ventas/Producci?n: activos para master/admin aunque no exista fila en m?dulos.
+  if ((key === 'mod_ventas' || key === 'mod_produccion') && (rol === 'master' || rol === 'administrador')) {
+    return { ver:true, escribir:true, status:'active' };
   }
   return { ver:false, escribir:false, status:'soon' };
 }
@@ -44,7 +48,7 @@ function renderSelectorModulos(){
       : locked ? '<span class="pill warn"><span class="dot"></span>Sin acceso</span>'
       : st.escribir ? '<span class="pill ok"><span class="dot"></span>Acceso escritura</span>'
       : '<span class="pill"><span class="dot"></span>Solo lectura</span>';
-    const enterFn = mod.key === 'mod_nomina' ? 'entrarModuloNomina()' : (mod.key === 'mod_ventas' ? 'entrarModuloVentas()' : '');
+    const enterFn = mod.key === 'mod_nomina' ? 'entrarModuloNomina()' : (mod.key === 'mod_ventas' ? 'entrarModuloVentas()' : (mod.key === 'mod_produccion' ? 'entrarModuloProduccion()' : ''));
     const action = canEnter
       ? `<button onclick="${enterFn}" class="bg-sky-600 text-white text-xs px-4 py-2.5 rounded-full font-bold">Entrar <i class="fa-solid fa-arrow-right ml-1"></i></button>`
       : soon ? `<button disabled class="text-xs px-4 py-2.5 rounded-full font-bold" style="background:#EEE8DF;color:#8A847C;border:1px solid #DDD4C8;cursor:not-allowed">Próximamente</button>`

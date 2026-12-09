@@ -419,6 +419,7 @@ function entrarModuloNomina(){
   const app = gId('app-wrapper'); if(app){ app.classList.remove('hidden'); app.classList.add('flex'); }
   const bn = gId('nav-block-nomina'); if(bn) bn.classList.remove('hidden');
   const bv = gId('nav-block-ventas'); if(bv) bv.classList.add('hidden');
+  const bp = gId('nav-group-produccion'); if(bp) bp.classList.add('hidden');
   if (typeof switchTab === 'function') switchTab('dashboard');
 }
 function entrarModuloVentas(){
@@ -431,7 +432,21 @@ function entrarModuloVentas(){
   const app = gId('app-wrapper'); if(app){ app.classList.remove('hidden'); app.classList.add('flex'); }
   const bn = gId('nav-block-nomina'); if(bn) bn.classList.add('hidden');
   const bv = gId('nav-block-ventas'); if(bv) bv.classList.remove('hidden');
+  const bp = gId('nav-group-produccion'); if(bp) bp.classList.add('hidden');
   if (typeof switchTab === 'function') switchTab('ventas-clientes');
+}
+function entrarModuloProduccion(){
+  const mods = (appState.usuarioActual && appState.usuarioActual.modulos) || appState.modulos || {};
+  const m = mods.mod_produccion;
+  const rol = appState.usuarioActual?.rol;
+  const puede = (m && m.ver) || (rol === 'master' || rol === 'administrador');
+  if(!puede){ showToast('No tienes acceso a Producción','error'); return; }
+  const scr = gId('screen-modulos'); if(scr) scr.classList.add('hidden');
+  const app = gId('app-wrapper'); if(app){ app.classList.remove('hidden'); app.classList.add('flex'); }
+  const bn = gId('nav-block-nomina'); if(bn) bn.classList.add('hidden');
+  const bv = gId('nav-block-ventas'); if(bv) bv.classList.add('hidden');
+  const bp = gId('nav-group-produccion'); if(bp) bp.classList.remove('hidden');
+  if (typeof switchTab === 'function') switchTab('prod-recepcion');
 }
 function volverASelectorModulos(){
   const app = gId('app-wrapper'); if(app){ app.classList.add('hidden'); app.classList.remove('flex'); }
@@ -441,3 +456,4 @@ window.volverASelectorModulos = volverASelectorModulos;
 window.mostrarSelectorModulos = mostrarSelectorModulos;
 window.entrarModuloNomina = entrarModuloNomina;
 window.entrarModuloVentas = entrarModuloVentas;
+window.entrarModuloProduccion = entrarModuloProduccion;
