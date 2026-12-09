@@ -89,15 +89,16 @@ async function switchTab(tab) {
         const mods = (usr && usr.modulos) || appState.modulos || {};
         const mp = mods.mod_produccion;
         const puedeProd = (mp && mp.ver) || (usr?.rol === 'master' || usr?.rol === 'administrador');
-        if (!puedeProd) { showToast('No tiene acceso al modulo Produccion', 'error'); return; } else {
-        // La matriz de permisos manda. El fallback mantiene el comportamiento
-        // histórico si state.js aún no cargó tienePermiso().
+        if (!puedeProd) { showToast('No tiene acceso al modulo Produccion', 'error'); return; }
+    }
+
+    // La matriz de permisos manda (nomina/otros). Ventas/Produccion ya validaron arriba.
+    if (!tab.startsWith('ventas-') && !tab.startsWith('prod-')) {
         const permitido = (typeof tienePermiso === 'function')
             ? tienePermiso(tab, 'ver')
             : modulosConsultaPermitidos.includes(tab);
-
         if (!isMaster && !permitido) {
-            showToast('No tiene permisos para acceder a esta sección', 'error');
+            showToast('No tiene permisos para acceder a esta seccion', 'error');
             return;
         }
     }
@@ -180,5 +181,4 @@ async function switchTab(tab) {
     if (tab === 'vacaciones' || tab === 'antiguedad' || tab === 'liquidaciones' || tab === 'salarios') {
         populateSelects();
     }
-}
 }
