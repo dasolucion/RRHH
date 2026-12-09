@@ -83,7 +83,13 @@ async function switchTab(tab) {
         const mv = mods.mod_ventas;
         const puedeVentas = (mv && mv.ver) || (usr?.rol === 'master' || usr?.rol === 'administrador');
         if (!puedeVentas) { showToast('No tiene permisos para acceder a Ventas', 'error'); return; }
-    } else {
+    }
+    // Tabs de Produccion
+    if (tab === 'prod-recepcion' || tab === 'prod-seleccion') {
+        const mods = (usr && usr.modulos) || appState.modulos || {};
+        const mp = mods.mod_produccion;
+        const puedeProd = (mp && mp.ver) || (usr?.rol === 'master' || usr?.rol === 'administrador');
+        if (!puedeProd) { showToast('No tiene acceso al modulo Produccion', 'error'); return; } else {
         // La matriz de permisos manda. El fallback mantiene el comportamiento
         // histórico si state.js aún no cargó tienePermiso().
         const permitido = (typeof tienePermiso === 'function')
@@ -164,9 +170,15 @@ async function switchTab(tab) {
         if (typeof cargarVentasClientes === 'function') await cargarVentasClientes();
         if (typeof cargarVentasFacturas === 'function') await cargarVentasFacturas();
         if (typeof cargarVentasCobros === 'function') await cargarVentasCobros();
+    } else if (tab === 'prod-recepcion') {
+        if (typeof cargarProdRecepciones === 'function') await cargarProdRecepciones();
+    } else if (tab === 'prod-seleccion') {
+        if (typeof cargarProdRecepciones === 'function') await cargarProdRecepciones();
+        if (typeof cargarProdSelecciones === 'function') await cargarProdSelecciones();
     }
 
     if (tab === 'vacaciones' || tab === 'antiguedad' || tab === 'liquidaciones' || tab === 'salarios') {
         populateSelects();
     }
+}
 }
