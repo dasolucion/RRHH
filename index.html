@@ -507,7 +507,7 @@
                         <p class="text-[11px] text-slate-400">Préstamos amortizables en nómina, abonos manuales/externos y anticipos de prestaciones (LOTTT Art. 144). El saldo no descontado permanece pendiente.</p></div>
                         <div class="flex items-center space-x-2 flex-wrap gap-y-2">
                             <button onclick="abrirModalNuevoPrestamo()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center space-x-1.5 transition shadow-lg shadow-emerald-600/20">
-                                <i class="fa-solid fa-plus"></i><span>Nuevo Préstamo / Anticipo</span>
+                                <i class="fa-solid fa-plus"></i><span>Nuevo Pr?stamo / Anticipo (N?mina)</span>
                             </button>
                             <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium"><i class="fa-solid fa-rotate mr-1.5"></i> Descuento y Reintegro Automático</span>
                         </div>
@@ -1692,18 +1692,27 @@
             <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                 <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
                     <div><h3 class="font-bold text-sm text-white"><i class="fa-solid fa-hand-holding-dollar text-cyan-400 mr-2"></i> Anticipos de Prestaciones - <span id="modal-anticipos-emp" class="text-cyan-400"></span></h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Cada anticipo se descuenta del capital acumulado en su fecha (LOTTT Art. 143)</p></div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Otorgados por prestaciones. Puede registrar anticipos históricos manualmente.</p></div>
                     <button onclick="closeModal('modal-anticipos')" class="text-slate-400 px-2"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
                 <input type="hidden" id="anticipo-emp-id">
-                <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800">
-                    <p class="text-[11px] text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> Módulo de <strong class="text-white">solo consulta</strong>. Los adelantos de prestaciones se registran desde <strong class="text-white">Prestaciones / Antigüedad</strong> y aquí se reflejan automáticamente.</p>
+                <div id="form-anticipo-prestacion-manual" class="px-4 py-3 bg-slate-950 border-b border-slate-800">
+                    <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-2">Registrar anticipo histórico (prestaciones)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                        <div class="sm:col-span-3"><label class="text-[11px] text-slate-400 block mb-1">Fecha</label>
+                        <input type="date" id="anticipo-pres-fecha" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-cyan-500"></div>
+                        <div class="sm:col-span-3"><label class="text-[11px] text-slate-400 block mb-1">Monto (Bs)</label>
+                        <input type="number" step="0.01" min="0" id="anticipo-pres-monto" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-cyan-500"></div>
+                        <div class="sm:col-span-4"><label class="text-[11px] text-slate-400 block mb-1">Concepto</label>
+                        <input type="text" id="anticipo-pres-concepto" placeholder="Ej: Anticipo histórico" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-cyan-500"></div>
+                        <div class="sm:col-span-2"><button onclick="agregarAnticipoPrestacionManual()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i>Agregar</button></div>
+                    </div>
                 </div>
                 <div class="overflow-y-auto custom-scrollbar p-4" style="max-height: 55vh;">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] sticky top-0 z-10"><tr><th class="p-2.5">Fecha</th><th class="p-2.5">Monto (Bs)</th><th class="p-2.5">Concepto</th></tr></thead>
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] sticky top-0 z-10"><tr><th class="p-2.5">Fecha</th><th class="p-2.5">Monto (Bs)</th><th class="p-2.5">Concepto</th><th class="p-2.5 text-right">Acción</th></tr></thead>
                         <tbody id="tabla-anticipos-body" class="divide-y divide-slate-800/50"></tbody>
-                        <tfoot><tr class="bg-slate-900/60 font-bold"><td class="p-2.5 text-slate-300">TOTAL ANTICIPOS:</td><td class="p-2.5 text-cyan-300 font-mono" id="total-anticipos-bs">Bs. 0.00</td><td></td></tr></tfoot>
+                        <tfoot><tr class="bg-slate-900/60 font-bold"><td class="p-2.5 text-slate-300">TOTAL ANTICIPOS:</td><td class="p-2.5 text-cyan-300 font-mono" id="total-anticipos-bs">Bs. 0.00</td><td colspan="2"></td></tr></tfoot>
                     </table>
                 </div>
                 <div class="p-4 border-t border-slate-800 flex justify-end bg-slate-950">
