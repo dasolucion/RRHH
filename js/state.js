@@ -502,9 +502,10 @@ function renderLogoEmpresa() {
     if (loginLogo) loginLogo.src = loginSrc;
     aplicarFaviconEmpresa(src);
     const _nombreEmpresa = (appState && appState.parametros && appState.parametros.nombre_empresa) || (emp && emp.nombre) || '';
-    const _nombreMostrar = _nombreEmpresa && _nombreEmpresa === _nombreEmpresa.toUpperCase()
+    let _nombreMostrar = _nombreEmpresa && _nombreEmpresa === _nombreEmpresa.toUpperCase()
       ? _nombreEmpresa.toLowerCase().replace(/\b([a-z???????])/g, c => c.toUpperCase())
       : _nombreEmpresa;
+    if (_nombreMostrar.toLowerCase().replace(/s+/g,' ').trim() === 'grupo pralum, c.a.' || _nombreMostrar.toLowerCase().replace(/s+/g,' ').trim() === 'grupo pralum c.a.') _nombreMostrar = 'Grupo Pralum, C.A.';
     if (nombreEl) nombreEl.innerText = _nombreMostrar;
     if (rifEl) rifEl.innerText = (appState && appState.parametros && appState.parametros.rif_empresa) || (emp && emp.rif) || '';
 }
@@ -531,8 +532,10 @@ function aplicarParametrosEnVista() {
 
     if (conectado) {
         const nombre = appState.parametros.nombre_empresa || 'EMPRESA';
-        const _nombreSide = (nombre || '').split('/')[0].trim() || 'Sistema RRHH';
-        const _nombreSideMostrar = _nombreSide === _nombreSide.toUpperCase() ? _nombreSide.toLowerCase().replace(/\b([a-z???????])/g,c=>c.toUpperCase()) : _nombreSide;
+        let _nombreSide = (nombre || '').split('/')[0].trim() || 'Sistema RRHH';
+        let _nombreSideMostrar = _nombreSide === _nombreSide.toUpperCase() ? _nombreSide.toLowerCase().replace(/\b([a-z???????])/g,c=>c.toUpperCase()) : _nombreSide;
+        const _ns = _nombreSideMostrar.toLowerCase().replace(/\s+/g,' ').trim();
+        if (_ns === 'grupo pralum, c.a.' || _ns === 'grupo pralum c.a.') _nombreSideMostrar = 'Grupo Pralum, C.A.';
         if (gId('brand-sidebar-title')) gId('brand-sidebar-title').innerText = _nombreSideMostrar;
         if (gId('brand-sidebar-rif')) gId('brand-sidebar-rif').innerText = appState.parametros.rif_empresa || '';
         if (gId('badge-uti-dias-base')) gId('badge-uti-dias-base').innerHTML = `<i class="fa-solid fa-scale-balanced mr-1.5"></i> Base: ${appState.parametros.dias_utilidades || 30} DÃ­as`;
