@@ -19,11 +19,15 @@ function _ventasPuede(accion) {
 
 /* ---------------- Datos maestros ---------------- */
 const VENTAS_MAESTROS = {
-  categorias: { tabla: 'ventas_categorias', tbody: 'ventas-cat-body', input: 'ventas-cat-nuevo', label: 'categoría' },
+  categorias: { tabla: 'ventas_categorias', tbody: 'ventas-cat-body', input: 'ventas-cat-nuevo', label: 'categor?a' },
   grupos:     { tabla: 'ventas_grupos', tbody: 'ventas-grupo-body', input: 'ventas-grupo-nuevo', label: 'grupo' },
-  tipos:      { tabla: 'ventas_tipos_cliente', tbody: 'ventas-tipo-body', input: 'ventas-tipo-nuevo', label: 'tipo de cliente' }
+  tipos:      { tabla: 'ventas_tipos_cliente', tbody: 'ventas-tipo-body', input: 'ventas-tipo-nuevo', label: 'tipo de cliente' },
+  vendedores: { tabla: 'ventas_vendedores', tbody: 'ventas-vend-body', input: 'ventas-vend-nuevo', label: 'vendedor' },
+  formas_pago:{ tabla: 'ventas_formas_pago', tbody: 'ventas-fp-body', input: 'ventas-fp-nuevo', label: 'forma de pago' },
+  bancos:     { tabla: 'ventas_bancos', tbody: 'ventas-banco-body', input: 'ventas-banco-nuevo', label: 'banco' }
 };
-appState.ventasMaestros = appState.ventasMaestros || { categorias: [], grupos: [], tipos: [] };
+appState.ventasMaestros = appState.ventasMaestros || { categorias: [], grupos: [], tipos: [], vendedores: [], formas_pago: [], bancos: [] };
+appState.ventasTasas = appState.ventasTasas || [];
 
 async function cargarVentasMaestros() {
   if (!_ventasPuede('ver')) return;
@@ -33,6 +37,7 @@ async function cargarVentasMaestros() {
     appState.ventasMaestros[k] = data || [];
     renderVentasMaestro(k);
   }
+  await cargarVentasTasas();
   _poblarSelectsMaestros();
 }
 
@@ -1118,3 +1123,84 @@ window._vfLinea = _vfLinea;
 window._vfQuitar = _vfQuitar;
 window._vc2FacturaCambio = _vc2FacturaCambio;
 window._vc2CalcBs = _vc2CalcBs;
+
+
+/* ---------------- Tasas de cambio (ventas_tasas_config) ---------------- */
+async function cargarVentasTasas() {
+  if (!_ventasPuede('ver')) return;
+  const { data, error } = await apiClient.from('ventas_tasas_config').select('*').order('orden', { ascending: true }).order('nombre', { ascending: true }).limit(200);
+  if (error) { console.warn('ventas_tasas_config:', error); return; }
+  appState.ventasTasas = data || [];
+  renderVentasTasas();
+}
+
+function renderVentasTasas() {
+  const tbody = gId('ventas-tasa-body'); if (!tbody) return;
+  const rows = appState.ventasTasas || [];
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-500">Sin tasas. Agrega BCV, Paralelo y Personalizada.</td></tr>'; return; }
+  const puedeEditar = _ventasPuede('editar');
+  tbody.innerHTML = rows.map(r => {
+    const activa = Number(r.activa) === 1 || r.activa === true;
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="p-2.5 text-white font-medium">${esc(r.nombre||'')}</td>
+      <td class="p-2.5 font-mono text-emerald-300">${Number(r.valor||0).toFixed(2)}</td>
+      <td class="p-2.5">${activa ? '<span class="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded">S?</span>' : '<span class="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded">No</span>'}</td>
+      <td class="p-2.5 text-right whitespace-nowrap">${puedeEditar ? `<button onclick="editarVentasTasa('${r.id}')" class="text-sky-400 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button><button onclick="toggleVentasTasa('${r.id}')" class="text-amber-400 mr-2" title="Activar/Desactivar"><i class="fa-solid fa-power-off"></i></button>` : ''}<button onclick="eliminarVentasTasa('${r.id}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function crearVentasTasa() {
+  if (!_ventasPuede('crear')) return showToast('Sin permiso para crear', 'error');
+  const nombre = (gId('ventas-tasa-nombre')?.value || '').trim();
+  const valor = parseFloat(gId('ventas-tasa-valor')?.value) || 0;
+  if (!nombre) return showToast('Escribe el nombre de la tasa', 'error');
+  const { error } = await apiClient.from('ventas_tasas_config').insert([{ id: 'tasa-' + Date.now(), nombre, valor, activa: 1, orden: (appState.ventasTasas||[]).length }]);
+  if (error) return showToast('Error: ' + (error.message||error), 'error');
+  if (gId('ventas-tasa-nombre')) gId('ventas-tasa-nombre').value = '';
+  if (gId('ventas-tasa-valor')) gId('ventas-tasa-valor').value = '';
+  showToast('Tasa creada');
+  await cargarVentasTasas();
+}
+
+async function editarVentasTasa(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso para editar', 'error');
+  const t = (appState.ventasTasas||[]).find(x => String(x.id) === String(id));
+  if (!t) return;
+  const nombre = prompt('Nombre de la tasa:', t.nombre || '');
+  if (nombre === null) return;
+  const valorStr = prompt('Valor:', String(t.valor ?? 0));
+  if (valorStr === null) return;
+  const valor = parseFloat(valorStr) || 0;
+  const { error } = await apiClient.from('ventas_tasas_config').update({ nombre: nombre.trim() || t.nombre, valor, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('Error: ' + (error.message||error), 'error');
+  showToast('Tasa actualizada');
+  await cargarVentasTasas();
+}
+
+async function toggleVentasTasa(id) {
+  if (!_ventasPuede('editar')) return showToast('Sin permiso para editar', 'error');
+  const t = (appState.ventasTasas||[]).find(x => String(x.id) === String(id));
+  if (!t) return;
+  const activa = Number(t.activa) === 1 || t.activa === true ? 0 : 1;
+  const { error } = await apiClient.from('ventas_tasas_config').update({ activa, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast('Error: ' + (error.message||error), 'error');
+  await cargarVentasTasas();
+}
+
+async function eliminarVentasTasa(id) {
+  if (!_ventasPuede('borrar')) return showToast('Sin permiso para borrar', 'error');
+  const t = (appState.ventasTasas||[]).find(x => String(x.id) === String(id));
+  if (!t) return;
+  if (!confirm(`?Eliminar la tasa "${t.nombre}"?`)) return;
+  const { error } = await apiClient.from('ventas_tasas_config').delete().eq('id', id);
+  if (error) return showToast('Error: ' + (error.message||error), 'error');
+  showToast('Tasa eliminada');
+  await cargarVentasTasas();
+}
+
+window.cargarVentasTasas = cargarVentasTasas;
+window.crearVentasTasa = crearVentasTasa;
+window.editarVentasTasa = editarVentasTasa;
+window.toggleVentasTasa = toggleVentasTasa;
+window.eliminarVentasTasa = eliminarVentasTasa;
