@@ -1,4 +1,4 @@
-/* js/produccion.js - Producción V1 (P1): Recepción de café + Selección café verde */
+/* js/produccion.js - Producci?n V1 (P1): Recepci?n de caf? + Selecci?n caf? verde */
 window.appState = window.appState || {};
 appState.prodRecepciones = appState.prodRecepciones || [];
 appState.prodSelecciones = appState.prodSelecciones || [];
@@ -17,6 +17,110 @@ function _prodPuede(accion) {
   return false;
 }
 
+function _prodPuedeAprobar() {
+  const rol = String((appState.usuarioActual && appState.usuarioActual.rol) || '').toLowerCase();
+  return rol === 'master' || rol === 'administrador';
+}
+
+function _prodGetTiposCafe() {
+  const p = appState.parametros || {};
+  const arr = Array.isArray(p.prod_tipos_cafe) ? p.prod_tipos_cafe : [];
+  return arr.map(x => String(x || '').trim()).filter(Boolean);
+}
+
+function _prodSetTiposCafe(arr) {
+  if (!appState.parametros) appState.parametros = {};
+  appState.parametros.prod_tipos_cafe = Array.from(new Set((arr || []).map(x => String(x||'').trim()).filter(Boolean)));
+}
+
+async function _prodGuardarTiposCafe() {
+  if (typeof guardarParametrosGenerales === 'function') {
+    await guardarParametrosGenerales();
+  }
+}
+
+function _prodProveedoresDesdeRecepciones() {
+  const set = new Set();
+  (appState.prodRecepciones || []).forEach(r => { const v = String(r.proveedor || '').trim(); if (v) set.add(v); });
+  return Array.from(set).sort((a,b)=>a.localeCompare(b,'es'));
+}
+
+function prodCargarProveedoresTipos(selProveedor, selTipo) {
+  const provSel = gId('pr-proveedor');
+  const tipoSel = gId('pr-tipo-cafe');
+  const proveedores = _prodProveedoresDesdeRecepciones();
+  const tipos = _prodGetTiposCafe();
+
+  if (provSel) {
+    const actual = selProveedor !== undefined ? selProveedor : provSel.value;
+    provSel.innerHTML = '<option value="">Seleccione proveedor...</option>' +
+      proveedores.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('') +
+      (actual && !proveedores.includes(actual) ? `<option value="${esc(actual)}">${esc(actual)}</option>` : '');
+    if (actual) provSel.value = actual;
+  }
+  if (tipoSel) {
+    const actualT = selTipo !== undefined ? selTipo : tipoSel.value;
+    tipoSel.innerHTML = '<option value="">Seleccione tipo...</option>' +
+      tipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') +
+      (actualT && !tipos.includes(actualT) ? `<option value="${esc(actualT)}">${esc(actualT)}</option>` : '');
+    if (actualT) tipoSel.value = actualT;
+  }
+}
+
+async function prodAgregarProveedorRapido() {
+  const nombre = prompt('Nombre del proveedor:');
+  if (!nombre) return;
+  const v = String(nombre).trim();
+  if (!v) return;
+  const provSel = gId('pr-proveedor');
+  if (provSel) {
+    const exists = Array.from(provSel.options).some(o => o.value.toLowerCase() === v.toLowerCase());
+    if (!exists) {
+      const opt = document.createElement('option');
+      opt.value = v; opt.textContent = v;
+      provSel.appendChild(opt);
+    }
+    provSel.value = v;
+  }
+  showToast('Proveedor agregado a la lista');
+}
+
+async function prodAgregarTipoCafeRapido() {
+  const nombre = prompt('Nuevo tipo de caf? (ej: Verde, Pergamino):');
+  if (!nombre) return;
+  const v = String(nombre).trim();
+  if (!v) return;
+  const tipos = _prodGetTiposCafe();
+  if (!tipos.some(t => t.toLowerCase() === v.toLowerCase())) {
+    tipos.push(v);
+    _prodSetTiposCafe(tipos);
+    try { await _prodGuardarTiposCafe(); } catch (e) { console.warn('No se pudo guardar tipo de caf? en par?metros', e); }
+  }
+  prodCargarProveedoresTipos(undefined, v);
+  showToast('Tipo de caf? guardado');
+}
+
+function prodToggleMotivoRechazo() {
+  const estado = gId('pr-estado')?.value;
+  const wrap = gId('pr-motivo-wrap');
+  if (wrap) wrap.classList.toggle('hidden', estado !== 'No aprobado');
+}
+
+function _prodParseObs(obs) {
+  const s = String(obs || '');
+  const m = s.match(/^Motivo:\s*(.+?)(?:\n|$)([\s\S]*)$/);
+  if (m) return { motivo: m[1].trim(), nota: (m[2] || '').replace(/^\s*Nota:\s*/, '').trim() };
+  return { motivo: '', nota: s.trim() };
+}
+
+function _prodComposeObs(motivo, nota) {
+  const mot = String(motivo||'').trim();
+  const n = String(nota||'').trim();
+  if (mot && n) return `Motivo: ${mot}\nNota: ${n}`;
+  if (mot) return `Motivo: ${mot}`;
+  return n;
+}
+
 async function _prodSiguienteNumero(tipo) {
   const { data } = await apiClient.from('ventas_secuencias').select('*').eq('empresa_id', 'default').eq('tipo', tipo).limit(1);
   const fila = (data || [])[0];
@@ -28,7 +132,7 @@ async function _prodSiguienteNumero(tipo) {
   return (Date.now() % 100000);
 }
 
-/* ---------------- Recepción de café ---------------- */
+/* ---------------- Recepci?n de caf? ---------------- */
 async function cargarProdRecepciones() {
   if (!_prodPuede('ver')) return;
   const { data, error } = await apiClient.from('prod_recepcion_cafe').select('*').order('fecha', { ascending: false }).limit(500);
@@ -42,20 +146,23 @@ function renderProdRecepciones() {
   const q = ((gId('prod-recepcion-buscar')?.value) || '').toLowerCase().trim();
   const rows = (appState.prodRecepciones || []).filter(r => {
     if (!q) return true;
-    return [r.numero, r.proveedor, r.lote_proveedor, r.tipo_cafe, r.estado, r.fecha].some(v => String(v||'').toLowerCase().includes(q));
+    return [r.numero, r.proveedor, r.tipo_cafe, r.estado, r.fecha, r.observaciones].some(v => String(v||'').toLowerCase().includes(q));
   });
   if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-500">Sin recepciones registradas.</td></tr>'; return; }
   const puedeEditar = _prodPuede('editar');
   tbody.innerHTML = rows.map(r => {
-    const badge = r.estado === 'Anulado' ? 'bg-rose-900/40 text-rose-300' : 'bg-emerald-900/40 text-emerald-300';
+    const est = String(r.estado || '');
+    const badge = est === 'Aprobado' ? 'bg-emerald-900/40 text-emerald-300'
+      : (est === 'No aprobado' ? 'bg-rose-900/40 text-rose-300'
+      : (est === 'Anulado' ? 'bg-slate-800 text-slate-400' : 'bg-amber-900/40 text-amber-300'));
     return `<tr class="hover:bg-slate-800/40">
       <td class="p-3 font-mono text-sky-300">${esc(r.numero ?? '')}</td>
       <td class="p-3 text-slate-300">${esc(r.fecha||'')}</td>
       <td class="p-3 text-white">${esc(r.proveedor||'')}</td>
-      <td class="p-3 text-slate-300">${esc(r.lote_proveedor||'')}</td>
       <td class="p-3 text-slate-300">${esc(r.tipo_cafe||'')}</td>
       <td class="p-3 text-right text-white">${Number(r.cantidad_kg||0).toFixed(2)}</td>
-      <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${badge}">${esc(r.estado||'')}</span></td>
+      <td class="p-3 text-slate-300">${esc(r.sacos ?? '')}</td>
+      <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${badge}">${esc(est||'')}</span></td>
       <td class="p-3 text-right">${puedeEditar ? `<button onclick="editarProdRecepcion('${r.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>` : ''}</td>
     </tr>`;
   }).join('');
@@ -67,25 +174,34 @@ function abrirModalProdRecepcion() {
   gId('form-prod-recepcion').reset();
   gId('pr-fecha').value = new Date().toISOString().slice(0,10);
   gId('pr-estado').value = 'Recibido';
-  gId('modal-prod-recepcion-titulo').innerText = 'Nueva recepción de café';
+  gId('pr-estado').disabled = true;
+  gId('pr-estado-hint').innerText = 'Al registrar queda como ?Recibido?. Luego un usuario autorizado puede aprobar o no aprobar.';
+  prodCargarProveedoresTipos('', '');
+  gId('pr-motivo-rechazo').value = '';
+  prodToggleMotivoRechazo();
+  gId('modal-prod-recepcion-titulo').innerText = 'Nueva recepci?n de caf?';
   openModal('modal-prod-recepcion');
 }
 
 function editarProdRecepcion(id) {
   if (!_prodPuede('editar')) return showToast('Sin permiso para editar', 'error');
   const r = (appState.prodRecepciones||[]).find(x => String(x.id)===String(id)); if (!r) return;
+  const aprobador = _prodPuedeAprobar();
   gId('pr-id').value = r.id;
   gId('pr-fecha').value = r.fecha || '';
-  gId('pr-proveedor').value = r.proveedor || '';
-  gId('pr-lote-proveedor').value = r.lote_proveedor || '';
-  gId('pr-tipo-cafe').value = r.tipo_cafe || '';
+  prodCargarProveedoresTipos(r.proveedor || '', r.tipo_cafe || '');
   gId('pr-cantidad').value = r.cantidad_kg ?? 0;
   gId('pr-sacos').value = r.sacos ?? 0;
-  gId('pr-humedad').value = r.humedad_pct ?? '';
-  gId('pr-merma').value = r.merma_pct ?? '';
-  gId('pr-observaciones').value = r.observaciones || '';
+  const parsed = _prodParseObs(r.observaciones || '');
+  gId('pr-observaciones').value = parsed.nota || '';
+  gId('pr-motivo-rechazo').value = parsed.motivo || '';
   gId('pr-estado').value = r.estado || 'Recibido';
-  gId('modal-prod-recepcion-titulo').innerText = 'Editar recepción de café';
+  gId('pr-estado').disabled = !aprobador;
+  gId('pr-estado-hint').innerText = aprobador
+    ? 'Puede cambiar a Aprobado o No aprobado.'
+    : 'Solo un usuario autorizado puede aprobar o no aprobar.';
+  prodToggleMotivoRechazo();
+  gId('modal-prod-recepcion-titulo').innerText = 'Editar recepci?n de caf?';
   openModal('modal-prod-recepcion');
 }
 
@@ -94,20 +210,36 @@ async function guardarProdRecepcion(ev) {
   const id = gId('pr-id').value;
   if (id && !_prodPuede('editar')) return showToast('Sin permiso', 'error');
   if (!id && !_prodPuede('crear')) return showToast('Sin permiso', 'error');
+
+  const aprobador = _prodPuedeAprobar();
+  let estado = gId('pr-estado').value;
+  if (!id) estado = 'Recibido'; // siempre recibido al crear
+  if (id && !aprobador) {
+    const original = (appState.prodRecepciones||[]).find(x => String(x.id)===String(id));
+    estado = original ? (original.estado || 'Recibido') : 'Recibido';
+  }
+
+  const motivo = gId('pr-motivo-rechazo').value;
+  const nota = gId('pr-observaciones').value.trim();
+  if (estado === 'No aprobado' && !motivo) return showToast('Seleccione el motivo de no aprobaci?n', 'error');
+
   const payload = {
     fecha: gId('pr-fecha').value,
     proveedor: gId('pr-proveedor').value.trim(),
-    lote_proveedor: gId('pr-lote-proveedor').value.trim(),
+    lote_proveedor: '',
     tipo_cafe: gId('pr-tipo-cafe').value.trim(),
     cantidad_kg: parseFloat(gId('pr-cantidad').value || '0') || 0,
     sacos: parseInt(gId('pr-sacos').value || '0', 10) || 0,
-    humedad_pct: gId('pr-humedad').value === '' ? null : parseFloat(gId('pr-humedad').value),
-    merma_pct: gId('pr-merma').value === '' ? null : parseFloat(gId('pr-merma').value),
-    observaciones: gId('pr-observaciones').value.trim(),
-    estado: gId('pr-estado').value,
+    humedad_pct: null,
+    merma_pct: null,
+    observaciones: estado === 'No aprobado' ? _prodComposeObs(motivo, nota) : nota,
+    estado,
     empresa_id: (appState.empresaActivaId || appState.empresaActiva?.id || 'default')
   };
   if (!payload.fecha || !payload.proveedor) return showToast('Fecha y proveedor son requeridos', 'error');
+  if (!payload.tipo_cafe) return showToast('Seleccione el tipo de caf?', 'error');
+  if (payload.cantidad_kg <= 0) return showToast('La cantidad en kg debe ser mayor a 0', 'error');
+
   let error;
   if (id) ({ error } = await apiClient.from('prod_recepcion_cafe').update(payload).eq('id', id));
   else {
@@ -116,11 +248,11 @@ async function guardarProdRecepcion(ev) {
   }
   if (error) { console.error(error); return showToast('Error al guardar: ' + (error.message||error), 'error'); }
   closeModal('modal-prod-recepcion');
-  showToast(id ? 'Recepción actualizada' : 'Recepción registrada');
+  showToast(id ? 'Recepci?n actualizada' : 'Recepci?n registrada');
   await cargarProdRecepciones();
 }
 
-/* ---------------- Selección café verde ---------------- */
+/* ---------------- Selecci?n caf? verde ---------------- */
 async function cargarProdSelecciones() {
   if (!_prodPuede('ver')) return;
   const { data, error } = await apiClient.from('prod_seleccion_cafe_verde').select('*').order('fecha', { ascending: false }).limit(500);
@@ -160,7 +292,7 @@ function abrirModalProdSeleccion() {
   gId('ps-fecha').value = new Date().toISOString().slice(0,10);
   gId('ps-estado').value = 'En proceso';
   _poblarRecepcionesSelect();
-  gId('modal-prod-seleccion-titulo').innerText = 'Nueva selección de café verde';
+  gId('modal-prod-seleccion-titulo').innerText = 'Nueva selecci?n de caf? verde';
   openModal('modal-prod-seleccion');
 }
 
@@ -168,7 +300,7 @@ function _poblarRecepcionesSelect() {
   const sel = gId('ps-recepcion'); if (!sel) return;
   const actual = sel.value;
   const recs = (appState.prodRecepciones||[]).filter(r => r.estado !== 'Anulado');
-  sel.innerHTML = '<option value="">(opcional) Seleccione recepción</option>' + recs.map(r => `<option value="${esc(r.id)}">#${esc(r.numero||'')} - ${esc(r.proveedor||'')} ${esc(r.lote_proveedor||'')}</option>`).join('');
+  sel.innerHTML = '<option value="">(opcional) Seleccione recepci?n</option>' + recs.map(r => `<option value="${esc(r.id)}">#${esc(r.numero||'')} - ${esc(r.proveedor||'')} ${esc(r.tipo_cafe||'')}</option>`).join('');
   if ([...sel.options].some(o => o.value === actual)) sel.value = actual;
 }
 
@@ -187,7 +319,7 @@ function editarProdSeleccion(id) {
   gId('ps-responsable').value = r.responsable || '';
   gId('ps-observaciones').value = r.observaciones || '';
   gId('ps-estado').value = r.estado || 'En proceso';
-  gId('modal-prod-seleccion-titulo').innerText = 'Editar selección de café verde';
+  gId('modal-prod-seleccion-titulo').innerText = 'Editar selecci?n de caf? verde';
   openModal('modal-prod-seleccion');
 }
 
@@ -218,7 +350,7 @@ async function guardarProdSeleccion(ev) {
   }
   if (error) { console.error(error); return showToast('Error al guardar: ' + (error.message||error), 'error'); }
   closeModal('modal-prod-seleccion');
-  showToast(id ? 'Selección actualizada' : 'Selección registrada');
+  showToast(id ? 'Selecci?n actualizada' : 'Selecci?n registrada');
   await cargarProdSelecciones();
 }
 
@@ -227,8 +359,43 @@ window.renderProdRecepciones = renderProdRecepciones;
 window.abrirModalProdRecepcion = abrirModalProdRecepcion;
 window.editarProdRecepcion = editarProdRecepcion;
 window.guardarProdRecepcion = guardarProdRecepcion;
+window.prodAgregarProveedorRapido = prodAgregarProveedorRapido;
+window.prodAgregarTipoCafeRapido = prodAgregarTipoCafeRapido;
+window.prodToggleMotivoRechazo = prodToggleMotivoRechazo;
 window.cargarProdSelecciones = cargarProdSelecciones;
 window.renderProdSelecciones = renderProdSelecciones;
 window.abrirModalProdSeleccion = abrirModalProdSeleccion;
 window.editarProdSeleccion = editarProdSeleccion;
 window.guardarProdSeleccion = guardarProdSeleccion;
+
+
+function renderTiposCafeParametros() {
+  const wrap = gId('param-tipos-cafe-list');
+  if (!wrap) return;
+  const tipos = _prodGetTiposCafe();
+  if (!tipos.length) { wrap.innerHTML = '<span class="text-slate-500">Sin tipos registrados.</span>'; return; }
+  wrap.innerHTML = tipos.map(t => `<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200">${esc(t)}<button onclick="eliminarTipoCafeParametro('${esc(t).replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300" title="Quitar"><i class="fa-solid fa-xmark"></i></button></span>`).join('');
+}
+
+async function agregarTipoCafeParametro() {
+  const inp = gId('param-nuevo-tipo-cafe');
+  const v = String(inp?.value || '').trim();
+  if (!v) return;
+  const tipos = _prodGetTiposCafe();
+  if (!tipos.some(t => t.toLowerCase() === v.toLowerCase())) tipos.push(v);
+  _prodSetTiposCafe(tipos);
+  if (inp) inp.value = '';
+  renderTiposCafeParametros();
+  try { await _prodGuardarTiposCafe(); showToast('Tipo de caf? agregado'); } catch(e){ console.warn(e); showToast('Tipo agregado (no se pudo guardar en servidor)', 'warn'); }
+}
+
+async function eliminarTipoCafeParametro(nombre) {
+  const tipos = _prodGetTiposCafe().filter(t => t.toLowerCase() !== String(nombre||'').toLowerCase());
+  _prodSetTiposCafe(tipos);
+  renderTiposCafeParametros();
+  try { await _prodGuardarTiposCafe(); } catch(e){ console.warn(e); }
+}
+
+window.renderTiposCafeParametros = renderTiposCafeParametros;
+window.agregarTipoCafeParametro = agregarTipoCafeParametro;
+window.eliminarTipoCafeParametro = eliminarTipoCafeParametro;

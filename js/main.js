@@ -138,6 +138,7 @@ async function switchTab(tab) {
         alCambiarEmpleadoHistorico();
     } else if (tab === 'parametros') {
         renderTablaTasasMensuales();
+        if (typeof renderTiposCafeParametros === 'function') renderTiposCafeParametros();
     } else if (tab === 'vacaciones-historico') {
         renderHistoricoVacaciones();
     } else if (tab === 'impuestos') {
