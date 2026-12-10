@@ -501,7 +501,11 @@ function renderLogoEmpresa() {
         : 'assets/marca/credenciales-logo-azul.png');
     if (loginLogo) loginLogo.src = loginSrc;
     aplicarFaviconEmpresa(src);
-    if (nombreEl) nombreEl.innerText = (appState && appState.parametros && appState.parametros.nombre_empresa) || (emp && emp.nombre) || '';
+    const _nombreEmpresa = (appState && appState.parametros && appState.parametros.nombre_empresa) || (emp && emp.nombre) || '';
+    const _nombreMostrar = _nombreEmpresa && _nombreEmpresa === _nombreEmpresa.toUpperCase()
+      ? _nombreEmpresa.toLowerCase().replace(/\b([a-z???????])/g, c => c.toUpperCase())
+      : _nombreEmpresa;
+    if (nombreEl) nombreEl.innerText = _nombreMostrar;
     if (rifEl) rifEl.innerText = (appState && appState.parametros && appState.parametros.rif_empresa) || (emp && emp.rif) || '';
 }
 
@@ -527,7 +531,9 @@ function aplicarParametrosEnVista() {
 
     if (conectado) {
         const nombre = appState.parametros.nombre_empresa || 'EMPRESA';
-        if (gId('brand-sidebar-title')) gId('brand-sidebar-title').innerText = (nombre || '').split('/')[0].trim() || 'Sistema RRHH';
+        const _nombreSide = (nombre || '').split('/')[0].trim() || 'Sistema RRHH';
+        const _nombreSideMostrar = _nombreSide === _nombreSide.toUpperCase() ? _nombreSide.toLowerCase().replace(/\b([a-z???????])/g,c=>c.toUpperCase()) : _nombreSide;
+        if (gId('brand-sidebar-title')) gId('brand-sidebar-title').innerText = _nombreSideMostrar;
         if (gId('brand-sidebar-rif')) gId('brand-sidebar-rif').innerText = appState.parametros.rif_empresa || '';
         if (gId('badge-uti-dias-base')) gId('badge-uti-dias-base').innerHTML = `<i class="fa-solid fa-scale-balanced mr-1.5"></i> Base: ${appState.parametros.dias_utilidades || 30} DÃ­as`;
     } else {
