@@ -291,6 +291,7 @@
                 <div id="nav-group-produccion" class="hidden">
                     <button id="nav-prod-recepcion" onclick="switchTab('prod-recepcion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-seedling w-5 text-center"></i><span>Recepci?n de caf?</span></button>
                     <button id="nav-prod-seleccion" onclick="switchTab('prod-seleccion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-magnifying-glass w-5 text-center"></i><span>Selecci?n caf? verde</span></button>
+                    <button id="nav-prod-parametros" onclick="switchTab('prod-parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center"></i><span>Par?metros</span></button>
                     <div class="pt-2 my-1 border-t border-slate-800"></div>
                     <button onclick="volverASelectorModulos()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left w-5 text-center"></i><span>Volver a módulos</span></button>
                   </div>
@@ -1007,6 +1008,61 @@
   </div>
 </div>
 
+
+<div id="tab-prod-parametros-content" class="tab-content hidden space-y-6">
+  <div class="flex justify-between items-start gap-4 flex-wrap">
+    <div>
+      <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producci?n</div>
+      <h2 class="text-2xl font-bold text-white">Par?metros de producci?n</h2>
+      <p class="text-sm text-slate-400">Configura tipos de caf? y proveedores usados en recepci?n.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-mug-hot text-amber-400 mr-2"></i>Tipos de caf?</h3>
+          <p class="text-[11px] text-slate-400">Crear y eliminar tipos disponibles en recepci?n.</p>
+        </div>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex gap-2">
+          <input id="prod-param-tipo-nombre" placeholder="Ej: Verde, Pergamino..." class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+          <button onclick="prodGuardarTipoCafe()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold">Agregar</button>
+        </div>
+        <div id="prod-param-tipos-list" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-truck text-sky-400 mr-2"></i>Proveedores</h3>
+          <p class="text-[11px] text-slate-400">Ver, crear, editar y eliminar proveedores.</p>
+        </div>
+      </div>
+      <div class="p-4 space-y-3">
+        <input type="hidden" id="prod-prov-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="prod-prov-nombre" placeholder="Nombre / Raz?n social *" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none sm:col-span-2">
+          <input id="prod-prov-rif" placeholder="RIF / C?dula" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+          <input id="prod-prov-telefono" placeholder="Tel?fono" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        </div>
+        <div class="flex gap-2">
+          <button onclick="prodGuardarProveedor()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold">Guardar proveedor</button>
+          <button onclick="prodLimpiarProveedorForm()" class="px-3.5 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Limpiar</button>
+        </div>
+        <div class="overflow-x-auto border border-slate-800 rounded-lg">
+          <table class="w-full text-left text-xs text-slate-300 min-w-[420px]">
+            <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-2.5">Nombre</th><th class="p-2.5">RIF</th><th class="p-2.5">Tel?fono</th><th class="p-2.5 text-right">Acciones</th></tr></thead>
+            <tbody id="prod-param-proveedores-body" class="divide-y divide-slate-800/70"><tr><td colspan="4" class="p-3 text-center text-slate-500">Sin proveedores.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- MODAL RECEPCI?N CAF? -->
 <div id="modal-prod-recepcion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">

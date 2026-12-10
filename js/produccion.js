@@ -39,8 +39,29 @@ async function _prodGuardarTiposCafe() {
   }
 }
 
+function _prodGetProveedores() {
+  const p = appState.parametros || {};
+  const arr = Array.isArray(p.prod_proveedores) ? p.prod_proveedores : [];
+  // normaliza: strings heredados -> objetos
+  return arr.map(x => {
+    if (typeof x === 'string') return { id: ('p_' + Math.random().toString(36).slice(2,9)), nombre: x.trim(), rif: '', telefono: '' };
+    return { id: String(x.id || ('p_' + Math.random().toString(36).slice(2,9))), nombre: String(x.nombre||'').trim(), rif: String(x.rif||'').trim(), telefono: String(x.telefono||'').trim() };
+  }).filter(x => x.nombre);
+}
+function _prodSetProveedores(arr) {
+  if (!appState.parametros) appState.parametros = {};
+  // dedupe por nombre (case-insensitive), conserva primero
+  const seen = new Set();
+  appState.parametros.prod_proveedores = (arr || []).filter(x => {
+    const n = String(x.nombre||'').trim().toLowerCase();
+    if (!n || seen.has(n)) return false;
+    seen.add(n); return true;
+  }).map(x => ({ id: String(x.id || ('p_' + Math.random().toString(36).slice(2,9))), nombre: String(x.nombre||'').trim(), rif: String(x.rif||'').trim(), telefono: String(x.telefono||'').trim() }));
+}
+
 function _prodProveedoresDesdeRecepciones() {
   const set = new Set();
+  _prodGetProveedores().forEach(p => { if (p.nombre) set.add(p.nombre); });
   (appState.prodRecepciones || []).forEach(r => { const v = String(r.proveedor || '').trim(); if (v) set.add(v); });
   return Array.from(set).sort((a,b)=>a.localeCompare(b,'es'));
 }
@@ -72,17 +93,15 @@ async function prodAgregarProveedorRapido() {
   if (!nombre) return;
   const v = String(nombre).trim();
   if (!v) return;
-  const provSel = gId('pr-proveedor');
-  if (provSel) {
-    const exists = Array.from(provSel.options).some(o => o.value.toLowerCase() === v.toLowerCase());
-    if (!exists) {
-      const opt = document.createElement('option');
-      opt.value = v; opt.textContent = v;
-      provSel.appendChild(opt);
-    }
-    provSel.value = v;
+  const lista = _prodGetProveedores();
+  if (!lista.some(p => p.nombre.toLowerCase() === v.toLowerCase())) {
+    lista.push({ id: 'p_' + Date.now().toString(36), nombre: v, rif: '', telefono: '' });
+    _prodSetProveedores(lista);
+    try { await _prodGuardarTiposCafe(); } catch(e) { console.warn('No se pudo guardar proveedor', e); }
   }
-  showToast('Proveedor agregado a la lista');
+  prodCargarProveedoresTipos(v, undefined);
+  renderProdProveedoresParametros();
+  showToast('Proveedor agregado');
 }
 
 async function prodAgregarTipoCafeRapido() {
@@ -399,3 +418,125 @@ async function eliminarTipoCafeParametro(nombre) {
 window.renderTiposCafeParametros = renderTiposCafeParametros;
 window.agregarTipoCafeParametro = agregarTipoCafeParametro;
 window.eliminarTipoCafeParametro = eliminarTipoCafeParametro;
+
+
+/* -------- Parámetros de Producción (tipos de café + proveedores) -------- */
+function renderProdTiposCafeParametros() {
+  const wrap = gId('prod-param-tipos-list');
+  const tipos = _prodGetTiposCafe();
+  if (typeof renderTiposCafeParametros === 'function') renderTiposCafeParametros();
+  if (!wrap) return;
+  if (!tipos.length) { wrap.innerHTML = '<div class="text-slate-500 text-xs">Sin tipos registrados.</div>'; return; }
+  wrap.innerHTML = tipos.map(t =>
+    '<div class="flex items-center justify-between gap-2 bg-slate-800/60 border border-slate-700 rounded-lg px-3 py-2">' +
+      '<span class="text-slate-200 text-xs">' + esc(t) + '</span>' +
+      '<button onclick="prodEliminarTipoCafe(\'' + esc(t).replace(/'/g, "\\'") + '\')" class="text-rose-400 hover:text-rose-300 text-xs" title="Eliminar"><i class="fa-solid fa-trash"></i></button>' +
+    '</div>'
+  ).join('');
+}
+
+async function prodGuardarTipoCafe() {
+  const inp = gId('prod-param-tipo-nombre');
+  const v = String(inp?.value || '').trim();
+  if (!v) return showToast('Escribe el tipo de café', 'error');
+  const tipos = _prodGetTiposCafe();
+  if (tipos.some(t => t.toLowerCase() === v.toLowerCase())) return showToast('Ese tipo ya existe', 'error');
+  tipos.push(v);
+  _prodSetTiposCafe(tipos);
+  if (inp) inp.value = '';
+  renderProdTiposCafeParametros();
+  prodCargarProveedoresTipos(undefined, undefined);
+  try { await _prodGuardarTiposCafe(); showToast('Tipo de café agregado'); } catch(e){ console.warn(e); showToast('Tipo agregado (no se pudo guardar en servidor)', 'warn'); }
+}
+
+async function prodEliminarTipoCafe(nombre) {
+  if (!confirm('¿Eliminar el tipo de café "' + nombre + '"?')) return;
+  const tipos = _prodGetTiposCafe().filter(t => t.toLowerCase() !== String(nombre||'').toLowerCase());
+  _prodSetTiposCafe(tipos);
+  renderProdTiposCafeParametros();
+  prodCargarProveedoresTipos(undefined, undefined);
+  try { await _prodGuardarTiposCafe(); } catch(e){ console.warn(e); }
+}
+
+function renderProdProveedoresParametros() {
+  const tbody = gId('prod-param-proveedores-body');
+  const lista = _prodGetProveedores().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  if (!tbody) return;
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-500">Sin proveedores.</td></tr>'; return; }
+  tbody.innerHTML = lista.map(p =>
+    '<tr class="hover:bg-slate-800/40">' +
+      '<td class="p-2.5 text-white">' + esc(p.nombre) + '</td>' +
+      '<td class="p-2.5 text-slate-300">' + esc(p.rif||'-') + '</td>' +
+      '<td class="p-2.5 text-slate-300">' + esc(p.telefono||'-') + '</td>' +
+      '<td class="p-2.5 text-right whitespace-nowrap">' +
+        '<button onclick="prodEditarProveedor(\'' + esc(p.id) + '\')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
+        '<button onclick="prodEliminarProveedor(\'' + esc(p.id) + '\')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>' +
+      '</td>' +
+    '</tr>'
+  ).join('');
+}
+
+function prodLimpiarProveedorForm() {
+  if (gId('prod-prov-id')) gId('prod-prov-id').value = '';
+  if (gId('prod-prov-nombre')) gId('prod-prov-nombre').value = '';
+  if (gId('prod-prov-rif')) gId('prod-prov-rif').value = '';
+  if (gId('prod-prov-telefono')) gId('prod-prov-telefono').value = '';
+}
+
+function prodEditarProveedor(id) {
+  const p = _prodGetProveedores().find(x => String(x.id) === String(id));
+  if (!p) return;
+  gId('prod-prov-id').value = p.id;
+  gId('prod-prov-nombre').value = p.nombre || '';
+  gId('prod-prov-rif').value = p.rif || '';
+  gId('prod-prov-telefono').value = p.telefono || '';
+  gId('prod-prov-nombre')?.focus();
+}
+
+async function prodGuardarProveedor() {
+  const id = String(gId('prod-prov-id')?.value || '').trim();
+  const nombre = String(gId('prod-prov-nombre')?.value || '').trim();
+  const rif = String(gId('prod-prov-rif')?.value || '').trim();
+  const telefono = String(gId('prod-prov-telefono')?.value || '').trim();
+  if (!nombre) return showToast('Nombre del proveedor es requerido', 'error');
+  const lista = _prodGetProveedores();
+  const dup = lista.find(p => p.nombre.toLowerCase() === nombre.toLowerCase() && String(p.id) !== id);
+  if (dup) return showToast('Ya existe un proveedor con ese nombre', 'error');
+  if (id) {
+    const idx = lista.findIndex(p => String(p.id) === id);
+    if (idx >= 0) lista[idx] = { ...lista[idx], nombre, rif, telefono };
+    else lista.push({ id, nombre, rif, telefono });
+  } else {
+    lista.push({ id: 'p_' + Date.now().toString(36), nombre, rif, telefono });
+  }
+  _prodSetProveedores(lista);
+  prodLimpiarProveedorForm();
+  renderProdProveedoresParametros();
+  prodCargarProveedoresTipos(undefined, undefined);
+  try { await _prodGuardarTiposCafe(); showToast('Proveedor guardado'); } catch(e){ console.warn(e); showToast('Proveedor guardado localmente (no se pudo guardar en servidor)', 'warn'); }
+}
+
+async function prodEliminarProveedor(id) {
+  const lista = _prodGetProveedores();
+  const p = lista.find(x => String(x.id) === String(id));
+  if (!p) return;
+  if (!confirm('¿Eliminar el proveedor "' + p.nombre + '"?')) return;
+  _prodSetProveedores(lista.filter(x => String(x.id) !== String(id)));
+  renderProdProveedoresParametros();
+  prodCargarProveedoresTipos(undefined, undefined);
+  try { await _prodGuardarTiposCafe(); } catch(e){ console.warn(e); }
+}
+
+function cargarProdParametros() {
+  renderProdTiposCafeParametros();
+  renderProdProveedoresParametros();
+}
+
+window.prodGuardarTipoCafe = prodGuardarTipoCafe;
+window.prodEliminarTipoCafe = prodEliminarTipoCafe;
+window.renderProdProveedoresParametros = renderProdProveedoresParametros;
+window.prodLimpiarProveedorForm = prodLimpiarProveedorForm;
+window.prodEditarProveedor = prodEditarProveedor;
+window.prodGuardarProveedor = prodGuardarProveedor;
+window.prodEliminarProveedor = prodEliminarProveedor;
+window.cargarProdParametros = cargarProdParametros;
