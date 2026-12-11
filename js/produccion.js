@@ -523,10 +523,11 @@ async function cargarProdSelecciones() {
   if (!appState.prodRecepciones || !appState.prodRecepciones.length) {
     try { await cargarProdRecepciones(); } catch(_e) {}
   }
-  const { data: sacos, error } = await apiClient.from('prod_recepcion_cafe_sacos')
+  const { data: sacosAll, error } = await apiClient.from('prod_recepcion_cafe_sacos')
     .select('id,recepcion_id,nro_saco,kg,eval_sensorial')
-    .eq('eval_sensorial', 'aprobado')
+    .not('eval_sensorial', 'is', null)
     .order('recepcion_id', { ascending: true });
+  const sacos = (sacosAll||[]).filter(x => String(x.eval_sensorial||'').toLowerCase() === 'aprobado');
   if (error) { console.error('sacos aprobados:', error); showToast('No se pudieron cargar sacos aprobados: ' + (error.message||error), 'error'); return; }
   const { data: detalles, error: eDet } = await apiClient.from('prod_seleccion_detalle').select('*');
   if (eDet) { console.warn('seleccion detalle:', eDet); /* no bloquear listado */ }
@@ -600,11 +601,11 @@ async function editarProdSeleccion(recepcionId) {
   if (!_prodPuede('editar')) return showToast('Sin permiso para editar', 'error');
   const rec = (appState.prodRecepciones||[]).find(r => String(r.id) === String(recepcionId)) || {};
   // cargar sacos aprobados
-  const { data: sacos, error } = await apiClient.from('prod_recepcion_cafe_sacos')
+  const { data: sacosAll, error } = await apiClient.from('prod_recepcion_cafe_sacos')
     .select('id,recepcion_id,nro_saco,kg,eval_sensorial,orden')
     .eq('recepcion_id', String(recepcionId))
-    .eq('eval_sensorial', 'aprobado')
     .order('orden', { ascending: true });
+  const sacos = (sacosAll||[]).filter(x => String(x.eval_sensorial||'').toLowerCase() === 'aprobado');
   if (error) { console.error(error); return showToast('No se pudieron cargar sacos aprobados: ' + (error.message||error), 'error'); }
   const { data: detalles, error: eDet } = await apiClient.from('prod_seleccion_detalle')
     .select('*').eq('recepcion_id', String(recepcionId));
@@ -646,7 +647,7 @@ async function editarProdSeleccion(recepcionId) {
   }
 
   gId('ps-recepcion-id').value = String(recepcionId);
-  gId('modal-prod-seleccion-titulo').innerText = 'Seleccion de cafe verde - Recepcion #' + (rec.numero ?? '');
+  gId('modal-prod-seleccion-titulo').innerText = 'Seleccion verde (malla) - Recepcion #' + (rec.numero ?? '');
   const sub = gId('modal-prod-seleccion-sub');
   if (sub) sub.textContent = (rec.proveedor ? ('Proveedor: ' + rec.proveedor + ' | ') : '') + 'Sacos aprobados: ' + rows.length;
   openModal('modal-prod-seleccion');
@@ -903,7 +904,13 @@ async function abrirEvaluacionSensorial(recepcionId) {
     orden: d.orden ?? (idx+1),
     eval_sensorial: d.eval_sensorial || '',
     eval_motivo: d.eval_motivo || ''
-  }));
+  })).sort((a,b) => {
+    const na = parseFloat(a.nro_saco), nb = parseFloat(b.nro_saco);
+    if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+    if (Number.isFinite(na)) return -1;
+    if (Number.isFinite(nb)) return 1;
+    return String(a.nro_saco||'').localeCompare(String(b.nro_saco||''));
+  });
   cont.innerHTML = _evalRows.map((row, idx) => {
     const nro = (row.nro_saco !== '' && row.nro_saco != null) ? row.nro_saco : (idx+1);
     const kg = (row.kg !== '' && row.kg != null) ? Number(row.kg).toFixed(2) : '0.00';

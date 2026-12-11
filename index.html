@@ -375,7 +375,7 @@
                 </div>
                 <div id="nav-group-produccion" class="hidden">
                     <button id="nav-prod-recepcion" onclick="switchTab('prod-recepcion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-seedling w-5 text-center"></i><span>Recepción de café</span></button>
-                    <button id="nav-prod-seleccion" onclick="switchTab('prod-seleccion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-magnifying-glass w-5 text-center"></i><span>Selección café verde</span></button>
+                    <button id="nav-prod-seleccion" onclick="switchTab('prod-seleccion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-magnifying-glass w-5 text-center"></i><span>Seleccion verde (malla)</span></button>
                     <button id="nav-prod-parametros" onclick="switchTab('prod-parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center"></i><span>Parámetros</span></button>
                     <div class="pt-2 my-1 border-t border-slate-800"></div>
                     <button onclick="volverASelectorModulos()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left w-5 text-center"></i><span>Volver a módulos</span></button>
@@ -1075,8 +1075,8 @@
   <div class="flex justify-between items-start gap-4 flex-wrap">
     <div>
       <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producción</div>
-      <h2 class="text-2xl font-bold text-white">Selección de café verde</h2>
-      <p class="text-sm text-slate-400">Controla la selección del café verde: entrada, seleccionada, merma y responsable.</p>
+      <h2 class="text-2xl font-bold text-white">Seleccion verde (malla)</h2><p class="text-[11px] text-amber-300/80 mt-1">Proxima seccion: Seleccion verde (optica).</p>
+      <p class="text-sm text-slate-400">Clasifica por malla los sacos aprobados en evaluacion sensorial.</p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <input id="prod-seleccion-buscar" oninput="renderProdSelecciones()" placeholder="Buscar por lote, responsable..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
@@ -1283,7 +1283,7 @@
   <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-6xl max-h-[92vh] overflow-y-auto">
     <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
       <div>
-        <h3 class="text-lg font-bold text-white" id="modal-prod-seleccion-titulo">Seleccion de cafe verde</h3>
+        <h3 class="text-lg font-bold text-white" id="modal-prod-seleccion-titulo">Seleccion verde (malla)</h3>
         <p id="modal-prod-seleccion-sub" class="text-[11px] text-slate-400 mt-0.5"></p>
       </div>
       <button onclick="closeModal('modal-prod-seleccion')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
