@@ -200,7 +200,7 @@ async function guardarAccesosModuloProducto() {
   renderAccesosModuloProducto();
 }
 
-function seleccionarModuloAccesos(key){
+async function seleccionarModuloAccesos(key){
   const mod = PRODUCT_MODULES_UI.find(x=>x.key===key);
   if(!mod || mod.status !== 'active') return;
   _accesosModulo = key;
@@ -211,15 +211,20 @@ function seleccionarModuloAccesos(key){
   if(nomina) nomina.classList.toggle('hidden', key !== 'mod_nomina');
   if(soon) soon.classList.add('hidden');
   if(panel) panel.classList.toggle('hidden', key === 'mod_nomina');
-  if (key !== 'mod_nomina') renderAccesosModuloProducto();
+  if (key !== 'mod_nomina') {
+    if (!(_accesosData.users || []).length) { try { await cargarAccesosProducto(); } catch(e) { console.warn('accesos:', e); } }
+    renderAccesosModuloProducto();
+  }
 }
 
 async function cargarMatrizAccesos(){
   // Fuente original: roles_permisos (rol + modulo/subm?dulo) como la matriz de Usuarios.
   try { if (typeof cargarRolesPermisos === 'function') await cargarRolesPermisos(); } catch(e) { console.warn('roles_permisos:', e); }
+  try { await cargarAccesosProducto(); } catch(e) { console.warn('accesos_producto:', e); }
   renderPillsAccesos();
   const sel = gId('panel-matriz-rol');
   renderMatrizPermisosPanel(sel ? sel.value : 'administrador');
+  if (_accesosModulo !== 'mod_nomina') renderAccesosModuloProducto();
 }
 
 function renderMatrizPermisosPanel(rol){
