@@ -10,6 +10,15 @@ export const MODULE_FUNCTIONS = {
     { key: 'prod_fn_recepcion', name: 'Recepci?n de caf?' },
     { key: 'prod_fn_seleccion', name: 'Selecci?n de caf? verde' },
   ],
+  mod_ventas: [
+    { key: 'ventas_fn_clientes', name: 'Clientes' },
+    { key: 'ventas_fn_productos', name: 'Productos' },
+    { key: 'ventas_fn_parametros', name: 'Par?metros' },
+    { key: 'ventas_fn_pedidos', name: 'Pedidos' },
+    { key: 'ventas_fn_entregas', name: 'Entregas' },
+    { key: 'ventas_fn_facturas', name: 'Facturas' },
+    { key: 'ventas_fn_cobros', name: 'Cobros' },
+  ],
 };
 export function allAccessModuleKeys(){
   const keys = PRODUCT_MODULES.map(m=>m.key);
