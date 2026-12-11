@@ -77,7 +77,8 @@ function renderTablaTasasMensuales() {
     if (!tbody) return;
 
     const isMaster = appState.usuarioActual?.rol === 'master';
-    tbody.innerHTML = appState.tasasMensuales.map(t => {
+    const tasasOrdenadas = [...(appState.tasasMensuales || [])].sort((a, b) => String(b.mes || '').localeCompare(String(a.mes || '')));
+    tbody.innerHTML = tasasOrdenadas.map(t => {
         const prom = Number(t.tasa_promedio !== undefined ? t.tasa_promedio : (t.tasa_anual || 0));
         const mens = Number(t.tasa_mensual !== undefined ? t.tasa_mensual : (prom / 12));
         return `<tr class="hover:bg-slate-900/50">
