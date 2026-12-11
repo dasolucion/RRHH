@@ -1253,6 +1253,31 @@
   </div>
 </div>
 
+
+<!-- MODAL EVALUACIÓN SENSORIAL (por recepción) -->
+<div id="modal-prod-evaluacion-sensorial" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
+      <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-mug-hot text-amber-400 mr-2"></i>Evaluación sensorial por saco</h3>
+      <button onclick="closeModal('modal-prod-evaluacion-sensorial')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="p-5">
+      <p class="text-xs text-slate-400 mb-3">Marca cada saco como <span class="text-emerald-400 font-bold">Aprobado</span> o <span class="text-rose-400 font-bold">Rechazado</span>. Si rechazas, indica el motivo (queda en la observación de la recepción).</p>
+      <div class="overflow-x-auto border border-slate-800 rounded-lg">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+            <tr><th class="p-2">Saco</th><th class="p-2">Kg</th><th class="p-2">Resultado</th><th class="p-2">Motivo / observación</th></tr>
+          </thead>
+          <tbody id="eval-sensorial-body"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end gap-2 pt-4 mt-2 border-t border-slate-800">
+        <button type="button" onclick="closeModal('modal-prod-evaluacion-sensorial')" class="px-4 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button>
+        <button type="button" onclick="aplicarEvaluacionSensorial()" class="px-4 py-2 text-xs rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">Guardar evaluación</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- MODAL SELECCIÓN CAFÉ VERDE -->
 <div id="modal-prod-seleccion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">

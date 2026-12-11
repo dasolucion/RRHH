@@ -285,17 +285,21 @@ async function _prodGuardarSacosRecepcion(recepcionId, rows) {
   // reemplazo completo (delete + insert)
   await apiClient.from('prod_recepcion_cafe_sacos').delete().eq('recepcion_id', String(recepcionId));
   if (!rows.length) return;
-  const payload = rows.map((r, idx) => ({
+  const base = (r, idx) => ({
     id: r._id || _prodSacoNuevoId(),
     recepcion_id: String(recepcionId),
     nro_saco: (r.nro_saco === '' || r.nro_saco === null || r.nro_saco === undefined) ? null : parseInt(r.nro_saco, 10),
     kg: parseFloat(r.kg) || 0,
     orden: idx + 1,
-    eval_sensorial: r.eval_sensorial || null,
-    eval_motivo: r.eval_motivo || null,
     created_at: new Date().toISOString()
-  }));
-  const { error } = await apiClient.from('prod_recepcion_cafe_sacos').insert(payload);
+  });
+  let payload = rows.map((r, idx) => ({ ...base(r, idx), eval_sensorial: r.eval_sensorial || null, eval_motivo: r.eval_motivo || null }));
+  let { error } = await apiClient.from('prod_recepcion_cafe_sacos').insert(payload);
+  if (error && /eval_sensorial|eval_motivo|column/i.test(String(error.message||error))) {
+    // fallback si la migración de evaluación no está aplicada
+    payload = rows.map((r, idx) => base(r, idx));
+    ({ error } = await apiClient.from('prod_recepcion_cafe_sacos').insert(payload));
+  }
   if (error) throw error;
 }
 
@@ -776,7 +780,7 @@ async function abrirEvaluacionSensorial(recepcionId) {
   if (!r) return showToast('Recepción no encontrada', 'error');
   _evalRecepcionId = String(recepcionId);
   const cont = gId('eval-sensorial-body');
-  if (!cont) return;
+  if (!cont) { console.warn('eval-sensorial-body no encontrado'); return showToast('No se pudo abrir la evaluación (falta el formulario). Recarga la página.', 'error'); }
   cont.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-400">Cargando sacos...</td></tr>';
   openModal('modal-prod-evaluacion-sensorial');
   let detalle = [];
