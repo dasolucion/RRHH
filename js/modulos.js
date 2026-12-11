@@ -32,43 +32,58 @@ function moduloEstado(key){
   return { ver:false, escribir:false, status:'soon' };
 }
 
-function renderSelectorModulos(){
+function _modulosAccesiblesUsuario() {
+  return PRODUCT_MODULES_UI
+    .map(mod => ({ mod, st: moduloEstado(mod.key) }))
+    .filter(x => x.mod.status === 'active' && x.st && x.st.ver);
+}
+
+function renderSelectorModulos(opts){
   const wrap = gId('modulos-cards'); if(!wrap) return;
   const u = appState.usuarioActual || {};
   const name = gId('modulos-user-name'); if(name) name.textContent = `${u.nombre || u.usuario || 'Usuario'} (${u.rol||''})`;
   const panel = gId('modulos-admin-panel'); if(panel) panel.classList.toggle('hidden', !(u.rol === 'master' || u.rol === 'administrador'));
 
-  wrap.innerHTML = PRODUCT_MODULES_UI.map(mod => {
-    const st = moduloEstado(mod.key);
-    const active = mod.status === 'active';
-    const canEnter = active && st.ver;
-    const locked = active && !st.ver;
-    const soon = !active;
-    const badge = soon ? '<span class="pill" style="background:#F3EEE6;color:#6F6A63;border-color:#DDD4C8"><span class="dot" style="background:#8A847C"></span>Próximamente</span>'
-      : locked ? '<span class="pill warn"><span class="dot"></span>Sin acceso</span>'
-      : st.escribir ? '<span class="pill ok"><span class="dot"></span>Acceso escritura</span>'
-      : '<span class="pill"><span class="dot"></span>Solo lectura</span>';
-    const enterFn = mod.key === 'mod_nomina' ? 'entrarModuloNomina()' : (mod.key === 'mod_ventas' ? 'entrarModuloVentas()' : (mod.key === 'mod_produccion' ? 'entrarModuloProduccion()' : ''));
-    const action = canEnter
-      ? `<button onclick="${enterFn}" class="bg-sky-600 text-white text-xs px-4 py-2.5 rounded-full font-bold">Entrar <i class="fa-solid fa-arrow-right ml-1"></i></button>`
-      : soon ? `<button disabled class="text-xs px-4 py-2.5 rounded-full font-bold" style="background:#EEE8DF;color:#8A847C;border:1px solid #DDD4C8;cursor:not-allowed">Próximamente</button>`
-      : `<button disabled class="text-xs px-4 py-2.5 rounded-full font-bold" style="background:#FBEAEC;color:#C23A4A;border:1px solid #F2C9CE;cursor:not-allowed">Bloqueado</button>`;
-    return `
-      <div class="bg-white border rounded-2xl p-5" style="border-color:rgba(23,36,59,.08);box-shadow:0 2px 8px rgba(23,36,59,.06);opacity:${(locked||soon)?'.92':'1'}">
-        <div class="flex items-start justify-between gap-3 mb-2">
-          <div class="brand-mark" style="width:42px;height:42px"><i class="${mod.icon}" style="font-size:16px"></i></div>
-          <span style="font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#CFC6BA;line-height:1">${mod.num}</span>
-        </div>
-        ${mod.art ? `<div class="modulo-art"><img src="${mod.art}" alt="Ilustración de ${mod.name}" loading="lazy" /></div>` : ''}
-        <div class="eyebrow"><span class="dot"></span>Módulo</div>
-        <h3 class="text-2xl font-bold mb-2" style="letter-spacing:-.03em;color:#17243B">${mod.name}</h3>
-        <p class="text-sm mb-5" style="color:#6F6A63;min-height:42px">${mod.desc}</p>
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          ${badge}
-          ${action}
-        </div>
-      </div>`;
-  }).join('');
+  const accesibles = _modulosAccesiblesUsuario();
+  const visibles = accesibles.map(x => x.mod); // mostrar SOLO m?dulos permitidos
+
+  // Auto-entrar si solo hay 1 m?dulo accesible (salvo regreso manual al selector)
+  const skipAuto = !!(opts && opts.skipAutoEnter) || window.__skipAutoEnterModuloOnce === true;
+  if (window.__skipAutoEnterModuloOnce) window.__skipAutoEnterModuloOnce = false;
+  if (!skipAuto && accesibles.length === 1) {
+    const only = accesibles[0].mod.key;
+    const fn = only === 'mod_nomina' ? 'entrarModuloNomina' : (only === 'mod_ventas' ? 'entrarModuloVentas' : (only === 'mod_produccion' ? 'entrarModuloProduccion' : null));
+    if (fn && typeof window[fn] === 'function') { setTimeout(() => window[fn](), 0); return; }
+  }
+
+  if (!visibles.length) {
+    wrap.innerHTML = '<div class="bg-white border rounded-2xl p-6 text-sm" style="border-color:#E6E0D8;color:#6F6A63">No tienes m?dulos asignados. Solicita acceso a un administrador.</div>';
+  } else {
+    wrap.innerHTML = visibles.map(mod => {
+      const st = moduloEstado(mod.key);
+      const canEnter = mod.status === 'active' && st.ver;
+      const badge = st.escribir ? '<span class="pill ok"><span class="dot"></span>Acceso escritura</span>' : '<span class="pill"><span class="dot"></span>Solo lectura</span>';
+      const enterFn = mod.key === 'mod_nomina' ? 'entrarModuloNomina()' : (mod.key === 'mod_ventas' ? 'entrarModuloVentas()' : (mod.key === 'mod_produccion' ? 'entrarModuloProduccion()' : ''));
+      const action = canEnter
+        ? `<button onclick="${enterFn}" class="bg-sky-600 text-white text-xs px-4 py-2.5 rounded-full font-bold">Entrar <i class="fa-solid fa-arrow-right ml-1"></i></button>`
+        : `<button disabled class="text-xs px-4 py-2.5 rounded-full font-bold" style="background:#FBEAEC;color:#C23A4A;border:1px solid #F2C9CE;cursor:not-allowed">Bloqueado</button>`;
+      return `
+        <div class="bg-white border rounded-2xl p-5" style="border-color:rgba(23,36,59,.08);box-shadow:0 2px 8px rgba(23,36,59,.06)">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="brand-mark" style="width:42px;height:42px"><i class="${mod.icon}" style="font-size:16px"></i></div>
+            <span style="font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#CFC6BA;line-height:1">${mod.num}</span>
+          </div>
+          ${mod.art ? `<div class="modulo-art"><img src="${mod.art}" alt="Ilustraci?n de ${mod.name}" loading="lazy" /></div>` : ''}
+          <div class="eyebrow"><span class="dot"></span>M?dulo</div>
+          <h3 class="text-2xl font-bold mb-2" style="letter-spacing:-.03em;color:#17243B">${mod.name}</h3>
+          <p class="text-sm mb-5" style="color:#6F6A63;min-height:42px">${mod.desc}</p>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            ${badge}
+            ${action}
+          </div>
+        </div>`;
+    }).join('');
+  }
 
   if(u.rol === 'master' || u.rol === 'administrador') cargarMatrizAccesos();
 }
