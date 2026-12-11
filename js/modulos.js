@@ -304,8 +304,9 @@ async function guardarMatrizPermisosPanel(){
 function abrirModalCrearUsuarioModulos(){
   if(typeof openModal==='function' && gId('modal-usuario')){
     ['usr-id','usr-nombre','usr-login','usr-clave'].forEach(id=>{ const el=gId(id); if(el) el.value=''; });
-    const rol=gId('usr-rol'); if(rol) rol.value='consulta';
+    const rol=gId('usr-rol'); if(rol) { rol.value='consulta'; Array.from(rol.options).forEach(o=>{ o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value==='master'); }); }
     const act=gId('usr-activo'); if(act) act.checked=true;
+    ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(id=>{ const cb=gId(id); if(cb) cb.checked=false; });
     const t=gId('modal-usr-titulo'); if(t) t.innerHTML='<i class="fa-solid fa-user-shield text-indigo-400 mr-2"></i> Crear usuario';
     openModal('modal-usuario');
     setTimeout(()=>{ const n=gId('usr-nombre'); if(n) n.focus(); },100);

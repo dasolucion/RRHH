@@ -2054,6 +2054,15 @@
                     <select id="usr-rol" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"><option value="master">Master (Control Total + Licencias de Software)</option>
 <option value="administrador">Administrador (Gestión Completa de la Empresa)</option>
 <option value="consulta">Consulta (Solo Reportes e Históricos)</option></select></div>
+                    <div id="usr-modulos-acceso-wrap" class="border border-slate-800 rounded-lg p-3 bg-slate-950/40">
+                      <label class="text-[11px] text-slate-300 font-semibold block mb-2">Acceso a módulos (al crear/guardar)</label>
+                      <div class="grid grid-cols-1 gap-2 text-xs text-slate-200">
+                        <label class="flex items-center gap-2"><input type="checkbox" id="usr-mod-produccion" class="w-4 h-4 rounded border-slate-700"> Producción</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" id="usr-mod-ventas" class="w-4 h-4 rounded border-slate-700"> Ventas</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" id="usr-mod-nomina" class="w-4 h-4 rounded border-slate-700"> Nómina</label>
+                      </div>
+                      <p class="text-[10px] text-slate-500 mt-2">Luego ajusta permisos finos (ver/crear/editar/borrar y secciones) en la Matriz de Módulos.</p>
+                    </div>
                     <div class="pt-1 flex items-center"><input type="checkbox" id="usr-activo" class="mr-2 w-4 h-4 text-indigo-600 rounded bg-slate-950 border-slate-800"><label for="usr-activo" class="text-xs text-slate-300 font-medium">Usuario Activo (Permite iniciar sesión)</label></div>
                 </div>
                 <div class="p-4 border-t border-slate-800 flex justify-end space-x-2 bg-slate-950">

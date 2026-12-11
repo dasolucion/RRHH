@@ -49,6 +49,39 @@ function renderTablaUsuarios() {
     }).join('');
 }
 
+
+async function _guardarAccesosModulosUsuario(usuarioId) {
+    if (!usuarioId) return;
+    const map = [
+        { key:'mod_produccion', id:'usr-mod-produccion' },
+        { key:'mod_ventas', id:'usr-mod-ventas' },
+        { key:'mod_nomina', id:'usr-mod-nomina' }
+    ];
+    for (const m of map) {
+        const cb = gId(m.id);
+        const on = !!(cb && cb.checked);
+        const row = { usuario_id: Number(usuarioId), puede_ver:on, puede_crear:on, puede_editar:on, puede_borrar:false, puede_imprimir:on, puede_firmar:false };
+        try {
+            const r = await fetch('/api/accesos', { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ modulo: m.key, rows:[row] }) });
+            if (!r.ok) { const d = await r.json().catch(()=>null); console.warn('acceso modulo', m.key, d); }
+        } catch(e) { console.warn('acceso modulo', m.key, e); }
+    }
+}
+async function _cargarAccesosModulosUsuario(usuarioId) {
+    const ids = ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'];
+    ids.forEach(id=>{ const cb=gId(id); if(cb) cb.checked=false; });
+    if (!usuarioId) return;
+    try {
+        const r = await fetch('/api/accesos', { credentials:'include' });
+        const d = await r.json().catch(()=>null);
+        if (!r.ok || !d) return;
+        const rows = Array.isArray(d.rows) ? d.rows : [];
+        const set = (mod, id) => { const row = rows.find(x=>Number(x.usuario_id)===Number(usuarioId) && x.modulo===mod); const cb=gId(id); if(cb) cb.checked = !!(row && (row.puede_ver===1||row.puede_ver===true||row.puede_ver==='1')); };
+        set('mod_produccion','usr-mod-produccion');
+        set('mod_ventas','usr-mod-ventas');
+        set('mod_nomina','usr-mod-nomina');
+    } catch(e) { console.warn('cargar accesos usuario', e); }
+}
 function abrirCrearUsuario() {
     if (!_puedeGestionarUsuarios()) {
         return showToast('No tiene permisos para crear usuarios', 'error');
