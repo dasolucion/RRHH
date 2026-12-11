@@ -95,11 +95,12 @@ function abrirCrearUsuario() {
     const rolSel = gId('usr-rol');
     if (rolSel) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); }
     gId('usr-activo').checked = true;
+    ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(id=>{ const cb=gId(id); if(cb) cb.checked=false; });
     gId('modal-usr-titulo').innerText = 'Nuevo Usuario';
     openModal('modal-usuario');
 }
 
-function editarUsuario(id) {
+async function editarUsuario(id) {
     if (!_puedeGestionarUsuarios()) {
         return showToast('No tiene permisos para editar usuarios', 'error');
     }
@@ -114,8 +115,10 @@ function editarUsuario(id) {
     gId('usr-activo').checked = u.activo;
     const rolSel = gId('usr-rol');
     if (rolSel) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); if (rolSel.options[rolSel.selectedIndex]?.disabled) rolSel.value = 'consulta'; }
+    ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(mid=>{ const cb=gId(mid); if(cb) cb.checked=false; });
     gId('modal-usr-titulo').innerText = `Editar Usuario: ${u.usuario}`;
     openModal('modal-usuario');
+    if (typeof _cargarAccesosModulosUsuario === 'function') await _cargarAccesosModulosUsuario(u.id);
 }
 
 async function guardarUsuario() {
@@ -140,6 +143,7 @@ async function guardarUsuario() {
 
     const usuarioData = { nombre: nom, usuario: log, clave: cla, rol: rol, activo: act };
 
+    let usuarioIdGuardado = id ? parseInt(id) : null;
     if (id) {
         usuarioData.id = parseInt(id);
         const idx = appState.usuarios.findIndex(u => String(u.id) === String(id));
@@ -158,15 +162,24 @@ async function guardarUsuario() {
         );
         if (nuevo && nuevo[0]) {
             appState.usuarios.push(nuevo[0]);
+            usuarioIdGuardado = nuevo[0].id;
         } else {
             usuarioData.id = Date.now();
             appState.usuarios.push(usuarioData);
+            usuarioIdGuardado = usuarioData.id;
         }
+    }
+
+    if (usuarioIdGuardado && typeof _guardarAccesosModulosUsuario === 'function') {
+        await _guardarAccesosModulosUsuario(usuarioIdGuardado);
     }
 
     lsSet('nomina_usuarios', JSON.stringify(appState.usuarios));
     closeModal('modal-usuario');
     renderTablaUsuarios();
+    if (typeof cargarAccesosProducto === 'function') { try { await cargarAccesosProducto(); } catch(e){} }
+    if (typeof renderUsuariosActivosPanel === 'function') renderUsuariosActivosPanel();
+    if (typeof renderAccesosModuloProducto === 'function') renderAccesosModuloProducto();
     showToast('Usuario guardado exitosamente');
 }
 
