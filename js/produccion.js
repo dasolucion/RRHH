@@ -33,6 +33,17 @@ function _prodSetTiposCafe(arr) {
   appState.parametros.prod_tipos_cafe = Array.from(new Set((arr || []).map(x => String(x||'').trim()).filter(Boolean)));
 }
 
+function _prodGetTiposLavado() {
+  const p = appState.parametros || {};
+  const arr = Array.isArray(p.prod_tipos_lavado) ? p.prod_tipos_lavado : [];
+  return arr.map(x => String(x || '').trim()).filter(Boolean);
+}
+
+function _prodSetTiposLavado(arr) {
+  if (!appState.parametros) appState.parametros = {};
+  appState.parametros.prod_tipos_lavado = Array.from(new Set((arr || []).map(x => String(x||'').trim()).filter(Boolean)));
+}
+
 async function _prodGuardarTiposCafe() {
   if (typeof guardarParametrosGenerales === 'function') {
     await guardarParametrosGenerales();
@@ -66,11 +77,13 @@ function _prodProveedoresDesdeRecepciones() {
   return Array.from(set).sort((a,b)=>a.localeCompare(b,'es'));
 }
 
-function prodCargarProveedoresTipos(selProveedor, selTipo) {
+function prodCargarProveedoresTipos(selProveedor, selTipo, selLavado) {
   const provSel = gId('pr-proveedor');
   const tipoSel = gId('pr-tipo-cafe');
+  const lavadoSel = gId('pr-tipo-lavado');
   const proveedores = _prodProveedoresDesdeRecepciones();
   const tipos = _prodGetTiposCafe();
+  const lavados = _prodGetTiposLavado();
 
   if (provSel) {
     const actual = selProveedor !== undefined ? selProveedor : provSel.value;
@@ -85,6 +98,13 @@ function prodCargarProveedoresTipos(selProveedor, selTipo) {
       tipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') +
       (actualT && !tipos.includes(actualT) ? `<option value="${esc(actualT)}">${esc(actualT)}</option>` : '');
     if (actualT) tipoSel.value = actualT;
+  }
+  if (lavadoSel) {
+    const actualL = selLavado !== undefined ? selLavado : lavadoSel.value;
+    lavadoSel.innerHTML = '<option value="">Seleccione lavado...</option>' +
+      lavados.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') +
+      (actualL && !lavados.includes(actualL) ? `<option value="${esc(actualL)}">${esc(actualL)}</option>` : '');
+    if (actualL) lavadoSel.value = actualL;
   }
 }
 
@@ -115,8 +135,23 @@ async function prodAgregarTipoCafeRapido() {
     _prodSetTiposCafe(tipos);
     try { await _prodGuardarTiposCafe(); } catch (e) { console.warn('No se pudo guardar tipo de café en parámetros', e); }
   }
-  prodCargarProveedoresTipos(undefined, v);
+  prodCargarProveedoresTipos(undefined, v, undefined);
   showToast('Tipo de café guardado');
+}
+
+async function prodAgregarTipoLavadoRapido() {
+  const nombre = prompt('Nuevo tipo de lavado (ej: Lavado, Natural, Honey):');
+  if (!nombre) return;
+  const v = String(nombre).trim();
+  if (!v) return;
+  const tipos = _prodGetTiposLavado();
+  if (!tipos.some(t => t.toLowerCase() === v.toLowerCase())) {
+    tipos.push(v);
+    _prodSetTiposLavado(tipos);
+    try { await _prodGuardarTiposCafe(); } catch (e) { console.warn('No se pudo guardar tipo de lavado en parámetros', e); }
+  }
+  prodCargarProveedoresTipos(undefined, undefined, v);
+  showToast('Tipo de lavado guardado');
 }
 
 function prodToggleMotivoRechazo() {
@@ -195,7 +230,7 @@ function abrirModalProdRecepcion() {
   gId('pr-estado').value = 'Recibido';
   gId('pr-estado').disabled = true;
   gId('pr-estado-hint').innerText = 'Al registrar queda como «Recibido». Luego un usuario autorizado puede aprobar o no aprobar.';
-  prodCargarProveedoresTipos('', '');
+  prodCargarProveedoresTipos('', '', '');
   gId('pr-motivo-rechazo').value = '';
   prodToggleMotivoRechazo();
   gId('modal-prod-recepcion-titulo').innerText = 'Nueva recepción de café';
@@ -208,7 +243,7 @@ function editarProdRecepcion(id) {
   const aprobador = _prodPuedeAprobar();
   gId('pr-id').value = r.id;
   gId('pr-fecha').value = r.fecha || '';
-  prodCargarProveedoresTipos(r.proveedor || '', r.tipo_cafe || '');
+  prodCargarProveedoresTipos(r.proveedor || '', r.tipo_cafe || '', r.tipo_lavado || '');
   gId('pr-cantidad').value = r.cantidad_kg ?? 0;
   gId('pr-sacos').value = r.sacos ?? 0;
   const parsed = _prodParseObs(r.observaciones || '');
@@ -247,6 +282,7 @@ async function guardarProdRecepcion(ev) {
     proveedor: gId('pr-proveedor').value.trim(),
     lote_proveedor: '',
     tipo_cafe: gId('pr-tipo-cafe').value.trim(),
+    tipo_lavado: (gId('pr-tipo-lavado')?.value || '').trim(),
     cantidad_kg: parseFloat(gId('pr-cantidad').value || '0') || 0,
     sacos: parseInt(gId('pr-sacos').value || '0', 10) || 0,
     humedad_pct: null,
@@ -380,6 +416,7 @@ window.editarProdRecepcion = editarProdRecepcion;
 window.guardarProdRecepcion = guardarProdRecepcion;
 window.prodAgregarProveedorRapido = prodAgregarProveedorRapido;
 window.prodAgregarTipoCafeRapido = prodAgregarTipoCafeRapido;
+window.prodAgregarTipoLavadoRapido = prodAgregarTipoLavadoRapido;
 window.prodToggleMotivoRechazo = prodToggleMotivoRechazo;
 window.cargarProdSelecciones = cargarProdSelecciones;
 window.renderProdSelecciones = renderProdSelecciones;
