@@ -6,14 +6,17 @@ appState.prodSelecciones = appState.prodSelecciones || [];
 function _prodPuede(accion) {
   const mods = (appState.usuarioActual && appState.usuarioActual.modulos) || appState.modulos || {};
   const m = mods.mod_produccion;
+  const rol = String((appState.usuarioActual && appState.usuarioActual.rol) || '').toLowerCase();
   if (!m) {
-    const rol = appState.usuarioActual?.rol;
-    if (rol === 'master' || rol === 'administrador') return accion === 'ver' || accion === 'crear' || accion === 'editar';
+    if (rol === 'master' || rol === 'administrador') return accion === 'ver' || accion === 'crear' || accion === 'editar' || accion === 'borrar';
     return false;
   }
   if (accion === 'ver') return !!m.ver;
   if (accion === 'crear' || accion === 'editar') return !!m.escribir;
-  if (accion === 'borrar') return !!m.borrar;
+  if (accion === 'borrar') {
+    if (rol === 'master') return true; // master siempre puede borrar
+    return !!m.borrar;
+  }
   return false;
 }
 

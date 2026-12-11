@@ -20,7 +20,7 @@ export async function onRequestGet(context) {
     const r = await env.DB.prepare("SELECT id, usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%'").all();
     rows = r?.results || [];
   } catch (e) { rows = []; }
-  return ok({ users, modules: PRODUCT_MODULES, rows });
+  return ok({ users, modules: PRODUCT_MODULES, rows, moduleFunctions: MODULE_FUNCTIONS });
 }
 
 async function upsertPermiso(env, usuarioId, modulo, fields) {

@@ -117,11 +117,12 @@ export async function getEffectiveModules(env, user) {
 
 export async function canDeleteTable(env, session, table) {
   if (!session || session.kind === 'portal') return { ok:false, reason:'No autenticado' };
+  if (session.rol === 'master') return { ok:true };
   const mod = moduleForTable(table);
   if (!mod) return { ok:true };
   const mods = await getEffectiveModules(env, { id: session.sub ?? session.id, rol: session.rol });
   const perm = mods[mod];
-  if (!perm || !perm.borrar) return { ok:false, reason:'Sin permiso de borrado en el módulo' };
+  if (!perm || !perm.borrar) return { ok:false, reason:'Sin permiso de borrado en el modulo' };
   return { ok:true };
 }
 
