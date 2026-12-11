@@ -1196,6 +1196,11 @@
             <input id="pr-yute-kg" type="number" min="0" step="0.01" value="0" oninput="prodRecalcSacos()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="0.00">
             <p class="text-[10px] text-slate-500 mt-1">Se resta del total de kg de los sacos.</p>
           </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Saco (kg a descontar)</label>
+            <input id="pr-saco-desc-kg" type="number" min="0" step="0.01" value="0" oninput="prodRecalcSacos()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="0.00">
+            <p class="text-[10px] text-slate-500 mt-1">Peso de sacos a descontar (se resta del total).</p>
+          </div>
           <div id="pr-motivo-wrap" class="hidden">
             <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Motivo de no aprobación *</label>
             <select id="pr-motivo-rechazo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
@@ -1230,8 +1235,8 @@
             <div class="text-slate-400">Total sacos: <span id="pr-total-sacos" class="font-bold text-white">0</span></div>
             <div class="text-slate-400">Kg bruto: <span id="pr-total-kg-bruto" class="font-bold text-white">0.00</span></div>
             <div class="text-slate-400">Yute: <span id="pr-total-yute" class="font-bold text-amber-300">0.00</span></div>
+            <div class="text-slate-400">Saco desc.: <span id="pr-total-saco-desc" class="font-bold text-amber-300">0.00</span></div>
             <div class="text-slate-400">Kg neto: <span id="pr-total-kg" class="font-bold text-emerald-300">0.00</span></div>
-            <button type="button" onclick="abrirEvaluacionSensorial()" class="ml-auto px-3 py-1.5 text-[11px] rounded-lg border border-amber-700/60 text-amber-300 hover:text-amber-200"><i class="fa-solid fa-mug-hot mr-1"></i>Evaluación sensorial</button>
           </div>
           <input type="hidden" id="pr-cantidad" value="0">
           <input type="hidden" id="pr-sacos" value="0">

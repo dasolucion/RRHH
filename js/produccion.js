@@ -255,6 +255,7 @@ function prodRecalcSacos() {
 
 function prodSetSacosDesdeHeader(cantidadKg, sacos) {
   if (gId('pr-yute-kg')) gId('pr-yute-kg').value = '0';
+  if (gId('pr-saco-desc-kg')) gId('pr-saco-desc-kg').value = '0';
   _prodSacosRows = [];
   _prodSacosLegacy = (Number(cantidadKg) > 0 || Number(sacos) > 0);
   const tbody = gId('pr-sacos-body');
@@ -323,6 +324,7 @@ function renderProdRecepciones() {
       : (est === 'Anulado' ? 'bg-slate-800 text-slate-400' : 'bg-amber-900/40 text-amber-300'));
     const puedeBorrar = _prodPuede('borrar');
     const acciones = (puedeEditar ? `<button onclick="editarProdRecepcion('${r.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>` : '')
+      + (puedeEditar ? `<button onclick="abrirEvaluacionSensorial('${r.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Evaluación sensorial"><i class="fa-solid fa-mug-hot"></i></button>` : '')
       + (puedeBorrar ? `<button onclick="eliminarProdRecepcion('${r.id}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : '');
     return `<tr class="hover:bg-slate-800/40">
       <td class="p-3 font-mono text-sky-300">${esc(r.numero ?? '')}</td>
@@ -331,7 +333,7 @@ function renderProdRecepciones() {
       <td class="p-3 text-slate-300">${esc(r.tipo_cafe||'')}</td>
       <td class="p-3 text-right text-white">${Number(r.cantidad_kg||0).toFixed(2)}</td>
       <td class="p-3 text-slate-300">${esc(r.sacos ?? '')}</td>
-      <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${badge}">${esc(est||'')}</span></td>
+      <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${badge}">${esc(est||'')}</span>${String(r.observaciones||'').includes('[Sensorial]') ? '<div class="text-[10px] text-amber-400 mt-1 truncate max-w-[180px]" title="'+esc(String(r.observaciones||''))+'"><i class="fa-solid fa-mug-hot mr-1"></i>Eval. sensorial</div>' : ''}</td>
       <td class="p-3 text-right">${acciones || '-'}</td>
     </tr>`;
   }).join('');
@@ -384,6 +386,7 @@ async function editarProdRecepcion(id) {
   gId('pr-cantidad').value = r.cantidad_kg ?? 0;
   gId('pr-sacos').value = r.sacos ?? 0;
   if (gId('pr-yute-kg')) gId('pr-yute-kg').value = (r.yute_kg ?? 0);
+  if (gId('pr-saco-desc-kg')) gId('pr-saco-desc-kg').value = (r.saco_descuento_kg ?? 0);
   const parsed = _prodParseObs(r.observaciones || '');
   gId('pr-observaciones').value = parsed.nota || '';
   gId('pr-motivo-rechazo').value = parsed.motivo || '';
@@ -428,13 +431,14 @@ async function guardarProdRecepcion(ev) {
   let cantidadKg = parseFloat(gId('pr-cantidad').value || '0') || 0;
   let sacosCount = parseInt(gId('pr-sacos').value || '0', 10) || 0;
   const yuteKg = Math.max(0, parseFloat(gId('pr-yute-kg')?.value || '0') || 0);
+  const sacoDescKg = Math.max(0, parseFloat(gId('pr-saco-desc-kg')?.value || '0') || 0);
   if (_prodSacosRows.length > 0) {
     sacosCount = _prodSacosRows.length;
     const kgBruto = _prodSacosRows.reduce((sum, r) => sum + (parseFloat(r.kg) || 0), 0);
-    cantidadKg = Math.max(0, kgBruto - yuteKg); // neto = bruto - yute
+    cantidadKg = Math.max(0, kgBruto - yuteKg - sacoDescKg); // neto = bruto - yute - sacos descuento
   } else {
-    // legacy sin filas: conservar total, pero si hay yute informado restarlo
-    if (yuteKg > 0) cantidadKg = Math.max(0, cantidadKg - yuteKg);
+    // legacy sin filas: conservar total, pero si hay descuentos restarlos
+    if (yuteKg > 0 || sacoDescKg > 0) cantidadKg = Math.max(0, cantidadKg - yuteKg - sacoDescKg);
   }
 
   const payload = {
@@ -446,6 +450,7 @@ async function guardarProdRecepcion(ev) {
     cantidad_kg: cantidadKg,
     sacos: sacosCount,
     yute_kg: yuteKg,
+    saco_descuento_kg: sacoDescKg,
     humedad_pct: null,
     merma_pct: null,
     observaciones: estado === 'No aprobado' ? _prodComposeObs(motivo, nota) : nota,
@@ -760,17 +765,40 @@ window.prodEliminarProveedor = prodEliminarProveedor;
 window.cargarProdParametros = cargarProdParametros;
 
 
+
 /* ---------------- Evaluación sensorial (por saco) ---------------- */
-function abrirEvaluacionSensorial() {
-  const rows = _prodSacosRows || [];
-  if (!rows.length) return showToast('Agrega sacos primero para evaluarlos', 'error');
+let _evalRecepcionId = null;
+let _evalRows = [];
+
+async function abrirEvaluacionSensorial(recepcionId) {
+  if (!recepcionId) return showToast('Guarda la recepción y usa el botón de evaluación en la lista.', 'error');
+  const r = (appState.prodRecepciones||[]).find(x => String(x.id)===String(recepcionId));
+  if (!r) return showToast('Recepción no encontrada', 'error');
+  _evalRecepcionId = String(recepcionId);
   const cont = gId('eval-sensorial-body');
   if (!cont) return;
-  cont.innerHTML = rows.map((r, idx) => {
-    const nro = (r.nro_saco !== '' && r.nro_saco != null) ? r.nro_saco : (idx+1);
-    const kg = (r.kg !== '' && r.kg != null) ? Number(r.kg).toFixed(2) : '0.00';
-    const res = r.eval_sensorial || '';
-    const mot = r.eval_motivo || '';
+  cont.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-400">Cargando sacos...</td></tr>';
+  openModal('modal-prod-evaluacion-sensorial');
+  let detalle = [];
+  try { detalle = await _prodCargarSacosRecepcion(recepcionId); } catch(e) { console.warn(e); }
+  if (!detalle.length) {
+    cont.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-400">Esta recepción no tiene detalle de sacos. Edita la recepción y agrega sacos para evaluarlos.</td></tr>';
+    _evalRows = [];
+    return;
+  }
+  _evalRows = detalle.map((d, idx) => ({
+    _id: d.id || _prodSacoNuevoId(),
+    nro_saco: d.nro_saco ?? '',
+    kg: d.kg ?? '',
+    orden: d.orden ?? (idx+1),
+    eval_sensorial: d.eval_sensorial || '',
+    eval_motivo: d.eval_motivo || ''
+  }));
+  cont.innerHTML = _evalRows.map((row, idx) => {
+    const nro = (row.nro_saco !== '' && row.nro_saco != null) ? row.nro_saco : (idx+1);
+    const kg = (row.kg !== '' && row.kg != null) ? Number(row.kg).toFixed(2) : '0.00';
+    const res = row.eval_sensorial || '';
+    const mot = row.eval_motivo || '';
     return '<tr class="border-t border-slate-800">'
       + '<td class="p-2 text-white font-mono">'+esc(String(nro))+'</td>'
       + '<td class="p-2 text-slate-300">'+kg+'</td>'
@@ -782,7 +810,6 @@ function abrirEvaluacionSensorial() {
       + '<td class="p-2"><input data-eval-motivo="'+idx+'" value="'+esc(mot)+'" placeholder="Motivo (si rechazado)" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-white outline-none '+(res==='Rechazado'?'':'opacity-60')+'" /></td>'
       + '</tr>';
   }).join('');
-  openModal('modal-prod-evaluacion-sensorial');
 }
 function prodToggleEvalMotivo(idx){
   const sel = document.querySelector('[data-eval-idx="'+idx+'"]');
@@ -792,8 +819,10 @@ function prodToggleEvalMotivo(idx){
   inp.classList.toggle('opacity-60', !rej);
   if(rej) inp.focus();
 }
-function aplicarEvaluacionSensorial(){
-  const rows = _prodSacosRows || [];
+async function aplicarEvaluacionSensorial(){
+  if(!_evalRecepcionId) return;
+  const rows = _evalRows || [];
+  if(!rows.length) { closeModal('modal-prod-evaluacion-sensorial'); return; }
   for(let i=0;i<rows.length;i++){
     const sel = document.querySelector('[data-eval-idx="'+i+'"]');
     const inp = document.querySelector('[data-eval-motivo="'+i+'"]');
@@ -805,19 +834,34 @@ function aplicarEvaluacionSensorial(){
       return;
     }
     rows[i].eval_sensorial = val;
-    rows[i].eval_motivo = (val === 'Rechazado') ? mot : (val === 'Aprobado' ? '' : mot);
+    rows[i].eval_motivo = (val === 'Rechazado') ? mot : '';
   }
-  // Resumen en observaciones (sin duplicar)
-  const rech = rows.filter(r=>r.eval_sensorial==='Rechazado');
-  const baseObs = (gId('pr-observaciones')?.value || '').replace(/\n?\[Sensorial\][^\n]*/g,'').trim();
-  if(rech.length){
-    const resumen = '[Sensorial] ' + rech.map(r=>('Saco '+(r.nro_saco??'?')+': Rechazado - '+(r.eval_motivo||'sin motivo'))).join('; ');
-    if(gId('pr-observaciones')) gId('pr-observaciones').value = (baseObs ? baseObs + '\n' : '') + resumen;
-  } else {
-    if(gId('pr-observaciones')) gId('pr-observaciones').value = baseObs;
+  try {
+    // guardar evaluación por saco (update por fila)
+    for(const row of rows){
+      const { error } = await apiClient.from('prod_recepcion_cafe_sacos')
+        .update({ eval_sensorial: row.eval_sensorial || null, eval_motivo: row.eval_motivo || null })
+        .eq('id', row._id);
+      if(error) throw error;
+    }
+    // resumen en observaciones de la recepción
+    const r = (appState.prodRecepciones||[]).find(x => String(x.id)===String(_evalRecepcionId));
+    const baseObs = String(r?.observaciones || '').replace(/\n?\[Sensorial\][^\n]*/g,'').trim();
+    const rech = rows.filter(x=>x.eval_sensorial==='Rechazado');
+    let nuevaObs = baseObs;
+    if(rech.length){
+      const resumen = '[Sensorial] ' + rech.map(x=>('Saco '+(x.nro_saco??'?')+': Rechazado - '+(x.eval_motivo||'sin motivo'))).join('; ');
+      nuevaObs = (baseObs ? baseObs + '\n' : '') + resumen;
+    }
+    const { error: e2 } = await apiClient.from('prod_recepcion_cafe').update({ observaciones: nuevaObs }).eq('id', _evalRecepcionId);
+    if(e2) throw e2;
+    closeModal('modal-prod-evaluacion-sensorial');
+    showToast('Evaluación sensorial guardada');
+    await cargarProdRecepciones();
+  } catch(e) {
+    console.error('eval sensorial:', e);
+    showToast('No se pudo guardar la evaluación: ' + (e.message||e), 'error');
   }
-  closeModal('modal-prod-evaluacion-sensorial');
-  showToast('Evaluación sensorial aplicada');
 }
 window.abrirEvaluacionSensorial = abrirEvaluacionSensorial;
 window.prodToggleEvalMotivo = prodToggleEvalMotivo;
