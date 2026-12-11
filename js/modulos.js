@@ -302,7 +302,11 @@ async function guardarMatrizPermisosPanel(){
 }
 
 function abrirModalCrearUsuarioModulos(){
-  if(typeof openModal==='function' && gId('modal-usuario')){
+  const modal = gId('modal-usuario');
+  if(typeof openModal==='function' && modal){
+    // Asegurar que el modal no quede oculto detr?s de screen-modulos/app-wrapper
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+    modal.style.zIndex = '9999';
     ['usr-id','usr-nombre','usr-login','usr-clave'].forEach(id=>{ const el=gId(id); if(el) el.value=''; });
     const rol=gId('usr-rol'); if(rol) { rol.value='consulta'; Array.from(rol.options).forEach(o=>{ o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value==='master'); }); }
     const act=gId('usr-activo'); if(act) act.checked=true;
