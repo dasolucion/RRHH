@@ -149,6 +149,30 @@
             <button onclick="abrirModalCrearUsuarioModulos()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2.5 rounded-full font-bold transition">+ Crear usuario</button>
           </div>
 
+          <div id="accesos-usuarios-panel" class="mb-5 border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap" style="background:#F7F5F1">
+              <div>
+                <p class="text-sm font-bold" style="color:#17243B">Usuarios activos</p>
+                <p class="text-[11px]" style="color:#6F6A63">Gestiona usuarios (activar/desactivar/editar/eliminar). El admin no puede tocar usuarios master.</p>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] font-semibold" style="color:#42566D">
+                <input type="checkbox" id="accesos-ver-inactivos" onchange="toggleVerInactivosAccesos()" class="w-4 h-4 rounded border-slate-300 cursor-pointer" style="accent-color:#2F5D8A">
+                Ver inactivos
+              </label>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs min-w-[680px]">
+                <thead><tr class="text-[11px] uppercase tracking-wider" style="background:#fff;color:#5C6F82;border-bottom:1px solid #EEF1F4">
+                  <th class="p-3 font-semibold">Usuario</th>
+                  <th class="p-3 font-semibold">Rol</th>
+                  <th class="p-3 text-center font-semibold">Estado</th>
+                  <th class="p-3 text-right font-semibold">Acciones</th>
+                </tr></thead>
+                <tbody id="accesos-usuarios-body" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
           <div id="accesos-mod-pills" class="flex flex-wrap gap-2 mb-4"></div>
 
           <div id="accesos-panel-nomina">
@@ -211,8 +235,9 @@
             <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
               <table class="w-full text-left text-xs min-w-[760px]">
                 <thead><tr class="text-[11px] uppercase tracking-wider" style="background:#F7F5F1;color:#5C6F82">
-                  <th class="p-3 font-semibold">Usuario</th><th class="p-3 font-semibold">Rol</th>
+                  <th class="p-3 font-semibold">Usuario</th><th class="p-3 font-semibold">Rol</th><th class="p-3 text-center font-semibold">Estado</th>
                   <th class="p-3 text-center font-semibold">Ver</th><th class="p-3 text-center font-semibold">Crear</th><th class="p-3 text-center font-semibold">Editar</th><th class="p-3 text-center font-semibold">Borrar</th><th class="p-3 text-center font-semibold">Imprimir</th><th class="p-3 text-center font-semibold">Firmar</th>
+                  <th class="p-3 text-center font-semibold">Gestión</th>
                 </tr></thead>
                 <tbody id="accesos-modulo-users-body" class="divide-y divide-slate-100 bg-white"></tbody>
               </table>

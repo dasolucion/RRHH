@@ -133,7 +133,15 @@ function _accVal(usuarioId, modulo, perm) {
 }
 function _renderAccesosUsersTable(modKey, tbodyId) {
   const tbody = gId(tbodyId); if (!tbody) return;
-  const users = (_accesosData.users || []).filter(u => String(u.rol||'').toLowerCase() !== 'master');
+  const showInactivos = !!(gId('accesos-ver-inactivos') && gId('accesos-ver-inactivos').checked);
+  const actorRol = (appState.usuarioActual && appState.usuarioActual.rol) || '';
+  const users = (_accesosData.users || []).filter(u => {
+    const rol = String(u.rol||'').toLowerCase();
+    if (rol === 'master') return false;
+    const activo = (u.activo === true || u.activo === 1 || u.activo === '1' || u.activo === undefined);
+    if (!showInactivos && !activo) return false;
+    return true;
+  });
   const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
   tbody.innerHTML = users.map(u => {
     const checks = perms.map(p => {
@@ -141,8 +149,16 @@ function _renderAccesosUsersTable(modKey, tbodyId) {
       return '<td class="p-2.5 text-center"><input type="checkbox" data-acc-user="'+u.id+'" data-acc-mod="'+modKey+'" data-acc-perm="'+p+'" '+(checked?'checked':'')+' class="w-4 h-4 rounded border-slate-300 cursor-pointer" style="accent-color:#2F5D8A"></td>';
     }).join('');
     const rol = u.rol || 'consulta';
-    return '<tr class="hover:bg-slate-50"><td class="p-2.5 font-semibold text-xs" style="color:#17243B">'+(u.nombre||u.usuario||'')+'<div class="text-[10px] font-normal" style="color:#6F6A63">'+(u.usuario||'')+'</div></td><td class="p-2.5 text-[11px]" style="color:#42566D">'+rol+'</td>'+checks+'</tr>';
-  }).join('') || '<tr><td colspan="8" class="p-3 text-center text-slate-400">No hay usuarios.</td></tr>';
+    const activo = (u.activo === true || u.activo === 1 || u.activo === '1');
+    const estado = activo
+      ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold" style="background:#E8F5EE;color:#2E7D57">Activo</span>'
+      : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold" style="background:#F3EEE6;color:#8A847C">Inactivo</span>';
+    const puedeGestionar = (actorRol === 'master') || (actorRol === 'administrador' && rol.toLowerCase() !== 'master');
+    const gestionar = puedeGestionar
+      ? '<button onclick="editarUsuarioDesdeAccesos('+u.id+')" class="text-[11px] font-semibold px-2 py-1 rounded border" style="border-color:#D7DEE6;color:#2F5D8A">Gestionar</button>'
+      : '<span class="text-[10px]" style="color:#8A847C">-</span>';
+    return '<tr class="hover:bg-slate-50 '+(activo?'':'opacity-60')+'"><td class="p-2.5 font-semibold text-xs" style="color:#17243B">'+(u.nombre||u.usuario||'')+'<div class="text-[10px] font-normal" style="color:#6F6A63">'+(u.usuario||'')+'</div></td><td class="p-2.5 text-[11px]" style="color:#42566D">'+rol+'</td><td class="p-2.5 text-center">'+estado+'</td>'+checks+'<td class="p-2.5 text-center">'+gestionar+'</td></tr>';
+  }).join('') || '<tr><td colspan="10" class="p-3 text-center text-slate-400">No hay usuarios.</td></tr>';
 }
 function _renderAccesosFunciones(modKey) {
   const wrap = gId('accesos-modulo-funciones-wrap');
@@ -152,17 +168,31 @@ function _renderAccesosFunciones(modKey) {
   if (!funcs.length) { wrap.classList.add('hidden'); cont.innerHTML=''; return; }
   wrap.classList.remove('hidden');
   const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
+  const showInactivos = !!(gId('accesos-ver-inactivos') && gId('accesos-ver-inactivos').checked);
+  const actorRol = (appState.usuarioActual && appState.usuarioActual.rol) || '';
   cont.innerHTML = funcs.map(fn => {
+    const rows = (_accesosData.users||[]).filter(u=>{
+      const rol = String(u.rol||'').toLowerCase();
+      if (rol==='master') return false;
+      const activo = (u.activo === true || u.activo === 1 || u.activo === '1' || u.activo === undefined);
+      if (!showInactivos && !activo) return false;
+      return true;
+    }).map(u=>{
+      const checks = perms.map(p=>{
+        const checked=_accVal(u.id, fn.key, p);
+        return '<td class="p-2 text-center"><input type="checkbox" data-acc-user="'+u.id+'" data-acc-mod="'+fn.key+'" data-acc-perm="'+p+'" '+(checked?'checked':'')+' class="w-4 h-4 rounded border-slate-300 cursor-pointer" style="accent-color:#2F5D8A"></td>';
+      }).join('');
+      const activo = (u.activo === true || u.activo === 1 || u.activo === '1');
+      const estado = activo ? '<span class="text-[10px]" style="color:#2E7D57">Activo</span>' : '<span class="text-[10px]" style="color:#8A847C">Inactivo</span>';
+      const rol = String(u.rol||'consulta').toLowerCase();
+      const puedeGestionar = (actorRol === 'master') || (actorRol === 'administrador' && rol !== 'master');
+      const gestionar = puedeGestionar ? '<button onclick="editarUsuarioDesdeAccesos('+u.id+')" class="text-[10px] font-semibold" style="color:#2F5D8A">Gestionar</button>' : '<span class="text-[10px]" style="color:#8A847C">-</span>';
+      return '<tr class="border-t border-slate-100 '+(activo?'':'opacity-60')+'"><td class="p-2.5 text-xs" style="color:#17243B">'+(u.nombre||u.usuario||'')+'</td><td class="p-2 text-center">'+estado+'</td>'+checks+'<td class="p-2 text-center">'+gestionar+'</td></tr>';
+    }).join('');
     return '<div class="border border-slate-200 rounded-xl bg-white overflow-hidden">'+
       '<div class="px-3 py-2 border-b border-slate-100 text-xs font-bold" style="color:#17243B">'+fn.name+' <span class="font-normal text-[10px]" style="color:#6F6A63">('+fn.key+')</span></div>'+
-      '<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[700px]"><thead><tr class="text-[10px] uppercase tracking-wider" style="background:#F7F5F1;color:#5C6F82"><th class="p-2.5">Usuario</th>'+perms.map(p=>'<th class="p-2.5 text-center">'+p+'</th>').join('')+'</tr></thead><tbody>'+
-      (_accesosData.users||[]).filter(u=>String(u.rol||'').toLowerCase()!=='master').map(u=>{
-        const checks = perms.map(p=>{
-          const checked=_accVal(u.id, fn.key, p);
-          return '<td class="p-2 text-center"><input type="checkbox" data-acc-user="'+u.id+'" data-acc-mod="'+fn.key+'" data-acc-perm="'+p+'" '+(checked?'checked':'')+' class="w-4 h-4 rounded border-slate-300 cursor-pointer" style="accent-color:#2F5D8A"></td>';
-        }).join('');
-        return '<tr class="border-t border-slate-100"><td class="p-2.5 text-xs" style="color:#17243B">'+(u.nombre||u.usuario||'')+'</td>'+checks+'</tr>';
-      }).join('')+
+      '<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[780px]"><thead><tr class="text-[10px] uppercase tracking-wider" style="background:#F7F5F1;color:#5C6F82"><th class="p-2.5">Usuario</th><th class="p-2.5 text-center">Estado</th>'+perms.map(p=>'<th class="p-2.5 text-center">'+p+'</th>').join('')+'<th class="p-2.5 text-center">Gestión</th></tr></thead><tbody>'+
+      (rows || '<tr><td colspan="9" class="p-2.5 text-center text-slate-400">No hay usuarios.</td></tr>')+
       '</tbody></table></div></div>';
   }).join('');
 }
@@ -224,6 +254,7 @@ async function cargarMatrizAccesos(){
   renderPillsAccesos();
   const sel = gId('panel-matriz-rol');
   renderMatrizPermisosPanel(sel ? sel.value : 'administrador');
+  renderUsuariosActivosPanel();
   if (_accesosModulo !== 'mod_nomina') renderAccesosModuloProducto();
 }
 
@@ -376,5 +407,65 @@ window.renderMatrizPermisosPanel = renderMatrizPermisosPanel;
 window.restaurarPermisosDefaultPanel = restaurarPermisosDefaultPanel;
 window.guardarMatrizPermisosPanel = guardarMatrizPermisosPanel;
 window.guardarAccesoModulo = function(){};
+function renderUsuariosActivosPanel() {
+  const tbody = gId('accesos-usuarios-body'); if (!tbody) return;
+  const showInactivos = !!(gId('accesos-ver-inactivos') && gId('accesos-ver-inactivos').checked);
+  const actorRol = (appState.usuarioActual && appState.usuarioActual.rol) || '';
+  const users = (_accesosData.users || []).filter(u => {
+    const activo = (u.activo === true || u.activo === 1 || u.activo === '1');
+    if (!showInactivos && !activo) return false;
+    return true;
+  });
+  tbody.innerHTML = users.map(u => {
+    const rol = String(u.rol || 'consulta').toLowerCase();
+    const activo = (u.activo === true || u.activo === 1 || u.activo === '1');
+    const estado = activo
+      ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold" style="background:#E8F5EE;color:#2E7D57">Activo</span>'
+      : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold" style="background:#F3EEE6;color:#8A847C">Inactivo</span>';
+    const puedeGestionar = (actorRol === 'master') || (actorRol === 'administrador' && rol !== 'master');
+    const acciones = !puedeGestionar
+      ? '<span class="text-[10px]" style="color:#8A847C"><i class="fa-solid fa-lock mr-1"></i>Solo master</span>'
+      : '<div class="flex items-center gap-2 justify-end">'+
+          '<button onclick="editarUsuarioDesdeAccesos('+u.id+')" class="text-[11px] font-semibold px-2 py-1 rounded border" style="border-color:#D7DEE6;color:#2F5D8A">Editar</button>'+
+          '<button onclick="toggleUsuarioDesdeAccesos('+u.id+')" class="text-[11px] font-semibold px-2 py-1 rounded border" style="border-color:#D7DEE6;color:'+(activo?'#9A6700':'#2E7D57')+'">'+(activo?'Desactivar':'Activar')+'</button>'+
+          (rol !== 'master' ? '<button onclick="eliminarUsuarioDesdeAccesos('+u.id+')" class="text-[11px] font-semibold px-2 py-1 rounded border" style="border-color:#F2C9CE;color:#C23A4A">Eliminar</button>' : '')+
+        '</div>';
+    return '<tr class="hover:bg-slate-50 '+(activo?'':'opacity-60')+'">'+
+      '<td class="p-2.5 text-xs" style="color:#17243B"><div class="font-semibold">'+(u.nombre||'')+'</div><div class="text-[10px]" style="color:#6F6A63">'+(u.usuario||'')+'</div></td>'+
+      '<td class="p-2.5 text-[11px]" style="color:#42566D">'+rol+'</td>'+
+      '<td class="p-2.5 text-center">'+estado+'</td>'+
+      '<td class="p-2.5 text-right">'+acciones+'</td>'+
+    '</tr>';
+  }).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400">No hay usuarios.</td></tr>';
+}
+
+async function editarUsuarioDesdeAccesos(id) {
+  if (typeof editarUsuario === 'function') editarUsuario(id);
+  if (typeof _cargarAccesosModulosUsuario === 'function') await _cargarAccesosModulosUsuario(id);
+}
+async function toggleUsuarioDesdeAccesos(id) {
+  const u = (_accesosData.users||[]).find(x => Number(x.id) === Number(id));
+  if (!u) return;
+  if (typeof toggleEstadoUsuario === 'function') await toggleEstadoUsuario(id, !!(u.activo===true||u.activo===1||u.activo==='1'));
+  await cargarAccesosProducto();
+  renderUsuariosActivosPanel();
+  renderAccesosModuloProducto();
+}
+async function eliminarUsuarioDesdeAccesos(id) {
+  if (typeof eliminarUsuario === 'function') await eliminarUsuario(id);
+  await cargarAccesosProducto();
+  renderUsuariosActivosPanel();
+  renderAccesosModuloProducto();
+}
+function toggleVerInactivosAccesos() {
+  renderUsuariosActivosPanel();
+  renderAccesosModuloProducto();
+}
+
+window.renderUsuariosActivosPanel = renderUsuariosActivosPanel;
+window.editarUsuarioDesdeAccesos = editarUsuarioDesdeAccesos;
+window.toggleUsuarioDesdeAccesos = toggleUsuarioDesdeAccesos;
+window.eliminarUsuarioDesdeAccesos = eliminarUsuarioDesdeAccesos;
+window.toggleVerInactivosAccesos = toggleVerInactivosAccesos;
 window.guardarAccesosModuloProducto = guardarAccesosModuloProducto;
 window.cargarAccesosProducto = cargarAccesosProducto;
