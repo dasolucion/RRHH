@@ -5,7 +5,7 @@ import {
 } from '../../_lib/db.js';
 import { filterFields, isPortal, portalReadScope, portalWriteScope } from '../../_lib/portal.js';
 import { hashPassword } from '../../_lib/crypto.js';
-import { canAccessTable } from '../../_lib/access.js';
+import { canAccessTable, canDeleteTable } from '../../_lib/access.js';
 
 function isIdent(name) { return /^[a-zA-Z0-9_]+$/.test(name); }
 
@@ -176,6 +176,30 @@ export async function onRequest(context) {
       }
     }
     return ok(Array.isArray(body) || Array.isArray(body?.rows) ? out : out[0]);
+  }
+
+  // DELETE - borrado por filtros (shim: delete().eq(col,val))
+  if (request.method === 'DELETE') {
+    if (isPortal(session)) return error('No autorizado', 403);
+    const accessW = await canAccessTable(env, session, table, 'write');
+    if (!accessW.ok) return error(accessW.reason || 'No autorizado', 403);
+    const delPerm = await canDeleteTable(env, session, table);
+    if (!delPerm.ok) return error(delPerm.reason || 'No autorizado', 403);
+    if (table === 'usuarios' || table === 'ventas_secuencias') return error('Borrado fisico no permitido', 403);
+
+    const parsed = parseFilters(url, table);
+    if (parsed.error) return parsed.error;
+    const { filters, values } = parsed;
+    if (!filters.length) return error('Filtro requerido para borrar', 400);
+
+    const parts = filters.map(f => {
+      if (f.op === 'IN') return `"${f.column}" IN (${f.value.map(() => '?').join(',')})`;
+      return `"${f.column}" ${f.op} ?`;
+    });
+    const where = 'WHERE ' + parts.join(' AND ');
+    const res = await env.DB.prepare(`DELETE FROM "${table}" ${where} RETURNING id`).bind(...values).all();
+    const deleted = (res?.results || []).map(r => r.id);
+    return ok({ deleted, count: deleted.length });
   }
 
   return error('Metodo no permitido', 405);

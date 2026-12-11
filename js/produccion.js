@@ -439,7 +439,12 @@ async function guardarProdRecepcion(ev) {
   let sacosCount = parseInt(gId('pr-sacos').value || '0', 10) || 0;
   const yuteKg = Math.max(0, parseFloat(gId('pr-yute-kg')?.value || '0') || 0);
   const sacoDescKg = Math.max(0, parseFloat(gId('pr-saco-desc-kg')?.value || '0') || 0);
-  if (_prodSacosRows.length > 0) {
+  const _legacyParcial = (_prodSacosWasLegacy && _prodSacosRows.length > 0);
+  if (_legacyParcial) {
+    // Recepción antigua sin detalle: no recalcular totales desde filas parciales (evita corrupción).
+    sacosCount = Number(_prodSacosLegacyBase.sacos || sacosCount || 0);
+    cantidadKg = Math.max(0, Number(_prodSacosLegacyBase.kg || cantidadKg || 0) - yuteKg - sacoDescKg);
+  } else if (_prodSacosRows.length > 0) {
     sacosCount = _prodSacosRows.length;
     const kgBruto = _prodSacosRows.reduce((sum, r) => sum + (parseFloat(r.kg) || 0), 0);
     cantidadKg = Math.max(0, kgBruto - yuteKg - sacoDescKg); // neto = bruto - yute - sacos descuento
@@ -480,16 +485,21 @@ async function guardarProdRecepcion(ev) {
   if (error) { console.error(error); return showToast('Error al guardar: ' + (error.message||error), 'error'); }
 
   // Guardar detalle de sacos (si hay filas). Si es legacy sin filas, no tocar detalle.
+  let _sacosDetalleError = null;
   try {
-    if (_prodSacosRows.length > 0) {
+    if (_legacyParcial) {
+      // no guardar detalle parcial de una recepción antigua; evita corromper totales
+      _sacosDetalleError = 'Recepción antigua sin detalle: para guardar detalle por saco debes cargar todos los sacos. Se conservaron los totales originales.';
+    } else if (_prodSacosRows.length > 0) {
       await _prodGuardarSacosRecepcion(recepcionId, _prodSacosRows);
     } else if (!_prodSacosLegacy) {
       // sin filas y no legacy: limpiar detalle
-      await apiClient.from('prod_recepcion_cafe_sacos').delete().eq('recepcion_id', String(recepcionId));
+      const { error: eDel } = await apiClient.from('prod_recepcion_cafe_sacos').delete().eq('recepcion_id', String(recepcionId));
+      if (eDel) throw eDel;
     }
   } catch (e) {
     console.error('sacos detalle:', e);
-    showToast('Recepción guardada, pero falló el detalle de sacos: ' + (e.message||e), 'error');
+    _sacosDetalleError = e.message || String(e);
   }
 
   closeModal('modal-prod-recepcion');
