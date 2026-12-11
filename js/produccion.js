@@ -588,12 +588,18 @@ function _psCalcRow(tr){
   const m14 = _psNum(tr.querySelector('[data-f="malla_14"]').value);
   const m11 = _psNum(tr.querySelector('[data-f="malla_11"]').value);
   const des = _psNum(tr.querySelector('[data-f="descarte_kg"]').value);
-  const total = m19 + m16 + m14 + m11 + des;
+  const mallas = m19 + m16 + m14 + m11;
+  const pesoFinal = mallas; // peso final = solo mallas (descarte no suma)
+  const merma = pesoIni - (mallas + des); // merma = inicial - (mallas + descarte)
   const out = tr.querySelector('[data-f="peso_final_kg"]');
-  if (out) out.value = total.toFixed(2);
+  if (out) out.value = pesoFinal.toFixed(2);
+  const outMerma = tr.querySelector('[data-f="merma_kg"]');
+  if (outMerma) outMerma.value = merma.toFixed(2);
   const warn = tr.querySelector('[data-warn]');
-  if (warn) warn.classList.toggle('hidden', !(total > pesoIni + 0.001));
-  return { total, pesoIni };
+  const over = (mallas + des) > pesoIni + 0.001; // mallas+descarte no puede superar peso inicial
+  if (warn) warn.classList.toggle('hidden', !over);
+  if (outMerma) outMerma.classList.toggle('text-rose-300', over);
+  return { pesoFinal, merma, mallas, descarte: des, pesoIni, over };
 }
 
 async function editarProdSeleccion(recepcionId) {
@@ -616,7 +622,7 @@ async function editarProdSeleccion(recepcionId) {
   const tbody = gId('ps-detalle-body');
   if (!tbody) return;
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-500">Esta recepcion no tiene sacos aprobados.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-slate-500">Esta recepcion no tiene sacos aprobados.</td></tr>';
   } else {
     const today = new Date().toISOString().slice(0,10);
     tbody.innerHTML = rows.map(s => {
@@ -625,7 +631,10 @@ async function editarProdSeleccion(recepcionId) {
       const pesoIni = Number(s.kg || 0);
       const fecha = det.fecha_proceso || today;
       const v = (k) => (det[k] === null || det[k] === undefined) ? '' : det[k];
-      const pesoFinal = (det.peso_final_kg !== null && det.peso_final_kg !== undefined) ? Number(det.peso_final_kg) : (_psNum(v('malla_19'))+_psNum(v('malla_16'))+_psNum(v('malla_14'))+_psNum(v('malla_11'))+_psNum(v('descarte_kg')));
+      const m19 = _psNum(v('malla_19')), m16 = _psNum(v('malla_16')), m14 = _psNum(v('malla_14')), m11 = _psNum(v('malla_11')), des = _psNum(v('descarte_kg'));
+      const mallas = m19+m16+m14+m11;
+      const pesoFinal = (det.peso_final_kg !== null && det.peso_final_kg !== undefined) ? Number(det.peso_final_kg) : mallas; // final = solo mallas
+      const merma = (det.merma_kg !== null && det.merma_kg !== undefined) ? Number(det.merma_kg) : (pesoIni - (mallas + des));
       return `<tr data-nro="${esc(String(nro))}" data-peso="${pesoIni}">
         <td class="p-2 font-mono text-sky-300">${esc(String(nro))}</td>
         <td class="p-2"><input type="date" data-f="fecha_proceso" value="${esc(fecha)}" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white"></td>
@@ -637,8 +646,9 @@ async function editarProdSeleccion(recepcionId) {
         <td class="p-2 text-right"><input type="number" step="0.01" min="0" data-f="descarte_kg" value="${esc(String(v('descarte_kg')))}" oninput="_psCalcRow(this.closest('tr'))" class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white text-right"></td>
         <td class="p-2 text-right">
           <input type="number" data-f="peso_final_kg" value="${Number(pesoFinal||0).toFixed(2)}" readonly class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-emerald-300 text-right font-semibold">
-          <div data-warn class="hidden text-[10px] text-rose-400 mt-1">Supera peso inicial</div>
+          <div data-warn class="hidden text-[10px] text-rose-400 mt-1">Mallas+descarte supera peso inicial</div>
         </td>
+        <td class="p-2 text-right"><input type="number" data-f="merma_kg" value="${Number(merma||0).toFixed(2)}" readonly class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-amber-300 text-right font-semibold"></td>
       </tr>`;
     }).join('');
     // calcular inicial
@@ -669,9 +679,12 @@ async function guardarProdSeleccion(ev) {
     const m14 = _psNum(tr.querySelector('[data-f="malla_14"]').value);
     const m11 = _psNum(tr.querySelector('[data-f="malla_11"]').value);
     const des = _psNum(tr.querySelector('[data-f="descarte_kg"]').value);
-    const total = m19 + m16 + m14 + m11 + des;
-    if (total > pesoIni + 0.001) {
-      return showToast('Saco ' + nro + ': el peso final (' + total.toFixed(2) + ' kg) no puede superar el peso inicial (' + pesoIni.toFixed(2) + ' kg)', 'error');
+    const mallas = m19 + m16 + m14 + m11;
+    const pesoFinal = mallas; // peso final = solo mallas
+    const cuenta = mallas + des; // mallas + descarte (base de merma)
+    const merma = pesoIni - cuenta;
+    if (cuenta > pesoIni + 0.001) {
+      return showToast('Saco ' + nro + ': mallas + descarte (' + cuenta.toFixed(2) + ' kg) supera el peso inicial (' + pesoIni.toFixed(2) + ' kg). Ajusta para que la merma no sea negativa.', 'error');
     }
     payload.push({
       id: 'sel_' + String(recepcionId) + '_' + String(nro),
@@ -684,7 +697,8 @@ async function guardarProdSeleccion(ev) {
       malla_14: m14,
       malla_11: m11,
       descarte_kg: des,
-      peso_final_kg: Number(total.toFixed(2)),
+      peso_final_kg: Number(pesoFinal.toFixed(2)),
+      merma_kg: Number(merma.toFixed(2)),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     });

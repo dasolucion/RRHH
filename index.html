@@ -1291,7 +1291,7 @@
     <form id="form-prod-seleccion" onsubmit="guardarProdSeleccion(event)" class="p-5 space-y-4">
       <input type="hidden" id="ps-recepcion-id">
       <div class="overflow-x-auto border border-slate-800 rounded-lg">
-        <table class="w-full text-left text-xs text-slate-300 min-w-[980px]">
+        <table class="w-full text-left text-xs text-slate-300 min-w-[1080px]">
           <thead class="bg-slate-950/60 text-slate-500 text-[10px] uppercase tracking-wider">
             <tr>
               <th class="p-2">Saco</th>
@@ -1303,14 +1303,15 @@
               <th class="p-2 text-right">Malla 11</th>
               <th class="p-2 text-right">Descarte</th>
               <th class="p-2 text-right">Peso final</th>
+              <th class="p-2 text-right">Merma</th>
             </tr>
           </thead>
           <tbody id="ps-detalle-body" class="divide-y divide-slate-800/70">
-            <tr><td colspan="9" class="p-4 text-center text-slate-500">Sin sacos aprobados.</td></tr>
+            <tr><td colspan="10" class="p-4 text-center text-slate-500">Sin sacos aprobados.</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="text-[11px] text-slate-500">Peso final = Malla 19 + Malla 16 + Malla 14 + Malla 11 + Descarte. No puede superar el peso inicial.</p>
+      <p class="text-[11px] text-slate-500">Peso final = Malla 19 + Malla 16 + Malla 14 + Malla 11 (solo mallas). Merma = Peso inicial - (Mallas + Descarte). Mallas + Descarte no puede superar el peso inicial.</p>
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
         <button type="button" onclick="closeModal('modal-prod-seleccion')" class="px-4 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button>
         <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar seleccion</button>
