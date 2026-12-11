@@ -85,7 +85,7 @@ async function switchTab(tab) {
         if (!puedeVentas) { showToast('No tiene permisos para acceder a Ventas', 'error'); return; }
     }
     // Tabs de Produccion
-    if (tab === 'prod-recepcion' || tab === 'prod-seleccion') {
+    if (tab === 'prod-recepcion' || tab === 'prod-seleccion' || tab === 'prod-parametros') {
         const mods = (usr && usr.modulos) || appState.modulos || {};
         const mp = mods.mod_produccion;
         const puedeProd = (mp && mp.ver) || (usr?.rol === 'master' || usr?.rol === 'administrador');
@@ -177,6 +177,8 @@ async function switchTab(tab) {
     } else if (tab === 'prod-seleccion') {
         if (typeof cargarProdRecepciones === 'function') await cargarProdRecepciones();
         if (typeof cargarProdSelecciones === 'function') await cargarProdSelecciones();
+    } else if (tab === 'prod-parametros') {
+        if (typeof cargarProdParametros === 'function') await cargarProdParametros();
     }
 
     if (tab === 'vacaciones' || tab === 'antiguedad' || tab === 'liquidaciones' || tab === 'salarios') {
