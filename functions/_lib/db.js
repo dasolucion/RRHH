@@ -20,7 +20,7 @@ export const ALLOWED_TABLES = new Set([
   // Ventas (parámetros operativos - etapa 2c)
   'ventas_vendedores','ventas_formas_pago','ventas_bancos','ventas_tasas_config','ventas_cobro_banco',
   // Producción (lote P1)
-  'prod_recepcion_cafe','prod_seleccion_cafe_verde'
+  'prod_recepcion_cafe','prod_recepcion_cafe_sacos','prod_seleccion_cafe_verde'
 ]);
 
 // Columnas que nunca se devuelven por la API (lectura).
@@ -55,7 +55,7 @@ export const TEXT_ID_TABLES = new Set([
   'ventas_pedidos','ventas_pedido_items','ventas_entregas','ventas_entrega_items',
   'ventas_facturas','ventas_factura_items','ventas_cobros','ventas_cobro_items',
   'ventas_vendedores','ventas_formas_pago','ventas_bancos','ventas_tasas_config','ventas_cobro_banco',
-  'prod_recepcion_cafe','prod_seleccion_cafe_verde'
+  'prod_recepcion_cafe','prod_recepcion_cafe_sacos','prod_seleccion_cafe_verde'
 ]);
 
 // Tablas con token de acceso que debe existir siempre.
@@ -71,7 +71,7 @@ export const CREATED_AT_TABLES = new Set([
   'ventas_clientes','ventas_productos','ventas_categorias','ventas_grupos','ventas_tipos_cliente',
   'ventas_pedidos','ventas_entregas','ventas_facturas','ventas_cobros',
   'ventas_vendedores','ventas_formas_pago','ventas_bancos','ventas_tasas_config','ventas_cobro_banco',
-  'prod_recepcion_cafe','prod_seleccion_cafe_verde'
+  'prod_recepcion_cafe','prod_recepcion_cafe_sacos','prod_seleccion_cafe_verde'
 ]);
 
 export const UPDATED_AT_TABLES = new Set(['parametros_config', 'tasas_mensuales', 'prenomina_borrador', 'ventas_clientes', 'ventas_productos', 'ventas_secuencias', 'ventas_categorias', 'ventas_grupos', 'ventas_tipos_cliente', 'ventas_pedidos', 'ventas_entregas', 'ventas_facturas', 'ventas_cobros', 'ventas_vendedores', 'ventas_formas_pago', 'ventas_bancos', 'ventas_tasas_config', 'prod_recepcion_cafe', 'prod_seleccion_cafe_verde']);

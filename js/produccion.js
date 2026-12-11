@@ -286,7 +286,8 @@ async function _prodCargarSacosRecepcion(recepcionId) {
 
 async function _prodGuardarSacosRecepcion(recepcionId, rows) {
   // reemplazo completo (delete + insert)
-  await apiClient.from('prod_recepcion_cafe_sacos').delete().eq('recepcion_id', String(recepcionId));
+  const { error: eDel0 } = await apiClient.from('prod_recepcion_cafe_sacos').delete().eq('recepcion_id', String(recepcionId));
+  if (eDel0) throw eDel0;
   if (!rows.length) return;
   const base = (r, idx) => ({
     id: r._id || _prodSacoNuevoId(),
@@ -503,7 +504,11 @@ async function guardarProdRecepcion(ev) {
   }
 
   closeModal('modal-prod-recepcion');
-  showToast(id ? 'Recepción actualizada' : 'Recepción registrada');
+  if (_sacosDetalleError) {
+    showToast((id ? 'Recepción actualizada' : 'Recepción registrada') + '. Detalle sacos: ' + _sacosDetalleError, 'error');
+  } else {
+    showToast(id ? 'Recepción actualizada' : 'Recepción registrada');
+  }
   await cargarProdRecepciones();
 }
 

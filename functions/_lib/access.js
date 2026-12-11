@@ -1,4 +1,4 @@
-﻿export const PRODUCT_MODULES = [
+export const PRODUCT_MODULES = [
   { key: 'mod_nomina', name: 'N?mina', icon: 'fa-solid fa-users', status: 'active' },
   { key: 'mod_ventas', name: 'Ventas', icon: 'fa-solid fa-cash-register', status: 'active' },
   { key: 'mod_produccion', name: 'Producci?n', icon: 'fa-solid fa-industry', status: 'active' },
@@ -42,7 +42,7 @@ const VENTAS_TABLES = new Set([
 ]);
 
 const PRODUCCION_TABLES = new Set([
-  'prod_recepcion_cafe','prod_seleccion_cafe_verde'
+  'prod_recepcion_cafe','prod_recepcion_cafe_sacos','prod_seleccion_cafe_verde'
 ]);
 
 export function moduleForTable(table) {
