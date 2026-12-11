@@ -61,6 +61,17 @@ async function eliminarTasaMensual(mes) {
     showToast('Tasa eliminada');
 }
 
+function editarTasaMensual(mes) {
+    if (appState.usuarioActual?.rol !== 'master') return showToast('No tiene permisos para editar tasas', 'error');
+    const t = (appState.tasasMensuales || []).find(x => x.mes === mes);
+    if (!t) return showToast('Tasa no encontrada', 'error');
+    const prom = Number(t.tasa_promedio !== undefined ? t.tasa_promedio : (t.tasa_anual || 0));
+    if (gId('tasa-mes-input')) gId('tasa-mes-input').value = t.mes || '';
+    if (gId('tasa-prom-anual-input')) gId('tasa-prom-anual-input').value = prom ? prom.toFixed(2) : '';
+    if (gId('tasa-dolar-mes-input')) gId('tasa-dolar-mes-input').value = (t.tasa_dolar !== undefined && t.tasa_dolar !== null) ? Number(t.tasa_dolar).toFixed(2) : '';
+    showToast(`Editando tasa ${mes}. Ajusta valores y pulsa Guardar.`);
+}
+
 function renderTablaTasasMensuales() {
     const tbody = gId('tabla-tasas-mes-body');
     if (!tbody) return;
@@ -74,7 +85,9 @@ function renderTablaTasasMensuales() {
             <td class="p-3 text-cyan-300 font-mono font-semibold">${prom.toFixed(2)}%</td>
             <td class="p-3 text-amber-300 font-mono font-semibold">${mens.toFixed(3)}%</td>
             <td class="p-3 text-emerald-400 font-mono font-bold">Bs. ${Number(t.tasa_dolar || 0).toFixed(2)}</td>
-            <td class="p-3 text-right">${isMaster ? `<button onclick="eliminarTasaMensual('${t.mes}')" class="text-slate-500 hover:text-red-400 p-1"><i class="fa-solid fa-trash"></i></button>` : '-'}</td>
+            <td class="p-3 text-right">${isMaster ? `
+                <button onclick="editarTasaMensual('${t.mes}')" class="text-slate-500 hover:text-sky-400 p-1 mr-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="eliminarTasaMensual('${t.mes}')" class="text-slate-500 hover:text-red-400 p-1" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : '-'}</td>
         </tr>`;
     }).join('');
 }
