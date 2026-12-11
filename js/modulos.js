@@ -200,8 +200,14 @@ function _renderAccesosFunciones(modKey) {
 function renderAccesosModuloProducto() {
   const mod = PRODUCT_MODULES_UI.find(x=>x.key===_accesosModulo);
   const t = gId('accesos-modulo-titulo'); if (t) t.textContent = mod ? mod.name : _accesosModulo;
-  _renderAccesosUsersTable(_accesosModulo, 'accesos-modulo-users-body');
-  _renderAccesosFunciones(_accesosModulo);
+  const t2 = gId('accesos-modulo-titulo-rol'); if (t2) t2.textContent = mod ? mod.name : _accesosModulo;
+  // Vista por rol (default) o por usuario (secundaria)
+  if (_accesosVistaProd === 'rol') {
+    renderMatrizRolesProducto();
+  } else {
+    _renderAccesosUsersTable(_accesosModulo, 'accesos-modulo-users-body');
+    _renderAccesosFunciones(_accesosModulo);
+  }
 }
 
 async function guardarAccesosModuloProducto() {
@@ -243,7 +249,8 @@ async function seleccionarModuloAccesos(key){
   if(panel) panel.classList.toggle('hidden', key === 'mod_nomina');
   if (key !== 'mod_nomina') {
     if (!(_accesosData.users || []).length) { try { await cargarAccesosProducto(); } catch(e) { console.warn('accesos:', e); } }
-    renderAccesosModuloProducto();
+    // Por defecto mostrar matriz por rol (igual que Nómina); vista por usuario queda como secundaria
+    cambiarVistaAccesosProducto(_accesosVistaProd || 'rol');
   }
 }
 
@@ -255,7 +262,9 @@ async function cargarMatrizAccesos(){
   const sel = gId('panel-matriz-rol');
   renderMatrizPermisosPanel(sel ? sel.value : 'administrador');
   renderUsuariosActivosPanel();
-  if (_accesosModulo !== 'mod_nomina') renderAccesosModuloProducto();
+  if (_accesosModulo !== 'mod_nomina') {
+    cambiarVistaAccesosProducto(_accesosVistaProd || 'rol');
+  }
 }
 
 function renderMatrizPermisosPanel(rol){
@@ -466,6 +475,92 @@ window.renderUsuariosActivosPanel = renderUsuariosActivosPanel;
 window.editarUsuarioDesdeAccesos = editarUsuarioDesdeAccesos;
 window.toggleUsuarioDesdeAccesos = toggleUsuarioDesdeAccesos;
 window.eliminarUsuarioDesdeAccesos = eliminarUsuarioDesdeAccesos;
+// --- Matriz por ROL para Ventas/Producción (igual que Nómina) + vista por usuario secundaria ---
+let _accesosVistaProd = 'rol'; // 'rol' | 'usuario'
+
+function cambiarVistaAccesosProducto(vista){
+  _accesosVistaProd = (vista === 'usuario') ? 'usuario' : 'rol';
+  const rolWrap = gId('accesos-prod-rol-wrap');
+  const usrWrap = gId('accesos-prod-usuario-wrap');
+  if (rolWrap) rolWrap.classList.toggle('hidden', _accesosVistaProd !== 'rol');
+  if (usrWrap) usrWrap.classList.toggle('hidden', _accesosVistaProd !== 'usuario');
+  const bRol = gId('accesos-vista-rol-btn');
+  const bUsr = gId('accesos-vista-usuario-btn');
+  const on = 'background:#2F5D8A;color:#fff;border-color:#2F5D8A;box-shadow:0 2px 8px rgba(47,93,138,.18);';
+  const off = 'background:#fff;color:#42566D;border-color:#D7DEE6;';
+  if (bRol) bRol.style.cssText = (_accesosVistaProd==='rol' ? on : off);
+  if (bUsr) bUsr.style.cssText = (_accesosVistaProd==='usuario' ? on : off);
+  if (_accesosVistaProd === 'rol') renderMatrizRolesProducto();
+  else { _renderAccesosUsersTable(_accesosModulo, 'accesos-modulo-users-body'); _renderAccesosFunciones(_accesosModulo); }
+}
+function _funcsModuloActual(){
+  return (_accesosData.moduleFunctions && _accesosData.moduleFunctions[_accesosModulo]) || [];
+}
+function renderMatrizRolesProducto(rol){
+  const tbody = gId('panel-matriz-prod-body'); if(!tbody) return;
+  const sel = gId('panel-matriz-rol-prod');
+  const r = rol || (sel ? sel.value : 'administrador');
+  if (sel && rol) sel.value = rol;
+  const funcs = _funcsModuloActual();
+  const isMaster = r === 'master';
+  if (!funcs.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="p-3 text-center text-slate-400">Sin secciones para este m\u00f3dulo.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = funcs.map(fn => {
+    const dbRow = (appState.rolesPermisos||[]).find(p => p.rol === r && p.modulo === fn.key);
+    const def = (r === 'administrador') ? {ver:true,crear:true,editar:true,borrar:true,imprimir:true,firmar:true}
+      : (r === 'consulta') ? {ver:true,crear:false,editar:false,borrar:false,imprimir:true,firmar:false}
+      : {ver:true,crear:true,editar:true,borrar:true,imprimir:true,firmar:true};
+    const getVal = (perm) => dbRow ? (dbRow['puede_'+perm] === true || dbRow['puede_'+perm] === 1 || dbRow['puede_'+perm] === '1') : def[perm] === true;
+    const checks = PERMISOS_COLUMNAS.map(p => {
+      const checked = isMaster ? true : getVal(p.key);
+      return '<td class="p-2.5 text-center">'
+        + '<input type="checkbox" data-matriz-prod-rol="'+r+'" data-matriz-prod-mod="'+fn.key+'" data-matriz-prod-perm="'+p.key+'" '+(checked?'checked':'')+' '+(isMaster?'disabled':'')+' class="w-4 h-4 rounded border-slate-300 cursor-pointer disabled:opacity-50" style="accent-color:#2F5D8A">'
+        + '</td>';
+    }).join('');
+    return '<tr class="hover:bg-slate-50 '+(isMaster?'opacity-70':'')+'">'
+      + '<td class="p-2.5"><div class="flex items-center gap-2"><i class="fa-solid '+(fn.icon||'fa-circle')+' text-xs w-4 text-center" style="color:#2F5D8A"></i><span class="font-semibold text-xs" style="color:#17243B">'+fn.name+'</span><span class="text-[10px] font-normal" style="color:#8A847C">('+fn.key+')</span></div></td>'
+      + checks + '</tr>';
+  }).join('');
+}
+async function guardarMatrizRolesProducto(){
+  const sel = gId('panel-matriz-rol-prod');
+  const rol = sel ? sel.value : null;
+  if (!rol || rol === 'master') return showToast('El rol Master no puede modificarse (siempre tiene acceso total)', 'error');
+  const funcs = _funcsModuloActual();
+  if (!funcs.length) return showToast('No hay secciones para guardar', 'error');
+  const rows = [];
+  funcs.forEach(fn => {
+    const row = { rol, modulo: fn.key };
+    PERMISOS_COLUMNAS.forEach(p => {
+      const cb = document.querySelector('input[data-matriz-prod-rol="'+rol+'"][data-matriz-prod-mod="'+fn.key+'"][data-matriz-prod-perm="'+p.key+'"]');
+      row['puede_'+p] = cb ? cb.checked === true : false;
+    });
+    rows.push(row);
+  });
+  const resultado = await safeQuery(
+    apiClient.from('roles_permisos').upsert(rows, { onConflict: 'rol,modulo' }).select(),
+    'upsert_roles_permisos_producto'
+  );
+  if (!Array.isArray(appState.rolesPermisos)) appState.rolesPermisos = [];
+  appState.rolesPermisos = appState.rolesPermisos.filter(p => !(p.rol === rol && rows.some(r => r.modulo === p.modulo)));
+  rows.forEach(r => appState.rolesPermisos.push({ ...r }));
+  try { lsSet('nomina_roles_permisos', JSON.stringify(appState.rolesPermisos)); } catch (e) {}
+  if (resultado && Array.isArray(resultado) && resultado.length > 0) {
+    try { if (typeof cargarRolesPermisos === 'function') await cargarRolesPermisos(); } catch (e) { console.warn('[Permisos] recarga:', e); }
+  }
+  if (typeof aplicarPermisosSegunRol === 'function') aplicarPermisosSegunRol();
+  const nombreMod = (_accesosModulo === 'mod_ventas') ? 'Ventas' : (_accesosModulo === 'mod_produccion' ? 'Producción' : 'Módulo');
+  showToast((resultado && Array.isArray(resultado) && resultado.length > 0)
+    ? 'Matriz de '+nombreMod+' actualizada para "'+rol+'"'
+    : 'Matriz guardada LOCAL para "'+rol+'" (sin respuesta BD, revise conexión)',
+    (resultado && Array.isArray(resultado) && resultado.length > 0) ? 'success' : 'error');
+}
+
 window.toggleVerInactivosAccesos = toggleVerInactivosAccesos;
 window.guardarAccesosModuloProducto = guardarAccesosModuloProducto;
 window.cargarAccesosProducto = cargarAccesosProducto;
+window.cambiarVistaAccesosProducto = cambiarVistaAccesosProducto;
+window.renderMatrizRolesProducto = renderMatrizRolesProducto;
+window.guardarMatrizRolesProducto = guardarMatrizRolesProducto;
