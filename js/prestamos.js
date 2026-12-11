@@ -1050,18 +1050,17 @@ async function agregarAnticipoPrestacionManual() {
     if (!fecha) return showToast('Indique la fecha del anticipo', 'error');
     if (!(monto > 0)) return showToast('Indique un monto mayor a cero', 'error');
 
-    const fila = {
+    const filaDb = {
         empleado_id: empId,
         fecha,
         monto_bs: monto,
-        concepto,
-        _manual: true
+        concepto
     };
 
-    const insertado = await safeQuery(apiClient.from('anticipos_prestaciones').insert([fila]).select(), 'insert_anticipo_prestaciones_manual');
+    const insertado = await safeQuery(apiClient.from('anticipos_prestaciones').insert([filaDb]).select(), 'insert_anticipo_prestaciones_manual');
     if (insertado === null) return showToast('No se pudo guardar el anticipo. Intente de nuevo.', 'error');
 
-    const registro = (insertado && insertado[0]) ? { ...insertado[0], _manual: true } : { ...fila, id: Date.now(), _local: true };
+    const registro = (insertado && insertado[0]) ? { ...insertado[0], _manual: true } : { ...filaDb, id: Date.now(), _local: true, _manual: true };
     appState.anticipos = appState.anticipos || [];
     appState.anticipos.push(registro);
     try { lsSet('nomina_anticipos_cache', JSON.stringify(appState.anticipos)); } catch (e) {}
