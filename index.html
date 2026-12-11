@@ -1254,6 +1254,41 @@
 </div>
 
 
+<!-- MODAL ORDEN DE COMPRA (RECEPCION) -->
+<div id="modal-prod-orden-compra" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
+      <div>
+        <h3 class="text-lg font-bold text-white" id="oc-rec-titulo">Orden de compra</h3>
+        <p id="oc-rec-sub" class="text-[11px] text-slate-400 mt-0.5">Recepcion de cafe</p>
+      </div>
+      <button onclick="closeModal('modal-prod-orden-compra')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="p-5 space-y-4 text-sm">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-950/40 border border-slate-800 rounded-lg p-4">
+          <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-2">Proveedor</p>
+          <div id="oc-rec-proveedor" class="text-slate-200 space-y-1 text-xs"></div>
+        </div>
+        <div class="bg-slate-950/40 border border-slate-800 rounded-lg p-4">
+          <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-2">Recepcion</p>
+          <div id="oc-rec-datos" class="text-slate-200 space-y-1 text-xs"></div>
+        </div>
+      </div>
+      <div class="bg-slate-950/40 border border-slate-800 rounded-lg p-4">
+        <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-2">Cantidades / Kg (desglose)</p>
+        <div id="oc-rec-kg" class="text-slate-200 text-xs"></div>
+      </div>
+      <div class="bg-slate-950/40 border border-slate-800 rounded-lg p-4">
+        <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-2">Observaciones</p>
+        <div id="oc-rec-obs" class="text-slate-200 text-xs whitespace-pre-wrap"></div>
+      </div>
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeModal('modal-prod-orden-compra')" class="px-4 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- MODAL EVALUACIÓN SENSORIAL (por recepción) -->
 <div id="modal-prod-evaluacion-sensorial" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">

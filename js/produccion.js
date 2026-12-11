@@ -334,7 +334,8 @@ function renderProdRecepciones() {
       : (est === 'No aprobado' ? 'bg-rose-900/40 text-rose-300'
       : (est === 'Anulado' ? 'bg-slate-800 text-slate-400' : 'bg-amber-900/40 text-amber-300'));
     const puedeBorrar = _prodPuede('borrar');
-    const acciones = (puedeEditar ? `<button onclick="editarProdRecepcion('${r.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>` : '')
+    const acciones = `<button onclick="abrirOrdenCompraRecepcion('${r.id}')" class="text-emerald-400 hover:text-emerald-300 mr-2" title="Orden de compra"><i class="fa-solid fa-file-invoice"></i></button>`
+      + (puedeEditar ? `<button onclick="editarProdRecepcion('${r.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>` : '')
       + (puedeEditar ? `<button onclick="abrirEvaluacionSensorial('${r.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Evaluación sensorial"><i class="fa-solid fa-mug-hot"></i></button>` : '')
       + (puedeBorrar ? `<button onclick="eliminarProdRecepcion('${r.id}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : '');
     return `<tr class="hover:bg-slate-800/40">
@@ -370,6 +371,64 @@ function abrirModalProdRecepcion() {
   openModal('modal-prod-recepcion');
 }
 
+
+function _prodFmtKg(n){ const x = Number(n||0); return x.toLocaleString('es-VE', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+async function abrirOrdenCompraRecepcion(id) {
+  const r = (appState.prodRecepciones || []).find(x => String(x.id) === String(id));
+  if (!r) return showToast('Recepcion no encontrada', 'error');
+
+  // proveedor: buscar datos asociados en parametros
+  const provNombre = String(r.proveedor || '').trim();
+  const prov = _prodGetProveedores().find(p => String(p.nombre||'').trim().toLowerCase() === provNombre.toLowerCase());
+  const provEl = gId('oc-rec-proveedor');
+  if (provEl) {
+    if (prov) {
+      const tel = prov.telefono ? `<div><span class="text-slate-500">Telefono:</span> ${esc(prov.telefono)}</div>` : '';
+      const rif = prov.rif ? `<div><span class="text-slate-500">RIF/ID:</span> ${esc(prov.rif)}</div>` : '';
+      provEl.innerHTML = `<div><span class="text-slate-500">Nombre:</span> <span class="text-white font-medium">${esc(prov.nombre)}</span></div>${rif}${tel}`;
+    } else {
+      provEl.innerHTML = `<div><span class="text-slate-500">Nombre:</span> <span class="text-white font-medium">${esc(provNombre || '-')}</span></div><div class="text-slate-500">Sin datos adicionales registrados en proveedores.</div>`;
+    }
+  }
+
+  // datos recepcion
+  const datosEl = gId('oc-rec-datos');
+  if (datosEl) {
+    datosEl.innerHTML = `
+      <div><span class="text-slate-500">Nro recepcion:</span> <span class="text-sky-300 font-mono">${esc(String(r.numero ?? '-'))}</span></div>
+      <div><span class="text-slate-500">Fecha:</span> ${esc(r.fecha || '-')}</div>
+      <div><span class="text-slate-500">Tipo cafe:</span> ${esc(r.tipo_cafe || '-')}</div>
+      <div><span class="text-slate-500">Tipo lavado:</span> ${esc(r.tipo_lavado || '-')}</div>
+      <div><span class="text-slate-500">Estado:</span> ${esc(r.estado || '-')}</div>`;
+  }
+
+  // kg desglose (totales del encabezado; neto = bruto - yute - descuento sacos)
+  const sacos = Number(r.sacos || 0);
+  const neto = Number(r.cantidad_kg || 0);
+  const yute = Number(r.yute_kg || 0);
+  const descSaco = Number(r.saco_descuento_kg || 0);
+  const bruto = neto + yute + descSaco;
+  const kgEl = gId('oc-rec-kg');
+  if (kgEl) {
+    kgEl.innerHTML = `
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-slate-900/60 border border-slate-800 rounded p-3"><div class="text-[10px] text-slate-500 uppercase">Sacos</div><div class="text-lg font-bold text-white">${sacos.toLocaleString('es-VE')}</div></div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded p-3"><div class="text-[10px] text-slate-500 uppercase">Kg bruto</div><div class="text-lg font-bold text-slate-200">${_prodFmtKg(bruto)}</div></div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded p-3"><div class="text-[10px] text-slate-500 uppercase">Descuentos</div><div class="text-sm text-amber-300">Yute: ${_prodFmtKg(yute)} kg</div><div class="text-sm text-amber-300">Sacos desc.: ${_prodFmtKg(descSaco)} kg</div></div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded p-3"><div class="text-[10px] text-slate-500 uppercase">Kg neto</div><div class="text-lg font-bold text-emerald-300">${_prodFmtKg(neto)}</div></div>
+      </div>
+      <p class="text-[10px] text-slate-500 mt-2">Kg neto = Kg bruto - Yute - Descuento sacos. Totales tomados del encabezado de la recepcion.</p>`;
+  }
+
+  const obsEl = gId('oc-rec-obs');
+  if (obsEl) obsEl.textContent = r.observaciones || '(Sin observaciones)';
+
+  const tit = gId('oc-rec-titulo');
+  if (tit) tit.textContent = 'Orden de compra - Recepcion #' + (r.numero ?? '');
+  const sub = gId('oc-rec-sub');
+  if (sub) sub.textContent = (r.fecha ? ('Fecha: ' + r.fecha) : 'Recepcion de cafe');
+  openModal('modal-prod-orden-compra');
+}
 
 async function eliminarProdRecepcion(id) {
   if (!_prodPuede('borrar')) return showToast('Sin permiso para eliminar', 'error');
@@ -718,6 +777,7 @@ async function guardarProdSeleccion(ev) {
 window.cargarProdRecepciones = cargarProdRecepciones;
 window.renderProdRecepciones = renderProdRecepciones;
 window.abrirModalProdRecepcion = abrirModalProdRecepcion;
+window.abrirOrdenCompraRecepcion = abrirOrdenCompraRecepcion;
 window.editarProdRecepcion = editarProdRecepcion;
 window.guardarProdRecepcion = guardarProdRecepcion;
 window.prodAgregarProveedorRapido = prodAgregarProveedorRapido;
