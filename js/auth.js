@@ -409,7 +409,8 @@ function mostrarSelectorModulos(ctx){
   const login = gId('login-screen'); if(login) login.classList.add('hidden');
   const app = gId('app-wrapper'); if(app){ app.classList.add('hidden'); app.classList.remove('flex'); }
   const scr = gId('screen-modulos'); if(scr) scr.classList.remove('hidden');
-  if(typeof renderSelectorModulos==='function') renderSelectorModulos();
+  const opts = (ctx && ctx.skipAutoEnter) ? { skipAutoEnter: true } : undefined;
+  if(typeof renderSelectorModulos==='function') renderSelectorModulos(opts);
 }
 function entrarModuloNomina(){
   const mods = appState.modulos || {};
@@ -450,7 +451,8 @@ function entrarModuloProduccion(){
 }
 function volverASelectorModulos(){
   const app = gId('app-wrapper'); if(app){ app.classList.add('hidden'); app.classList.remove('flex'); }
-  if (typeof mostrarSelectorModulos === 'function') mostrarSelectorModulos();
+  window.__skipAutoEnterModuloOnce = true;
+  if (typeof mostrarSelectorModulos === 'function') mostrarSelectorModulos({ skipAutoEnter: true });
 }
 window.volverASelectorModulos = volverASelectorModulos;
 window.mostrarSelectorModulos = mostrarSelectorModulos;
