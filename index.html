@@ -289,9 +289,9 @@
 
                 </div>
                 <div id="nav-group-produccion" class="hidden">
-                    <button id="nav-prod-recepcion" onclick="switchTab('prod-recepcion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-seedling w-5 text-center"></i><span>Recepci?n de caf?</span></button>
-                    <button id="nav-prod-seleccion" onclick="switchTab('prod-seleccion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-magnifying-glass w-5 text-center"></i><span>Selecci?n caf? verde</span></button>
-                    <button id="nav-prod-parametros" onclick="switchTab('prod-parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center"></i><span>Par?metros</span></button>
+                    <button id="nav-prod-recepcion" onclick="switchTab('prod-recepcion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-400 border border-slate-700 transition"><i class="fa-solid fa-seedling w-5 text-center"></i><span>Recepción de café</span></button>
+                    <button id="nav-prod-seleccion" onclick="switchTab('prod-seleccion')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-magnifying-glass w-5 text-center"></i><span>Selección café verde</span></button>
+                    <button id="nav-prod-parametros" onclick="switchTab('prod-parametros')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-sliders w-5 text-center"></i><span>Parámetros</span></button>
                     <div class="pt-2 my-1 border-t border-slate-800"></div>
                     <button onclick="volverASelectorModulos()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left w-5 text-center"></i><span>Volver a módulos</span></button>
                   </div>
@@ -301,8 +301,8 @@
                 <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex items-center justify-between">
                     <div class="overflow-hidden mr-2"><div class="text-xs font-bold text-white truncate" id="user-badge-name">Usuario</div><div class="text-[10px] text-emerald-400 font-medium truncate" id="user-badge-role">Master</div></div>
                     <div class="flex items-center gap-1">
-                        <button onclick="volverASelectorModulos()" class="text-slate-400 hover:text-sky-400 transition p-1.5" title="Volver a m?dulos"><i class="fa-solid fa-table-cells-large text-sm"></i></button>
-                        <button onclick="cerrarSesion()" class="text-slate-400 hover:text-rose-400 transition p-1.5" title="Cerrar sesi?n"><i class="fa-solid fa-power-off text-sm"></i></button>
+                        <button onclick="volverASelectorModulos()" class="text-slate-400 hover:text-sky-400 transition p-1.5" title="Volver a módulos"><i class="fa-solid fa-table-cells-large text-sm"></i></button>
+                        <button onclick="cerrarSesion()" class="text-slate-400 hover:text-rose-400 transition p-1.5" title="Cerrar sesión"><i class="fa-solid fa-power-off text-sm"></i></button>
                     </div>
                 </div>
                 <div class="text-[10px] text-slate-500 flex justify-between items-center px-1"><span>DAS Nómina</span><span class="inline-flex items-center text-emerald-400 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Online</span></div>
@@ -659,14 +659,14 @@
 
 <div id="tab-ventas-parametros-content" class="tab-content hidden space-y-6">
   <div>
-    <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-sliders text-sky-400 mr-2"></i>Par?metros de ventas</h2>
-    <p class="text-sm text-slate-400">Opciones de cat?logos. Se pueden crear, renombrar, desactivar y eliminar. Borrar f?sico requiere permiso BORRAR de este m?dulo y solo se permite si la opci?n no est? en uso.</p>
+    <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-sliders text-sky-400 mr-2"></i>Parámetros de ventas</h2>
+    <p class="text-sm text-slate-400">Opciones de catálogos. Se pueden crear, renombrar, desactivar y eliminar. Borrar físico requiere permiso BORRAR de este módulo y solo se permite si la opción no está en uso.</p>
   </div>
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-      <h3 class="text-sm font-bold text-white mb-3"><i class="fa-solid fa-layer-group text-sky-400 mr-1"></i>Categor?as de producto</h3>
+      <h3 class="text-sm font-bold text-white mb-3"><i class="fa-solid fa-layer-group text-sky-400 mr-1"></i>Categorías de producto</h3>
       <div class="flex gap-2 mb-3">
-        <input id="ventas-cat-nuevo" placeholder="Nueva categor?a..." class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+        <input id="ventas-cat-nuevo" placeholder="Nueva categoría..." class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
         <button onclick="crearVentasMaestro('categorias')" class="bg-sky-600 text-white text-xs px-3 py-2 rounded-lg font-bold"><i class="fa-solid fa-plus"></i></button>
       </div>
       <table class="w-full table-fixed text-left text-xs text-slate-300"><thead class="text-slate-500 text-[10px] uppercase"><tr><th class="p-2 w-auto">Nombre</th><th class="p-2 w-20">Estado</th><th class="p-2 w-28 text-right">Acciones</th></tr></thead><tbody id="ventas-cat-body"></tbody></table>
@@ -720,7 +720,7 @@
         <button onclick="crearVentasTasa()" class="bg-sky-600 text-white text-xs px-3 py-2 rounded-lg font-bold"><i class="fa-solid fa-plus mr-1"></i>Agregar tasa</button>
       </div>
       <table class="w-full table-fixed text-left text-xs text-slate-300"><thead class="text-slate-500 text-[10px] uppercase"><tr><th class="p-2">Nombre</th><th class="p-2 w-28">Valor</th><th class="p-2 w-20">Activa</th><th class="p-2 w-32 text-right">Acciones</th></tr></thead><tbody id="ventas-tasa-body"></tbody></table>
-      <p class="text-[10px] text-slate-500 mt-2">Las 3 tasas pueden cargarse autom?ticamente al pedido. Edita el valor cuando cambie.</p>
+      <p class="text-[10px] text-slate-500 mt-2">Las 3 tasas pueden cargarse automáticamente al pedido. Edita el valor cuando cambie.</p>
     </div>
   </div>
 </div>
@@ -963,23 +963,23 @@
   </div>
 </div>
 
-<!-- ==================== PRODUCCI?N (P1) ==================== -->
+<!-- ==================== PRODUCCIÓN (P1) ==================== -->
 <div id="tab-prod-recepcion-content" class="tab-content hidden space-y-6">
   <div class="flex justify-between items-start gap-4 flex-wrap">
     <div>
-      <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producci?n</div>
-      <h2 class="text-2xl font-bold text-white">Recepci?n de caf?</h2>
-      <p class="text-sm text-slate-400">Registra entradas de caf?. El estado inicial es ?Recibido? y luego puede aprobarse.</p>
+      <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producción</div>
+      <h2 class="text-2xl font-bold text-white">Recepción de café</h2>
+      <p class="text-sm text-slate-400">Registra entradas de café. El estado inicial es «Recibido» y luego puede aprobarse.</p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <input id="prod-recepcion-buscar" oninput="renderProdRecepciones()" placeholder="Buscar por proveedor, tipo..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
-      <button onclick="abrirModalProdRecepcion()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nueva recepci?n</button>
+      <button onclick="abrirModalProdRecepcion()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nueva recepción</button>
     </div>
   </div>
   <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs text-slate-300 min-w-[760px]">
-        <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-3">Nro</th><th class="p-3">Fecha</th><th class="p-3">Proveedor</th><th class="p-3">Tipo caf?</th><th class="p-3 text-right">Kg</th><th class="p-3">Saco Nro</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr></thead>
+        <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-3">Nro</th><th class="p-3">Fecha</th><th class="p-3">Proveedor</th><th class="p-3">Tipo café</th><th class="p-3 text-right">Kg</th><th class="p-3">Saco Nro</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr></thead>
         <tbody id="prod-recepcion-body" class="divide-y divide-slate-800/70"><tr><td colspan="8" class="p-4 text-center text-slate-500">Cargando...</td></tr></tbody>
       </table>
     </div>
@@ -989,13 +989,13 @@
 <div id="tab-prod-seleccion-content" class="tab-content hidden space-y-6">
   <div class="flex justify-between items-start gap-4 flex-wrap">
     <div>
-      <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producci?n</div>
-      <h2 class="text-2xl font-bold text-white">Selecci?n de caf? verde</h2>
-      <p class="text-sm text-slate-400">Controla la selecci?n del caf? verde: entrada, seleccionada, merma y responsable.</p>
+      <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producción</div>
+      <h2 class="text-2xl font-bold text-white">Selección de café verde</h2>
+      <p class="text-sm text-slate-400">Controla la selección del café verde: entrada, seleccionada, merma y responsable.</p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <input id="prod-seleccion-buscar" oninput="renderProdSelecciones()" placeholder="Buscar por lote, responsable..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
-      <button onclick="abrirModalProdSeleccion()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nueva selecci?n</button>
+      <button onclick="abrirModalProdSeleccion()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nueva selección</button>
     </div>
   </div>
   <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
@@ -1012,9 +1012,9 @@
 <div id="tab-prod-parametros-content" class="tab-content hidden space-y-6">
   <div class="flex justify-between items-start gap-4 flex-wrap">
     <div>
-      <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producci?n</div>
-      <h2 class="text-2xl font-bold text-white">Par?metros de producci?n</h2>
-      <p class="text-sm text-slate-400">Configura tipos de caf? y proveedores usados en recepci?n.</p>
+      <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Producción</div>
+      <h2 class="text-2xl font-bold text-white">Parámetros de producción</h2>
+      <p class="text-sm text-slate-400">Configura tipos de café y proveedores usados en recepción.</p>
     </div>
   </div>
 
@@ -1022,8 +1022,8 @@
     <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-mug-hot text-amber-400 mr-2"></i>Tipos de caf?</h3>
-          <p class="text-[11px] text-slate-400">Crear y eliminar tipos disponibles en recepci?n.</p>
+          <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-mug-hot text-amber-400 mr-2"></i>Tipos de café</h3>
+          <p class="text-[11px] text-slate-400">Crear y eliminar tipos disponibles en recepción.</p>
         </div>
       </div>
       <div class="p-4 space-y-3">
@@ -1045,9 +1045,9 @@
       <div class="p-4 space-y-3">
         <input type="hidden" id="prod-prov-id">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="prod-prov-nombre" placeholder="Nombre / Raz?n social *" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none sm:col-span-2">
-          <input id="prod-prov-rif" placeholder="RIF / C?dula" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
-          <input id="prod-prov-telefono" placeholder="Tel?fono" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+          <input id="prod-prov-nombre" placeholder="Nombre / Razón social *" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none sm:col-span-2">
+          <input id="prod-prov-rif" placeholder="RIF / Cédula" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+          <input id="prod-prov-telefono" placeholder="Teléfono" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
         </div>
         <div class="flex gap-2">
           <button onclick="prodGuardarProveedor()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold">Guardar proveedor</button>
@@ -1055,7 +1055,7 @@
         </div>
         <div class="overflow-x-auto border border-slate-800 rounded-lg">
           <table class="w-full text-left text-xs text-slate-300 min-w-[420px]">
-            <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-2.5">Nombre</th><th class="p-2.5">RIF</th><th class="p-2.5">Tel?fono</th><th class="p-2.5 text-right">Acciones</th></tr></thead>
+            <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-2.5">Nombre</th><th class="p-2.5">RIF</th><th class="p-2.5">Teléfono</th><th class="p-2.5 text-right">Acciones</th></tr></thead>
             <tbody id="prod-param-proveedores-body" class="divide-y divide-slate-800/70"><tr><td colspan="4" class="p-3 text-center text-slate-500">Sin proveedores.</td></tr></tbody>
           </table>
         </div>
@@ -1063,11 +1063,11 @@
     </div>
   </div>
 </div>
-<!-- MODAL RECEPCI?N CAF? -->
+<!-- MODAL RECEPCIÓN CAFÉ -->
 <div id="modal-prod-recepcion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
     <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
-      <h3 class="text-lg font-bold text-white" id="modal-prod-recepcion-titulo">Nueva recepci?n de caf?</h3>
+      <h3 class="text-lg font-bold text-white" id="modal-prod-recepcion-titulo">Nueva recepción de café</h3>
       <button onclick="closeModal('modal-prod-recepcion')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <form id="form-prod-recepcion" onsubmit="guardarProdRecepcion(event)" class="p-5 space-y-4">
@@ -1082,10 +1082,10 @@
           </div>
         </div>
         <div>
-          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo de caf? *</label>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo de café *</label>
           <div class="flex gap-2">
             <select id="pr-tipo-cafe" required class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></select>
-            <button type="button" onclick="prodAgregarTipoCafeRapido()" class="px-3 py-2 text-xs rounded-lg border border-slate-700 text-slate-300 hover:text-white" title="Agregar tipo de caf?"><i class="fa-solid fa-plus"></i></button>
+            <button type="button" onclick="prodAgregarTipoCafeRapido()" class="px-3 py-2 text-xs rounded-lg border border-slate-700 text-slate-300 hover:text-white" title="Agregar tipo de café"><i class="fa-solid fa-plus"></i></button>
           </div>
         </div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Cantidad (kg) *</label><input id="pr-cantidad" type="number" step="0.01" min="0" value="0" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
@@ -1097,15 +1097,15 @@
             <option value="Aprobado">Aprobado</option>
             <option value="No aprobado">No aprobado</option>
           </select>
-          <p id="pr-estado-hint" class="text-[10px] text-slate-500 mt-1">Al registrar queda como ?Recibido?.</p>
+          <p id="pr-estado-hint" class="text-[10px] text-slate-500 mt-1">Al registrar queda como «Recibido».</p>
         </div>
         <div id="pr-motivo-wrap" class="md:col-span-2 hidden">
-          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Motivo de no aprobaci?n *</label>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Motivo de no aprobación *</label>
           <select id="pr-motivo-rechazo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
             <option value="">Seleccione un motivo...</option>
             <option value="Humedad fuera de rango">Humedad fuera de rango</option>
-            <option value="Impurezas / materia extra?a">Impurezas / materia extra?a</option>
-            <option value="Grano da?ado o fermentado">Grano da?ado o fermentado</option>
+            <option value="Impurezas / materia extraña">Impurezas / materia extraña</option>
+            <option value="Grano dañado o fermentado">Grano dañado o fermentado</option>
             <option value="Olor o sabor defectuoso">Olor o sabor defectuoso</option>
             <option value="Cantidad no coincide">Cantidad no coincide</option>
             <option value="Otro">Otro (especificar en observaciones)</option>
@@ -1121,18 +1121,18 @@
   </div>
 </div>
 
-<!-- MODAL SELECCI?N CAF? VERDE -->
+<!-- MODAL SELECCIÓN CAFÉ VERDE -->
 <div id="modal-prod-seleccion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
     <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
-      <h3 class="text-lg font-bold text-white" id="modal-prod-seleccion-titulo">Nueva selecci?n de caf? verde</h3>
+      <h3 class="text-lg font-bold text-white" id="modal-prod-seleccion-titulo">Nueva selección de café verde</h3>
       <button onclick="closeModal('modal-prod-seleccion')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <form id="form-prod-seleccion" onsubmit="guardarProdSeleccion(event)" class="p-5 space-y-4">
       <input type="hidden" id="ps-id">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Fecha *</label><input id="ps-fecha" type="date" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Recepci?n origen (opcional)</label><select id="ps-recepcion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"><option value="">(opcional) Seleccione recepci?n</option></select></div>
+        <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Recepción origen (opcional)</label><select id="ps-recepcion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"><option value="">(opcional) Seleccione recepción</option></select></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Lote</label><input id="ps-lote" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Responsable</label><input id="ps-responsable" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Estado</label><select id="ps-estado" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="En proceso">En proceso</option><option value="Cerrado">Cerrado</option><option value="Anulado">Anulado</option></select></div>
@@ -1714,11 +1714,11 @@
                         <input type="hidden" id="param-db-key" value="">
                         <div id="db-schema-status" class="hidden"></div>
 
-                    <!-- Tipos de caf? (Producci?n) -->
+                    <!-- Tipos de café (Producción) -->
                     <div class="space-y-3">
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800/50 pb-2">
                             <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center">
-                                <i class="fa-solid fa-mug-hot mr-1.5"></i> Tipos de caf? (Producci?n)
+                                <i class="fa-solid fa-mug-hot mr-1.5"></i> Tipos de café (Producción)
                             </h4>
                             <div class="flex gap-2">
                                 <input id="param-nuevo-tipo-cafe" placeholder="Ej: Verde, Pergamino..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-52">
@@ -1727,7 +1727,7 @@
                         </div>
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-300">
                             <div id="param-tipos-cafe-list" class="flex flex-wrap gap-2"><span class="text-slate-500">Sin tipos registrados.</span></div>
-                            <p class="text-[10px] text-slate-500 mt-2">Estos tipos aparecen al registrar una recepci?n de caf?.</p>
+                            <p class="text-[10px] text-slate-500 mt-2">Estos tipos aparecen al registrar una recepción de café.</p>
                         </div>
                     </div>
                     </div>
