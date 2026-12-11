@@ -33,6 +33,17 @@ function _prodSetTiposCafe(arr) {
   appState.parametros.prod_tipos_cafe = Array.from(new Set((arr || []).map(x => String(x||'').trim()).filter(Boolean)));
 }
 
+function _prodGetTiposLavado() {
+  const p = appState.parametros || {};
+  const arr = Array.isArray(p.prod_tipos_lavado) ? p.prod_tipos_lavado : [];
+  return arr.map(x => String(x || '').trim()).filter(Boolean);
+}
+
+function _prodSetTiposLavado(arr) {
+  if (!appState.parametros) appState.parametros = {};
+  appState.parametros.prod_tipos_lavado = Array.from(new Set((arr || []).map(x => String(x||'').trim()).filter(Boolean)));
+}
+
 async function _prodGuardarTiposCafe() {
   if (typeof guardarParametrosGenerales === 'function') {
     await guardarParametrosGenerales();
@@ -66,11 +77,13 @@ function _prodProveedoresDesdeRecepciones() {
   return Array.from(set).sort((a,b)=>a.localeCompare(b,'es'));
 }
 
-function prodCargarProveedoresTipos(selProveedor, selTipo) {
+function prodCargarProveedoresTipos(selProveedor, selTipo, selLavado) {
   const provSel = gId('pr-proveedor');
   const tipoSel = gId('pr-tipo-cafe');
+  const lavadoSel = gId('pr-tipo-lavado');
   const proveedores = _prodProveedoresDesdeRecepciones();
   const tipos = _prodGetTiposCafe();
+  const lavados = _prodGetTiposLavado();
 
   if (provSel) {
     const actual = selProveedor !== undefined ? selProveedor : provSel.value;
@@ -85,6 +98,13 @@ function prodCargarProveedoresTipos(selProveedor, selTipo) {
       tipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') +
       (actualT && !tipos.includes(actualT) ? `<option value="${esc(actualT)}">${esc(actualT)}</option>` : '');
     if (actualT) tipoSel.value = actualT;
+  }
+  if (lavadoSel) {
+    const actualL = selLavado !== undefined ? selLavado : lavadoSel.value;
+    lavadoSel.innerHTML = '<option value="">Seleccione lavado...</option>' +
+      lavados.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') +
+      (actualL && !lavados.includes(actualL) ? `<option value="${esc(actualL)}">${esc(actualL)}</option>` : '');
+    if (actualL) lavadoSel.value = actualL;
   }
 }
 
@@ -115,8 +135,23 @@ async function prodAgregarTipoCafeRapido() {
     _prodSetTiposCafe(tipos);
     try { await _prodGuardarTiposCafe(); } catch (e) { console.warn('No se pudo guardar tipo de café en parámetros', e); }
   }
-  prodCargarProveedoresTipos(undefined, v);
+  prodCargarProveedoresTipos(undefined, v, undefined);
   showToast('Tipo de café guardado');
+}
+
+async function prodAgregarTipoLavadoRapido() {
+  const nombre = prompt('Nuevo tipo de lavado (ej: Lavado, Natural, Honey):');
+  if (!nombre) return;
+  const v = String(nombre).trim();
+  if (!v) return;
+  const tipos = _prodGetTiposLavado();
+  if (!tipos.some(t => t.toLowerCase() === v.toLowerCase())) {
+    tipos.push(v);
+    _prodSetTiposLavado(tipos);
+    try { await _prodGuardarTiposCafe(); } catch (e) { console.warn('No se pudo guardar tipo de lavado en parámetros', e); }
+  }
+  prodCargarProveedoresTipos(undefined, undefined, v);
+  showToast('Tipo de lavado guardado');
 }
 
 function prodToggleMotivoRechazo() {
@@ -149,6 +184,110 @@ async function _prodSiguienteNumero(tipo) {
     return next;
   }
   return (Date.now() % 100000);
+}
+
+/* ---------------- Sacos recepción ---------------- */
+let _prodSacosRows = [];
+let _prodSacosLegacy = false;
+
+function _prodSacoNuevoId() {
+  return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+}
+
+function prodRenderSacosRows() {
+  const tbody = gId('pr-sacos-body'); if (!tbody) return;
+  if (!_prodSacosRows.length) {
+    tbody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-slate-500">Sin sacos. Usa "+ Agregar saco".</td></tr>';
+    prodRecalcSacos();
+    return;
+  }
+  tbody.innerHTML = _prodSacosRows.map((r, idx) => `
+    <tr class="border-t border-slate-800">
+      <td class="p-2"><input type="number" min="0" step="1" value="${esc(r.nro_saco ?? '')}" oninput="prodActualizarSaco(${idx},'nro_saco',this.value)" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-white outline-none" placeholder="Nro"></td>
+      <td class="p-2"><input type="number" min="0" step="0.01" value="${esc(r.kg ?? '')}" oninput="prodActualizarSaco(${idx},'kg',this.value)" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-white outline-none" placeholder="Kg"></td>
+      <td class="p-2 text-right"><button type="button" onclick="prodQuitarFilaSaco(${idx})" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Quitar"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`).join('');
+  prodRecalcSacos();
+}
+
+function prodActualizarSaco(idx, field, value) {
+  if (!_prodSacosRows[idx]) return;
+  if (field === 'nro_saco') _prodSacosRows[idx].nro_saco = value === '' ? '' : parseInt(value, 10);
+  if (field === 'kg') _prodSacosRows[idx].kg = value === '' ? '' : parseFloat(value);
+  _prodSacosLegacy = false;
+  prodRecalcSacos();
+}
+
+function prodAgregarFilaSaco(nroSugerido) {
+  const prev = _prodSacosRows.length ? _prodSacosRows[_prodSacosRows.length - 1] : null;
+  let nro = nroSugerido;
+  if (nro === undefined || nro === null || nro === '') {
+    if (prev && prev.nro_saco !== '' && prev.nro_saco !== null && prev.nro_saco !== undefined && !isNaN(Number(prev.nro_saco))) {
+      nro = Number(prev.nro_saco) + 1;
+    } else {
+      nro = ''; // primera fila (o sin referencia): usuario lo ingresa manualmente
+    }
+  }
+  _prodSacosRows.push({ _id: _prodSacoNuevoId(), nro_saco: nro, kg: '' });
+  _prodSacosLegacy = false;
+  prodRenderSacosRows();
+}
+
+function prodQuitarFilaSaco(idx) {
+  _prodSacosRows.splice(idx, 1);
+  _prodSacosLegacy = false;
+  prodRenderSacosRows();
+}
+
+function prodRecalcSacos() {
+  const totalSacos = _prodSacosRows.length;
+  const totalKg = _prodSacosRows.reduce((sum, r) => sum + (parseFloat(r.kg) || 0), 0);
+  const elS = gId('pr-total-sacos'); if (elS) elS.textContent = String(totalSacos);
+  const elK = gId('pr-total-kg'); if (elK) elK.textContent = totalKg.toFixed(2);
+  const inS = gId('pr-sacos'); if (inS) inS.value = String(totalSacos);
+  const inK = gId('pr-cantidad'); if (inK) inK.value = totalKg.toFixed(2);
+}
+
+function prodSetSacosDesdeHeader(cantidadKg, sacos) {
+  _prodSacosRows = [];
+  _prodSacosLegacy = (Number(cantidadKg) > 0 || Number(sacos) > 0);
+  const tbody = gId('pr-sacos-body');
+  if (tbody) {
+    if (_prodSacosLegacy) {
+      tbody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-slate-400">Registro anterior sin detalle de sacos. Puedes agregar filas para detallar; si no, se conservan los totales.</td></tr>';
+    } else {
+      tbody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-slate-500">Sin sacos. Usa "+ Agregar saco".</td></tr>';
+    }
+  }
+  const elS = gId('pr-total-sacos'); if (elS) elS.textContent = String(Number(sacos || 0));
+  const elK = gId('pr-total-kg'); if (elK) elK.textContent = Number(cantidadKg || 0).toFixed(2);
+  const inS = gId('pr-sacos'); if (inS) inS.value = String(Number(sacos || 0));
+  const inK = gId('pr-cantidad'); if (inK) inK.value = Number(cantidadKg || 0).toFixed(2);
+}
+
+async function _prodCargarSacosRecepcion(recepcionId) {
+  if (!recepcionId) return [];
+  try {
+    const { data, error } = await apiClient.from('prod_recepcion_cafe_sacos').select('*').eq('recepcion_id', String(recepcionId)).order('orden', { ascending: true });
+    if (error) { console.warn('sacos recepcion:', error); return []; }
+    return data || [];
+  } catch (e) { console.warn('sacos recepcion:', e); return []; }
+}
+
+async function _prodGuardarSacosRecepcion(recepcionId, rows) {
+  // reemplazo completo (delete + insert)
+  await apiClient.from('prod_recepcion_cafe_sacos').delete().eq('recepcion_id', String(recepcionId));
+  if (!rows.length) return;
+  const payload = rows.map((r, idx) => ({
+    id: r._id || _prodSacoNuevoId(),
+    recepcion_id: String(recepcionId),
+    nro_saco: (r.nro_saco === '' || r.nro_saco === null || r.nro_saco === undefined) ? null : parseInt(r.nro_saco, 10),
+    kg: parseFloat(r.kg) || 0,
+    orden: idx + 1,
+    created_at: new Date().toISOString()
+  }));
+  const { error } = await apiClient.from('prod_recepcion_cafe_sacos').insert(payload);
+  if (error) throw error;
 }
 
 /* ---------------- Recepción de café ---------------- */
@@ -195,20 +334,24 @@ function abrirModalProdRecepcion() {
   gId('pr-estado').value = 'Recibido';
   gId('pr-estado').disabled = true;
   gId('pr-estado-hint').innerText = 'Al registrar queda como «Recibido». Luego un usuario autorizado puede aprobar o no aprobar.';
-  prodCargarProveedoresTipos('', '');
+  prodCargarProveedoresTipos('', '', '');
   gId('pr-motivo-rechazo').value = '';
+  _prodSacosRows = [];
+  _prodSacosLegacy = false;
+  prodRenderSacosRows();
+  prodAgregarFilaSaco(); // primera fila: nro vacío/editable (lo ingresa el usuario)
   prodToggleMotivoRechazo();
   gId('modal-prod-recepcion-titulo').innerText = 'Nueva recepción de café';
   openModal('modal-prod-recepcion');
 }
 
-function editarProdRecepcion(id) {
+async function editarProdRecepcion(id) {
   if (!_prodPuede('editar')) return showToast('Sin permiso para editar', 'error');
   const r = (appState.prodRecepciones||[]).find(x => String(x.id)===String(id)); if (!r) return;
   const aprobador = _prodPuedeAprobar();
   gId('pr-id').value = r.id;
   gId('pr-fecha').value = r.fecha || '';
-  prodCargarProveedoresTipos(r.proveedor || '', r.tipo_cafe || '');
+  prodCargarProveedoresTipos(r.proveedor || '', r.tipo_cafe || '', r.tipo_lavado || '');
   gId('pr-cantidad').value = r.cantidad_kg ?? 0;
   gId('pr-sacos').value = r.sacos ?? 0;
   const parsed = _prodParseObs(r.observaciones || '');
@@ -220,6 +363,15 @@ function editarProdRecepcion(id) {
     ? 'Puede cambiar a Aprobado o No aprobado.'
     : 'Solo un usuario autorizado puede aprobar o no aprobar.';
   prodToggleMotivoRechazo();
+  // Cargar detalle de sacos (si no hay, conservar totales legacy)
+  const detalle = await _prodCargarSacosRecepcion(r.id);
+  if (detalle && detalle.length) {
+    _prodSacosRows = detalle.map((d, i) => ({ _id: d.id || _prodSacoNuevoId(), nro_saco: d.nro_saco ?? '', kg: d.kg ?? '' , orden: d.orden ?? (i+1) }));
+    _prodSacosLegacy = false;
+    prodRenderSacosRows();
+  } else {
+    prodSetSacosDesdeHeader(r.cantidad_kg ?? 0, r.sacos ?? 0);
+  }
   gId('modal-prod-recepcion-titulo').innerText = 'Editar recepción de café';
   openModal('modal-prod-recepcion');
 }
@@ -242,13 +394,27 @@ async function guardarProdRecepcion(ev) {
   const nota = gId('pr-observaciones').value.trim();
   if (estado === 'No aprobado' && !motivo) return showToast('Seleccione el motivo de no aprobación', 'error');
 
+  // Totales desde sacos (o legacy)
+  let cantidadKg = parseFloat(gId('pr-cantidad').value || '0') || 0;
+  let sacosCount = parseInt(gId('pr-sacos').value || '0', 10) || 0;
+  const usarDetalle = !_prodSacosLegacy && _prodSacosRows.length > 0;
+  if (usarDetalle) {
+    sacosCount = _prodSacosRows.length;
+    cantidadKg = _prodSacosRows.reduce((sum, r) => sum + (parseFloat(r.kg) || 0), 0);
+  } else if (_prodSacosRows.length > 0) {
+    // usuario agregó filas sobre un registro legacy
+    sacosCount = _prodSacosRows.length;
+    cantidadKg = _prodSacosRows.reduce((sum, r) => sum + (parseFloat(r.kg) || 0), 0);
+  }
+
   const payload = {
     fecha: gId('pr-fecha').value,
     proveedor: gId('pr-proveedor').value.trim(),
     lote_proveedor: '',
     tipo_cafe: gId('pr-tipo-cafe').value.trim(),
-    cantidad_kg: parseFloat(gId('pr-cantidad').value || '0') || 0,
-    sacos: parseInt(gId('pr-sacos').value || '0', 10) || 0,
+    tipo_lavado: (gId('pr-tipo-lavado')?.value || '').trim(),
+    cantidad_kg: cantidadKg,
+    sacos: sacosCount,
     humedad_pct: null,
     merma_pct: null,
     observaciones: estado === 'No aprobado' ? _prodComposeObs(motivo, nota) : nota,
@@ -260,12 +426,29 @@ async function guardarProdRecepcion(ev) {
   if (payload.cantidad_kg <= 0) return showToast('La cantidad en kg debe ser mayor a 0', 'error');
 
   let error;
-  if (id) ({ error } = await apiClient.from('prod_recepcion_cafe').update(payload).eq('id', id));
-  else {
+  let recepcionId = id;
+  if (id) {
+    ({ error } = await apiClient.from('prod_recepcion_cafe').update(payload).eq('id', id));
+  } else {
     const numero = await _prodSiguienteNumero('prod_recepcion');
-    ({ error } = await apiClient.from('prod_recepcion_cafe').insert([{ ...payload, numero }]));
+    recepcionId = (crypto.randomUUID ? crypto.randomUUID() : ('rc_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8)));
+    ({ error } = await apiClient.from('prod_recepcion_cafe').insert([{ ...payload, id: recepcionId, numero }]));
   }
   if (error) { console.error(error); return showToast('Error al guardar: ' + (error.message||error), 'error'); }
+
+  // Guardar detalle de sacos (si hay filas). Si es legacy sin filas, no tocar detalle.
+  try {
+    if (_prodSacosRows.length > 0) {
+      await _prodGuardarSacosRecepcion(recepcionId, _prodSacosRows);
+    } else if (!_prodSacosLegacy) {
+      // sin filas y no legacy: limpiar detalle
+      await apiClient.from('prod_recepcion_cafe_sacos').delete().eq('recepcion_id', String(recepcionId));
+    }
+  } catch (e) {
+    console.error('sacos detalle:', e);
+    showToast('Recepción guardada, pero falló el detalle de sacos: ' + (e.message||e), 'error');
+  }
+
   closeModal('modal-prod-recepcion');
   showToast(id ? 'Recepción actualizada' : 'Recepción registrada');
   await cargarProdRecepciones();
@@ -380,6 +563,10 @@ window.editarProdRecepcion = editarProdRecepcion;
 window.guardarProdRecepcion = guardarProdRecepcion;
 window.prodAgregarProveedorRapido = prodAgregarProveedorRapido;
 window.prodAgregarTipoCafeRapido = prodAgregarTipoCafeRapido;
+window.prodAgregarTipoLavadoRapido = prodAgregarTipoLavadoRapido;
+window.prodAgregarFilaSaco = prodAgregarFilaSaco;
+window.prodQuitarFilaSaco = prodQuitarFilaSaco;
+window.prodActualizarSaco = prodActualizarSaco;
 window.prodToggleMotivoRechazo = prodToggleMotivoRechazo;
 window.cargarProdSelecciones = cargarProdSelecciones;
 window.renderProdSelecciones = renderProdSelecciones;
