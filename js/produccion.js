@@ -1,3 +1,5 @@
+window.addEventListener('unhandledrejection', function(e){ try{ console.error('Unhandled rejection:', e.reason); if(typeof showToast==='function') showToast('Error: '+((e.reason&&e.reason.message)||e.reason||'desconocido'),'error'); }catch(_){} });
+var _prodSacosLegacyBase = { sacos: 0, kg: 0 };
 /* js/produccion.js - Producción V1 (P1): Recepción de café + Selección café verde */
 window.appState = window.appState || {};
 appState.prodRecepciones = appState.prodRecepciones || [];
@@ -261,6 +263,7 @@ function prodSetSacosDesdeHeader(cantidadKg, sacos) {
   if (gId('pr-saco-desc-kg')) gId('pr-saco-desc-kg').value = '0';
   _prodSacosRows = [];
   _prodSacosLegacy = (Number(cantidadKg) > 0 || Number(sacos) > 0);
+  _prodSacosLegacyBase = { sacos: Number(sacos || 0), kg: Number(cantidadKg || 0) };
   const tbody = gId('pr-sacos-body');
   if (tbody) {
     if (_prodSacosLegacy) {
@@ -359,6 +362,7 @@ function abrirModalProdRecepcion() {
   gId('pr-motivo-rechazo').value = '';
   _prodSacosRows = [];
   _prodSacosLegacy = false;
+  _prodSacosLegacyBase = { sacos: 0, kg: 0 };
   prodRenderSacosRows();
   prodAgregarFilaSaco(); // primera fila: nro vacío/editable (lo ingresa el usuario)
   prodToggleMotivoRechazo();
@@ -440,7 +444,7 @@ async function guardarProdRecepcion(ev) {
   let sacosCount = parseInt(gId('pr-sacos').value || '0', 10) || 0;
   const yuteKg = Math.max(0, parseFloat(gId('pr-yute-kg')?.value || '0') || 0);
   const sacoDescKg = Math.max(0, parseFloat(gId('pr-saco-desc-kg')?.value || '0') || 0);
-  const _legacyParcial = (_prodSacosWasLegacy && _prodSacosRows.length > 0);
+  const _legacyParcial = (_prodSacosLegacy && _prodSacosRows.length > 0);
   if (_legacyParcial) {
     // Recepción antigua sin detalle: no recalcular totales desde filas parciales (evita corrupción).
     sacosCount = Number(_prodSacosLegacyBase.sacos || sacosCount || 0);
