@@ -525,7 +525,6 @@ async function cargarProdSelecciones() {
   }
   const { data: sacosAll, error } = await apiClient.from('prod_recepcion_cafe_sacos')
     .select('id,recepcion_id,nro_saco,kg,eval_sensorial')
-    .not('eval_sensorial', 'is', null)
     .order('recepcion_id', { ascending: true });
   const sacos = (sacosAll||[]).filter(x => String(x.eval_sensorial||'').toLowerCase() === 'aprobado');
   if (error) { console.error('sacos aprobados:', error); showToast('No se pudieron cargar sacos aprobados: ' + (error.message||error), 'error'); return; }
