@@ -516,12 +516,46 @@ async function guardarProdRecepcion(ev) {
   await cargarProdRecepciones();
 }
 
-/* ---------------- Selección café verde ---------------- */
+/* ---------------- Seleccion de cafe verde (por sacos aprobados) ---------------- */
 async function cargarProdSelecciones() {
   if (!_prodPuede('ver')) return;
-  const { data, error } = await apiClient.from('prod_seleccion_cafe_verde').select('*').order('fecha', { ascending: false }).limit(500);
-  if (error) { console.warn('prod_seleccion_cafe_verde:', error); showToast('No se pudieron cargar selecciones', 'error'); return; }
-  appState.prodSelecciones = data || [];
+  // asegurar recepciones cargadas (necesitamos numeros)
+  if (!appState.prodRecepciones || !appState.prodRecepciones.length) {
+    try { await cargarProdRecepciones(); } catch(_e) {}
+  }
+  const { data: sacos, error } = await apiClient.from('prod_recepcion_cafe_sacos')
+    .select('id,recepcion_id,nro_saco,kg,eval_sensorial')
+    .eq('eval_sensorial', 'aprobado')
+    .order('recepcion_id', { ascending: true });
+  if (error) { console.error('sacos aprobados:', error); showToast('No se pudieron cargar sacos aprobados: ' + (error.message||error), 'error'); return; }
+  const { data: detalles, error: eDet } = await apiClient.from('prod_seleccion_detalle').select('*');
+  if (eDet) { console.warn('seleccion detalle:', eDet); /* no bloquear listado */ }
+  appState.prodSeleccionDetalles = detalles || [];
+
+  const byRec = new Map();
+  (sacos||[]).forEach(s => {
+    const rid = String(s.recepcion_id||'');
+    if (!rid) return;
+    if (!byRec.has(rid)) byRec.set(rid, []);
+    byRec.get(rid).push(s);
+  });
+
+  const rows = [];
+  for (const [rid, list] of byRec.entries()) {
+    const rec = (appState.prodRecepciones||[]).find(r => String(r.id) === rid) || {};
+    const dets = (appState.prodSeleccionDetalles||[]).filter(d => String(d.recepcion_id) === rid);
+    rows.push({
+      recepcion_id: rid,
+      numero: rec.numero ?? '',
+      fecha: rec.fecha || '',
+      proveedor: rec.proveedor || '',
+      sacos_aprobados: list.length,
+      con_detalle: dets.length
+    });
+  }
+  // ordenar por numero desc
+  rows.sort((a,b) => Number(b.numero||0) - Number(a.numero||0));
+  appState.prodSelecciones = rows;
   renderProdSelecciones();
 }
 
@@ -530,91 +564,140 @@ function renderProdSelecciones() {
   const q = ((gId('prod-seleccion-buscar')?.value) || '').toLowerCase().trim();
   const rows = (appState.prodSelecciones || []).filter(r => {
     if (!q) return true;
-    return [r.numero, r.lote, r.responsable, r.defecto_principal, r.estado, r.fecha].some(v => String(v||'').toLowerCase().includes(q));
+    return [r.numero, r.proveedor, r.fecha].some(v => String(v||'').toLowerCase().includes(q));
   });
-  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-500">Sin selecciones registradas.</td></tr>'; return; }
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Sin recepciones con sacos aprobados.</td></tr>'; return; }
   const puedeEditar = _prodPuede('editar');
   tbody.innerHTML = rows.map(r => {
-    const badge = r.estado === 'Cerrado' ? 'bg-emerald-900/40 text-emerald-300' : (r.estado === 'Anulado' ? 'bg-rose-900/40 text-rose-300' : 'bg-amber-900/40 text-amber-300');
+    const acciones = puedeEditar ? `<button onclick="editarProdSeleccion('${esc(String(r.recepcion_id))}')" class="text-sky-400 hover:text-sky-300" title="Editar seleccion"><i class="fa-solid fa-pen"></i></button>` : '-';
     return `<tr class="hover:bg-slate-800/40">
       <td class="p-3 font-mono text-sky-300">${esc(r.numero ?? '')}</td>
       <td class="p-3 text-slate-300">${esc(r.fecha||'')}</td>
-      <td class="p-3 text-white">${esc(r.lote||'')}</td>
-      <td class="p-3 text-right text-white">${Number(r.cantidad_entrada_kg||0).toFixed(2)}</td>
-      <td class="p-3 text-right text-emerald-300">${Number(r.cantidad_seleccionada_kg||0).toFixed(2)}</td>
-      <td class="p-3 text-right text-amber-300">${Number(r.merma_kg||0).toFixed(2)}</td>
-      <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${badge}">${esc(r.estado||'')}</span></td>
-      <td class="p-3 text-right">${puedeEditar ? `<button onclick="editarProdSeleccion('${r.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>` : ''}</td>
+      <td class="p-3 text-white">${esc(r.proveedor||'')}</td>
+      <td class="p-3 text-right text-emerald-300 font-semibold">${Number(r.sacos_aprobados||0)}</td>
+      <td class="p-3 text-right">${acciones}</td>
     </tr>`;
   }).join('');
 }
 
-function abrirModalProdSeleccion() {
-  if (!_prodPuede('crear')) return showToast('Sin permiso para crear', 'error');
-  gId('ps-id').value = '';
-  gId('form-prod-seleccion').reset();
-  gId('ps-fecha').value = new Date().toISOString().slice(0,10);
-  gId('ps-estado').value = 'En proceso';
-  _poblarRecepcionesSelect();
-  gId('modal-prod-seleccion-titulo').innerText = 'Nueva selección de café verde';
-  openModal('modal-prod-seleccion');
+function _psNum(v){ const n = parseFloat(v); return Number.isFinite(n) ? n : 0; }
+function _psCalcRow(tr){
+  const pesoIni = _psNum(tr.querySelector('[data-f="peso_inicial_kg"]').value);
+  const m19 = _psNum(tr.querySelector('[data-f="malla_19"]').value);
+  const m16 = _psNum(tr.querySelector('[data-f="malla_16"]').value);
+  const m14 = _psNum(tr.querySelector('[data-f="malla_14"]').value);
+  const m11 = _psNum(tr.querySelector('[data-f="malla_11"]').value);
+  const des = _psNum(tr.querySelector('[data-f="descarte_kg"]').value);
+  const total = m19 + m16 + m14 + m11 + des;
+  const out = tr.querySelector('[data-f="peso_final_kg"]');
+  if (out) out.value = total.toFixed(2);
+  const warn = tr.querySelector('[data-warn]');
+  if (warn) warn.classList.toggle('hidden', !(total > pesoIni + 0.001));
+  return { total, pesoIni };
 }
 
-function _poblarRecepcionesSelect() {
-  const sel = gId('ps-recepcion'); if (!sel) return;
-  const actual = sel.value;
-  const recs = (appState.prodRecepciones||[]).filter(r => r.estado !== 'Anulado');
-  sel.innerHTML = '<option value="">(opcional) Seleccione recepción</option>' + recs.map(r => `<option value="${esc(r.id)}">#${esc(r.numero||'')} - ${esc(r.proveedor||'')} ${esc(r.tipo_cafe||'')}</option>`).join('');
-  if ([...sel.options].some(o => o.value === actual)) sel.value = actual;
-}
-
-function editarProdSeleccion(id) {
+async function editarProdSeleccion(recepcionId) {
   if (!_prodPuede('editar')) return showToast('Sin permiso para editar', 'error');
-  const r = (appState.prodSelecciones||[]).find(x => String(x.id)===String(id)); if (!r) return;
-  _poblarRecepcionesSelect();
-  gId('ps-id').value = r.id;
-  gId('ps-fecha').value = r.fecha || '';
-  gId('ps-recepcion').value = r.recepcion_id || '';
-  gId('ps-lote').value = r.lote || '';
-  gId('ps-cant-entrada').value = r.cantidad_entrada_kg ?? 0;
-  gId('ps-cant-seleccionada').value = r.cantidad_seleccionada_kg ?? 0;
-  gId('ps-merma').value = r.merma_kg ?? 0;
-  gId('ps-defecto').value = r.defecto_principal || '';
-  gId('ps-responsable').value = r.responsable || '';
-  gId('ps-observaciones').value = r.observaciones || '';
-  gId('ps-estado').value = r.estado || 'En proceso';
-  gId('modal-prod-seleccion-titulo').innerText = 'Editar selección de café verde';
+  const rec = (appState.prodRecepciones||[]).find(r => String(r.id) === String(recepcionId)) || {};
+  // cargar sacos aprobados
+  const { data: sacos, error } = await apiClient.from('prod_recepcion_cafe_sacos')
+    .select('id,recepcion_id,nro_saco,kg,eval_sensorial,orden')
+    .eq('recepcion_id', String(recepcionId))
+    .eq('eval_sensorial', 'aprobado')
+    .order('orden', { ascending: true });
+  if (error) { console.error(error); return showToast('No se pudieron cargar sacos aprobados: ' + (error.message||error), 'error'); }
+  const { data: detalles, error: eDet } = await apiClient.from('prod_seleccion_detalle')
+    .select('*').eq('recepcion_id', String(recepcionId));
+  if (eDet) { console.error(eDet); return showToast('No se pudo cargar detalle de seleccion: ' + (eDet.message||eDet), 'error'); }
+  const detBySaco = new Map();
+  (detalles||[]).forEach(d => detBySaco.set(String(d.nro_saco ?? ''), d));
+
+  const rows = (sacos||[]).slice().sort((a,b)=> (Number(a.orden||0)-Number(b.orden||0)) || (Number(a.nro_saco||0)-Number(b.nro_saco||0)));
+  const tbody = gId('ps-detalle-body');
+  if (!tbody) return;
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-500">Esta recepcion no tiene sacos aprobados.</td></tr>';
+  } else {
+    const today = new Date().toISOString().slice(0,10);
+    tbody.innerHTML = rows.map(s => {
+      const nro = s.nro_saco ?? '';
+      const det = detBySaco.get(String(nro)) || {};
+      const pesoIni = Number(s.kg || 0);
+      const fecha = det.fecha_proceso || today;
+      const v = (k) => (det[k] === null || det[k] === undefined) ? '' : det[k];
+      const pesoFinal = (det.peso_final_kg !== null && det.peso_final_kg !== undefined) ? Number(det.peso_final_kg) : (_psNum(v('malla_19'))+_psNum(v('malla_16'))+_psNum(v('malla_14'))+_psNum(v('malla_11'))+_psNum(v('descarte_kg')));
+      return `<tr data-nro="${esc(String(nro))}" data-peso="${pesoIni}">
+        <td class="p-2 font-mono text-sky-300">${esc(String(nro))}</td>
+        <td class="p-2"><input type="date" data-f="fecha_proceso" value="${esc(fecha)}" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white"></td>
+        <td class="p-2 text-right"><input type="number" data-f="peso_inicial_kg" value="${pesoIni.toFixed(2)}" readonly class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 text-right"></td>
+        <td class="p-2 text-right"><input type="number" step="0.01" min="0" data-f="malla_19" value="${esc(String(v('malla_19')))}" oninput="_psCalcRow(this.closest('tr'))" class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white text-right"></td>
+        <td class="p-2 text-right"><input type="number" step="0.01" min="0" data-f="malla_16" value="${esc(String(v('malla_16')))}" oninput="_psCalcRow(this.closest('tr'))" class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white text-right"></td>
+        <td class="p-2 text-right"><input type="number" step="0.01" min="0" data-f="malla_14" value="${esc(String(v('malla_14')))}" oninput="_psCalcRow(this.closest('tr'))" class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white text-right"></td>
+        <td class="p-2 text-right"><input type="number" step="0.01" min="0" data-f="malla_11" value="${esc(String(v('malla_11')))}" oninput="_psCalcRow(this.closest('tr'))" class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white text-right"></td>
+        <td class="p-2 text-right"><input type="number" step="0.01" min="0" data-f="descarte_kg" value="${esc(String(v('descarte_kg')))}" oninput="_psCalcRow(this.closest('tr'))" class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white text-right"></td>
+        <td class="p-2 text-right">
+          <input type="number" data-f="peso_final_kg" value="${Number(pesoFinal||0).toFixed(2)}" readonly class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-emerald-300 text-right font-semibold">
+          <div data-warn class="hidden text-[10px] text-rose-400 mt-1">Supera peso inicial</div>
+        </td>
+      </tr>`;
+    }).join('');
+    // calcular inicial
+    tbody.querySelectorAll('tr[data-nro]').forEach(tr => _psCalcRow(tr));
+  }
+
+  gId('ps-recepcion-id').value = String(recepcionId);
+  gId('modal-prod-seleccion-titulo').innerText = 'Seleccion de cafe verde - Recepcion #' + (rec.numero ?? '');
+  const sub = gId('modal-prod-seleccion-sub');
+  if (sub) sub.textContent = (rec.proveedor ? ('Proveedor: ' + rec.proveedor + ' | ') : '') + 'Sacos aprobados: ' + rows.length;
   openModal('modal-prod-seleccion');
 }
 
 async function guardarProdSeleccion(ev) {
   ev.preventDefault();
-  const id = gId('ps-id').value;
-  if (id && !_prodPuede('editar')) return showToast('Sin permiso', 'error');
-  if (!id && !_prodPuede('crear')) return showToast('Sin permiso', 'error');
-  const payload = {
-    fecha: gId('ps-fecha').value,
-    recepcion_id: gId('ps-recepcion').value || null,
-    lote: gId('ps-lote').value.trim(),
-    cantidad_entrada_kg: parseFloat(gId('ps-cant-entrada').value || '0') || 0,
-    cantidad_seleccionada_kg: parseFloat(gId('ps-cant-seleccionada').value || '0') || 0,
-    merma_kg: parseFloat(gId('ps-merma').value || '0') || 0,
-    defecto_principal: gId('ps-defecto').value.trim(),
-    responsable: gId('ps-responsable').value.trim(),
-    observaciones: gId('ps-observaciones').value.trim(),
-    estado: gId('ps-estado').value,
-    empresa_id: (appState.empresaActivaId || appState.empresaActiva?.id || 'default')
-  };
-  if (!payload.fecha) return showToast('Fecha requerida', 'error');
-  let error;
-  if (id) ({ error } = await apiClient.from('prod_seleccion_cafe_verde').update(payload).eq('id', id));
-  else {
-    const numero = await _prodSiguienteNumero('prod_seleccion');
-    ({ error } = await apiClient.from('prod_seleccion_cafe_verde').insert([{ ...payload, numero }]));
+  if (!_prodPuede('editar') && !_prodPuede('crear')) return showToast('Sin permiso', 'error');
+  const recepcionId = gId('ps-recepcion-id').value;
+  if (!recepcionId) return showToast('Recepcion no valida', 'error');
+  const trs = Array.from(document.querySelectorAll('#ps-detalle-body tr[data-nro]'));
+  if (!trs.length) return showToast('No hay sacos aprobados para guardar', 'error');
+
+  const payload = [];
+  for (const tr of trs) {
+    const nro = tr.getAttribute('data-nro');
+    const pesoIni = _psNum(tr.querySelector('[data-f="peso_inicial_kg"]').value);
+    const m19 = _psNum(tr.querySelector('[data-f="malla_19"]').value);
+    const m16 = _psNum(tr.querySelector('[data-f="malla_16"]').value);
+    const m14 = _psNum(tr.querySelector('[data-f="malla_14"]').value);
+    const m11 = _psNum(tr.querySelector('[data-f="malla_11"]').value);
+    const des = _psNum(tr.querySelector('[data-f="descarte_kg"]').value);
+    const total = m19 + m16 + m14 + m11 + des;
+    if (total > pesoIni + 0.001) {
+      return showToast('Saco ' + nro + ': el peso final (' + total.toFixed(2) + ' kg) no puede superar el peso inicial (' + pesoIni.toFixed(2) + ' kg)', 'error');
+    }
+    payload.push({
+      id: 'sel_' + String(recepcionId) + '_' + String(nro),
+      recepcion_id: String(recepcionId),
+      nro_saco: parseInt(nro, 10),
+      fecha_proceso: tr.querySelector('[data-f="fecha_proceso"]').value || null,
+      peso_inicial_kg: pesoIni,
+      malla_19: m19,
+      malla_16: m16,
+      malla_14: m14,
+      malla_11: m11,
+      descarte_kg: des,
+      peso_final_kg: Number(total.toFixed(2)),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    });
   }
-  if (error) { console.error(error); return showToast('Error al guardar: ' + (error.message||error), 'error'); }
+
+  // reemplazo completo por recepcion
+  const { error: eDel } = await apiClient.from('prod_seleccion_detalle').delete().eq('recepcion_id', String(recepcionId));
+  if (eDel) { console.error(eDel); return showToast('Error al limpiar detalle anterior: ' + (eDel.message||eDel), 'error'); }
+  const { error: eIns } = await apiClient.from('prod_seleccion_detalle').insert(payload);
+  if (eIns) { console.error(eIns); return showToast('Error al guardar detalle de seleccion: ' + (eIns.message||eIns), 'error'); }
+
   closeModal('modal-prod-seleccion');
-  showToast(id ? 'Selección actualizada' : 'Selección registrada');
+  showToast('Seleccion guardada (' + payload.length + ' sacos)');
   await cargarProdSelecciones();
 }
 
@@ -632,9 +715,10 @@ window.prodActualizarSaco = prodActualizarSaco;
 window.prodToggleMotivoRechazo = prodToggleMotivoRechazo;
 window.cargarProdSelecciones = cargarProdSelecciones;
 window.renderProdSelecciones = renderProdSelecciones;
-window.abrirModalProdSeleccion = abrirModalProdSeleccion;
+// window.abrirModalProdSeleccion removed (seleccion por recepcion)
 window.editarProdSeleccion = editarProdSeleccion;
 window.guardarProdSeleccion = guardarProdSeleccion;
+window._psCalcRow = _psCalcRow;
 
 
 function renderTiposCafeParametros() {

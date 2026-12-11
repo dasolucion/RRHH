@@ -42,7 +42,7 @@ const VENTAS_TABLES = new Set([
 ]);
 
 const PRODUCCION_TABLES = new Set([
-  'prod_recepcion_cafe','prod_recepcion_cafe_sacos','prod_seleccion_cafe_verde'
+  'prod_recepcion_cafe','prod_recepcion_cafe_sacos','prod_seleccion_cafe_verde','prod_seleccion_detalle'
 ]);
 
 export function moduleForTable(table) {

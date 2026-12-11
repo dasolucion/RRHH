@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -708,7 +708,7 @@
           </tr>
         </thead>
         <tbody id="ventas-clientes-body" class="divide-y divide-slate-800/70">
-          <tr><td colspan="8" class="p-4 text-center text-slate-500">Cargando...</td></tr>
+          <tr><td colspan="5" class="p-4 text-center text-slate-500">Cargando...</td></tr>
         </tbody>
       </table>
     </div>
@@ -1065,7 +1065,7 @@
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs text-slate-300 min-w-[760px]">
         <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-3">Nro</th><th class="p-3">Fecha</th><th class="p-3">Proveedor</th><th class="p-3">Tipo café</th><th class="p-3 text-right">Kg</th><th class="p-3">Saco Nro</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr></thead>
-        <tbody id="prod-recepcion-body" class="divide-y divide-slate-800/70"><tr><td colspan="8" class="p-4 text-center text-slate-500">Cargando...</td></tr></tbody>
+        <tbody id="prod-recepcion-body" class="divide-y divide-slate-800/70"><tr><td colspan="5" class="p-4 text-center text-slate-500">Cargando...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1080,14 +1080,14 @@
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <input id="prod-seleccion-buscar" oninput="renderProdSelecciones()" placeholder="Buscar por lote, responsable..." class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none w-56">
-      <button onclick="abrirModalProdSeleccion()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-plus mr-1"></i> Nueva selección</button>
+      <span class="text-[11px] text-slate-400">Solo recepciones con sacos aprobados en evaluación sensorial.</span>
     </div>
   </div>
   <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs text-slate-300 min-w-[900px]">
-        <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-3">Nro</th><th class="p-3">Fecha</th><th class="p-3">Lote</th><th class="p-3 text-right">Entrada kg</th><th class="p-3 text-right">Seleccionada kg</th><th class="p-3 text-right">Merma kg</th><th class="p-3">Estado</th><th class="p-3 text-right">Acciones</th></tr></thead>
-        <tbody id="prod-seleccion-body" class="divide-y divide-slate-800/70"><tr><td colspan="8" class="p-4 text-center text-slate-500">Cargando...</td></tr></tbody>
+        <thead class="bg-slate-950/50 text-slate-500 text-[10px] uppercase tracking-wider"><tr><th class="p-3">Nro recepción</th><th class="p-3">Fecha recepción</th><th class="p-3">Proveedor</th><th class="p-3 text-right">Sacos aprobados</th><th class="p-3 text-right">Acciones</th></tr></thead>
+        <tbody id="prod-seleccion-body" class="divide-y divide-slate-800/70"><tr><td colspan="5" class="p-4 text-center text-slate-500">Cargando...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1278,30 +1278,42 @@
     </div>
   </div>
 </div>
-<!-- MODAL SELECCIÓN CAFÉ VERDE -->
+<!-- MODAL SELECCION CAFE VERDE -->
 <div id="modal-prod-seleccion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-  <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-6xl max-h-[92vh] overflow-y-auto">
     <div class="p-5 border-b border-slate-800 flex justify-between items-center sticky top-0 bg-slate-900 z-10">
-      <h3 class="text-lg font-bold text-white" id="modal-prod-seleccion-titulo">Nueva selección de café verde</h3>
+      <div>
+        <h3 class="text-lg font-bold text-white" id="modal-prod-seleccion-titulo">Seleccion de cafe verde</h3>
+        <p id="modal-prod-seleccion-sub" class="text-[11px] text-slate-400 mt-0.5"></p>
+      </div>
       <button onclick="closeModal('modal-prod-seleccion')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <form id="form-prod-seleccion" onsubmit="guardarProdSeleccion(event)" class="p-5 space-y-4">
-      <input type="hidden" id="ps-id">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Fecha *</label><input id="ps-fecha" type="date" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Recepción origen (opcional)</label><select id="ps-recepcion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"><option value="">(opcional) Seleccione recepción</option></select></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Lote</label><input id="ps-lote" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Responsable</label><input id="ps-responsable" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Estado</label><select id="ps-estado" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="En proceso">En proceso</option><option value="Cerrado">Cerrado</option><option value="Anulado">Anulado</option></select></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Entrada (kg)</label><input id="ps-cant-entrada" type="number" step="0.01" min="0" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Seleccionada (kg)</label><input id="ps-cant-seleccionada" type="number" step="0.01" min="0" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Merma (kg)</label><input id="ps-merma" type="number" step="0.01" min="0" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div class="md:col-span-3"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Defecto principal</label><input id="ps-defecto" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></div>
-        <div class="md:col-span-3"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Observaciones</label><textarea id="ps-observaciones" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none"></textarea></div>
+      <input type="hidden" id="ps-recepcion-id">
+      <div class="overflow-x-auto border border-slate-800 rounded-lg">
+        <table class="w-full text-left text-xs text-slate-300 min-w-[980px]">
+          <thead class="bg-slate-950/60 text-slate-500 text-[10px] uppercase tracking-wider">
+            <tr>
+              <th class="p-2">Saco</th>
+              <th class="p-2">Fecha proceso</th>
+              <th class="p-2 text-right">Peso inicial (kg)</th>
+              <th class="p-2 text-right">Malla 19</th>
+              <th class="p-2 text-right">Malla 16</th>
+              <th class="p-2 text-right">Malla 14</th>
+              <th class="p-2 text-right">Malla 11</th>
+              <th class="p-2 text-right">Descarte</th>
+              <th class="p-2 text-right">Peso final</th>
+            </tr>
+          </thead>
+          <tbody id="ps-detalle-body" class="divide-y divide-slate-800/70">
+            <tr><td colspan="9" class="p-4 text-center text-slate-500">Sin sacos aprobados.</td></tr>
+          </tbody>
+        </table>
       </div>
+      <p class="text-[11px] text-slate-500">Peso final = Malla 19 + Malla 16 + Malla 14 + Malla 11 + Descarte. No puede superar el peso inicial.</p>
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
         <button type="button" onclick="closeModal('modal-prod-seleccion')" class="px-4 py-2 text-xs rounded-lg border border-slate-700 text-slate-300">Cancelar</button>
-        <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar</button>
+        <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Guardar seleccion</button>
       </div>
     </form>
   </div>
