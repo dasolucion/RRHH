@@ -194,17 +194,31 @@
           </div>
 
           <div id="accesos-panel-soon" class="hidden p-6 rounded-xl border text-sm" style="background:#F7F5F1;border-color:#E6E0D8;color:#6F6A63">
-            <i class="fa-solid fa-lock mr-2" style="color:#8A847C"></i>Este módulo está <b>Próximamente</b>. La matriz de permisos se configurará cuando se active.
+            <i class="fa-solid fa-lock mr-2" style="color:#8A847C"></i>Este m?dulo est? <b>Pr?ximamente</b>. La matriz de permisos se configurar? cuando se active.
           </div>
-          <div id="accesos-panel-ventas" class="hidden p-6 rounded-xl border text-sm" style="background:#F7F5F1;border-color:#E6E0D8;color:#42566D">
-            <div class="flex items-start gap-3">
-              <i class="fa-solid fa-cash-register mt-0.5" style="color:#2F5D8A"></i>
+          <div id="accesos-panel-ventas" class="hidden p-4 rounded-xl border text-sm" style="background:#F7F5F1;border-color:#E6E0D8;color:#42566D">
+            <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
               <div>
-                <p class="font-bold text-slate-800 mb-1">Ventas (catálogos base)</p>
-                <p class="text-[11px]">Acceso por defecto: <b>Master</b> y <b>Administrador</b> pueden ver/crear/editar (sin borrar físico). <b>Consulta</b> sin acceso. Los permisos finos se controlan por filas <code>mod_ventas</code> en <code>roles_permisos</code> (igual que Nómina a nivel de módulo).</p>
+                <p class="font-bold text-slate-800">Accesos por usuario ? <span id="accesos-modulo-titulo">M?dulo</span></p>
+                <p class="text-[11px]" style="color:#6F6A63">Asigna acceso al m?dulo y a sus funciones/secciones. La fila por usuario manda sobre el default del rol.</p>
               </div>
+              <button onclick="guardarAccesosModuloProducto()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2 rounded-full font-bold transition shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar accesos</button>
+            </div>
+            <div id="accesos-modulo-funciones-wrap" class="hidden mb-4">
+              <p class="text-[11px] font-semibold mb-2" style="color:#42566D">Funciones/secciones del m?dulo (extensible)</p>
+              <div id="accesos-modulo-funciones" class="space-y-3"></div>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+              <table class="w-full text-left text-xs min-w-[760px]">
+                <thead><tr class="text-[11px] uppercase tracking-wider" style="background:#F7F5F1;color:#5C6F82">
+                  <th class="p-3 font-semibold">Usuario</th><th class="p-3 font-semibold">Rol</th>
+                  <th class="p-3 text-center font-semibold">Ver</th><th class="p-3 text-center font-semibold">Crear</th><th class="p-3 text-center font-semibold">Editar</th><th class="p-3 text-center font-semibold">Borrar</th><th class="p-3 text-center font-semibold">Imprimir</th><th class="p-3 text-center font-semibold">Firmar</th>
+                </tr></thead>
+                <tbody id="accesos-modulo-users-body" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>

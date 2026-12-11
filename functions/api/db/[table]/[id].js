@@ -4,6 +4,17 @@ import { filterFields, isPortal, portalWriteScope } from '../../../_lib/portal.j
 import { hashPassword } from '../../../_lib/crypto.js';
 import { canAccessTable, canDeleteTable } from '../../../_lib/access.js';
 
+function canManageUsers(session) { return !!session && (session.rol === 'master' || session.rol === 'administrador'); }
+async function assertNotTouchingMasterUser(env, session, targetUserId, nextRole) {
+  if (!session || session.rol === 'master') return null;
+  if (session.rol !== 'administrador') return 'No autorizado';
+  if (String(nextRole || '').toLowerCase() === 'master') return 'Un administrador no puede crear ni asignar rol master';
+  if (!targetUserId) return null;
+  const row = await env.DB.prepare('SELECT id, rol FROM usuarios WHERE id = ? LIMIT 1').bind(targetUserId).first();
+  if (row && String(row.rol || '').toLowerCase() === 'master') return 'Un administrador no puede modificar un usuario master';
+  return null;
+}
+
 function isIdent(name) { return /^[a-zA-Z0-9_]+$/.test(name); }
 
 function stripSensitive(table, row) {
@@ -78,12 +89,17 @@ export async function onRequestPatch(context) {
   if (!body || typeof body !== 'object') return error('Body inválido', 400);
 
   const allowed = policy ? policy.fields : null;
+  if (table === 'usuarios') {
+    const msg = await assertNotTouchingMasterUser(env, session, id, body.rol);
+    if (msg) return error(msg, 403);
+  }
+
   const entries = [];
   for (const [k, v] of Object.entries(body)) {
     if (!isIdent(k) || k === 'id') continue;
     if (allowed && !allowed.includes(k)) continue;
     if (k === 'clave') {
-      if (!(table === 'usuarios' && session?.rol === 'master')) continue;
+      if (!(table === 'usuarios' && canManageUsers(session))) continue;
     }
     entries.push([k, normalizeValue(v)]);
   }
@@ -152,6 +168,10 @@ export async function onRequestDelete(context) {
   if (!isPortal(data.session)) {
     const access = await canDeleteTable(env, data.session, table);
     if (!access.ok) return error(access.reason || 'No autorizado', 403);
+  }
+  if (table === 'usuarios') {
+    const msg = await assertNotTouchingMasterUser(env, data.session, id, null);
+    if (msg) return error(msg, 403);
   }
   if (NO_PHYSICAL_DELETE.has(table)) return error('Borrado físico no permitido; use desactivación', 403);
   if (DOC_USO[table]) {

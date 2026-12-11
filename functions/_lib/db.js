@@ -31,14 +31,16 @@ export const SENSITIVE_COLUMNS = {
   sesiones_cliente: new Set(['token_hash']),
 };
 
-// Tablas que solo puede escribir el rol master.
+// Tablas con escritura restringida por rol (master/admin) y reglas extra en handlers.
 const MASTER_ONLY_WRITE = new Set(['usuarios', 'roles_permisos']);
 
 export function canWrite(session, table) {
   if (!session || session.kind === 'portal') return false;
   if (session.rol === 'master') return true;
   if (session.rol !== 'administrador') return false;
-  return !MASTER_ONLY_WRITE.has(table);
+  // Admin puede gestionar usuarios y roles_permisos, pero los handlers bloquean cualquier acción sobre un usuario master.
+  if (MASTER_ONLY_WRITE.has(table)) return true;
+  return true;
 }
 
 export function isPortal(session) {

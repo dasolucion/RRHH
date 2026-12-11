@@ -1,8 +1,21 @@
 ﻿export const PRODUCT_MODULES = [
-  { key: 'mod_nomina', name: 'Nómina', icon: 'fa-solid fa-users', status: 'active' },
+  { key: 'mod_nomina', name: 'N?mina', icon: 'fa-solid fa-users', status: 'active' },
   { key: 'mod_ventas', name: 'Ventas', icon: 'fa-solid fa-cash-register', status: 'active' },
-  { key: 'mod_produccion', name: 'Producción', icon: 'fa-solid fa-industry', status: 'active' },
+  { key: 'mod_produccion', name: 'Producci?n', icon: 'fa-solid fa-industry', status: 'active' },
 ];
+
+// Funciones/secciones por m?dulo de producto (extensible: agregar aqu?).
+export const MODULE_FUNCTIONS = {
+  mod_produccion: [
+    { key: 'prod_fn_recepcion', name: 'Recepci?n de caf?' },
+    { key: 'prod_fn_seleccion', name: 'Selecci?n de caf? verde' },
+  ],
+};
+export function allAccessModuleKeys(){
+  const keys = PRODUCT_MODULES.map(m=>m.key);
+  for (const arr of Object.values(MODULE_FUNCTIONS)) for (const f of arr) keys.push(f.key);
+  return keys;
+}
 
 const RRHH_TABLES = new Set([
   'empleados','departamentos','cargos','nominas','asistencia_registros','historico_salarios','vacaciones',

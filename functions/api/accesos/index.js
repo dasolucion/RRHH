@@ -1,12 +1,18 @@
 ﻿import { error, ok } from '../../_lib/response.js';
-import { PRODUCT_MODULES } from '../../_lib/access.js';
+import { PRODUCT_MODULES, MODULE_FUNCTIONS, allAccessModuleKeys } from '../../_lib/access.js';
 
-function isMaster(session) { return session && session.rol === 'master'; }
+function canManageAccess(session) { return session && (session.rol === 'master' || session.rol === 'administrador'); }
+async function assertNotMasterTarget(env, session, usuarioId) {
+  if (!session || session.rol === 'master') return null;
+  const row = await env.DB.prepare('SELECT rol FROM usuarios WHERE id = ? LIMIT 1').bind(Number(usuarioId)).first();
+  if (row && String(row.rol || '').toLowerCase() === 'master') return 'Un administrador no puede modificar accesos de un usuario master';
+  return null;
+}
 
 export async function onRequestGet(context) {
   const { env } = context;
   const session = context.data.session;
-  if (!isMaster(session)) return error('No autorizado', 403);
+  if (!canManageAccess(session)) return error('No autorizado', 403);
   const usersR = await env.DB.prepare('SELECT id, nombre, usuario, rol, activo FROM usuarios ORDER BY id').all();
   const users = (usersR?.results || []).map(u => ({ ...u, clave: undefined }));
   let rows = [];
@@ -42,10 +48,11 @@ async function upsertPermiso(env, usuarioId, modulo, fields) {
 export async function onRequestPost(context) {
   const { env, request } = context;
   const session = context.data.session;
-  if (!isMaster(session)) return error('No autorizado', 403);
+  if (!canManageAccess(session)) return error('No autorizado', 403);
   let body; try { body = await request.json(); } catch { return error('JSON invalido', 400); }
   const modulo = String(body.modulo || '');
-  if (!PRODUCT_MODULES.find(m => m.key === modulo)) return error('Datos invalidos', 400);
+  const allowedKeys = new Set(allAccessModuleKeys());
+  if (!allowedKeys.has(modulo)) return error('Datos invalidos', 400);
 
   // Bulk por modulo: { modulo, rows: [{usuario_id, puede_ver..puede_firmar}] }
   if (Array.isArray(body.rows)) {
@@ -53,6 +60,8 @@ export async function onRequestPost(context) {
     for (const row of body.rows) {
       const usuarioId = Number(row.usuario_id);
       if (!usuarioId) continue;
+      const denied = await assertNotMasterTarget(env, session, usuarioId);
+      if (denied) return error(denied, 403);
       results.push(await upsertPermiso(env, usuarioId, modulo, row));
     }
     return ok({ ok: true, modulo, saved: results.filter(r=>r && r.ok).length });
@@ -61,6 +70,8 @@ export async function onRequestPost(context) {
   // Compat: fila individual (legacy ver/escribir o campos explicitos)
   const usuarioId = Number(body.usuario_id);
   if (!usuarioId) return error('Datos invalidos', 400);
+  const denied = await assertNotMasterTarget(env, session, usuarioId);
+  if (denied) return error(denied, 403);
   let fields;
   if ('puede_ver' in body || 'puede_crear' in body) {
     fields = body;

@@ -36,7 +36,7 @@ function renderSelectorModulos(){
   const wrap = gId('modulos-cards'); if(!wrap) return;
   const u = appState.usuarioActual || {};
   const name = gId('modulos-user-name'); if(name) name.textContent = `${u.nombre || u.usuario || 'Usuario'} (${u.rol||''})`;
-  const panel = gId('modulos-admin-panel'); if(panel) panel.classList.toggle('hidden', u.rol !== 'master');
+  const panel = gId('modulos-admin-panel'); if(panel) panel.classList.toggle('hidden', !(u.rol === 'master' || u.rol === 'administrador'));
 
   wrap.innerHTML = PRODUCT_MODULES_UI.map(mod => {
     const st = moduloEstado(mod.key);
@@ -70,7 +70,7 @@ function renderSelectorModulos(){
       </div>`;
   }).join('');
 
-  if(u.rol === 'master') cargarMatrizAccesos();
+  if(u.rol === 'master' || u.rol === 'administrador') cargarMatrizAccesos();
 }
 
 let _accesosModulo = 'mod_nomina';
@@ -92,6 +92,99 @@ function renderPillsAccesos(){
   }).join('');
 }
 
+let _accesosData = { users: [], rows: [], modules: [], moduleFunctions: {} };
+
+async function cargarAccesosProducto() {
+  try {
+    const r = await fetch('/api/accesos', { credentials: 'include' });
+    const d = await r.json().catch(()=>null);
+    if (r.ok && d) {
+      _accesosData.users = Array.isArray(d.users) ? d.users : [];
+      _accesosData.rows = Array.isArray(d.rows) ? d.rows : [];
+      _accesosData.modules = Array.isArray(d.modules) ? d.modules : [];
+      _accesosData.moduleFunctions = d.moduleFunctions || {};
+    }
+  } catch (e) { console.warn('accesos:', e); }
+}
+
+function _accRow(usuarioId, modulo) {
+  return (_accesosData.rows || []).find(r => Number(r.usuario_id) === Number(usuarioId) && r.modulo === modulo) || null;
+}
+function _accVal(usuarioId, modulo, perm) {
+  const row = _accRow(usuarioId, modulo);
+  if (!row) return false;
+  const v = row['puede_' + perm];
+  return v === true || v === 1 || v === '1';
+}
+function _renderAccesosUsersTable(modKey, tbodyId) {
+  const tbody = gId(tbodyId); if (!tbody) return;
+  const users = (_accesosData.users || []).filter(u => String(u.rol||'').toLowerCase() !== 'master');
+  const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
+  tbody.innerHTML = users.map(u => {
+    const checks = perms.map(p => {
+      const checked = _accVal(u.id, modKey, p);
+      return '<td class="p-2.5 text-center"><input type="checkbox" data-acc-user="'+u.id+'" data-acc-mod="'+modKey+'" data-acc-perm="'+p+'" '+(checked?'checked':'')+' class="w-4 h-4 rounded border-slate-300 cursor-pointer" style="accent-color:#2F5D8A"></td>';
+    }).join('');
+    const rol = u.rol || 'consulta';
+    return '<tr class="hover:bg-slate-50"><td class="p-2.5 font-semibold text-xs" style="color:#17243B">'+(u.nombre||u.usuario||'')+'<div class="text-[10px] font-normal" style="color:#6F6A63">'+(u.usuario||'')+'</div></td><td class="p-2.5 text-[11px]" style="color:#42566D">'+rol+'</td>'+checks+'</tr>';
+  }).join('') || '<tr><td colspan="8" class="p-3 text-center text-slate-400">No hay usuarios.</td></tr>';
+}
+function _renderAccesosFunciones(modKey) {
+  const wrap = gId('accesos-modulo-funciones-wrap');
+  const cont = gId('accesos-modulo-funciones');
+  if (!wrap || !cont) return;
+  const funcs = (_accesosData.moduleFunctions && _accesosData.moduleFunctions[modKey]) || [];
+  if (!funcs.length) { wrap.classList.add('hidden'); cont.innerHTML=''; return; }
+  wrap.classList.remove('hidden');
+  const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
+  cont.innerHTML = funcs.map(fn => {
+    return '<div class="border border-slate-200 rounded-xl bg-white overflow-hidden">'+
+      '<div class="px-3 py-2 border-b border-slate-100 text-xs font-bold" style="color:#17243B">'+fn.name+' <span class="font-normal text-[10px]" style="color:#6F6A63">('+fn.key+')</span></div>'+
+      '<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[700px]"><thead><tr class="text-[10px] uppercase tracking-wider" style="background:#F7F5F1;color:#5C6F82"><th class="p-2.5">Usuario</th>'+perms.map(p=>'<th class="p-2.5 text-center">'+p+'</th>').join('')+'</tr></thead><tbody>'+
+      (_accesosData.users||[]).filter(u=>String(u.rol||'').toLowerCase()!=='master').map(u=>{
+        const checks = perms.map(p=>{
+          const checked=_accVal(u.id, fn.key, p);
+          return '<td class="p-2 text-center"><input type="checkbox" data-acc-user="'+u.id+'" data-acc-mod="'+fn.key+'" data-acc-perm="'+p+'" '+(checked?'checked':'')+' class="w-4 h-4 rounded border-slate-300 cursor-pointer" style="accent-color:#2F5D8A"></td>';
+        }).join('');
+        return '<tr class="border-t border-slate-100"><td class="p-2.5 text-xs" style="color:#17243B">'+(u.nombre||u.usuario||'')+'</td>'+checks+'</tr>';
+      }).join('')+
+      '</tbody></table></div></div>';
+  }).join('');
+}
+
+function renderAccesosModuloProducto() {
+  const mod = PRODUCT_MODULES_UI.find(x=>x.key===_accesosModulo);
+  const t = gId('accesos-modulo-titulo'); if (t) t.textContent = mod ? mod.name : _accesosModulo;
+  _renderAccesosUsersTable(_accesosModulo, 'accesos-modulo-users-body');
+  _renderAccesosFunciones(_accesosModulo);
+}
+
+async function guardarAccesosModuloProducto() {
+  const keys = [_accesosModulo];
+  const funcs = (_accesosData.moduleFunctions && _accesosData.moduleFunctions[_accesosModulo]) || [];
+  funcs.forEach(f=>keys.push(f.key));
+  const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
+  let saved = 0;
+  for (const modKey of keys) {
+    const users = (_accesosData.users||[]).filter(u=>String(u.rol||'').toLowerCase()!=='master');
+    const rows = users.map(u => {
+      const row = { usuario_id: u.id };
+      perms.forEach(p=>{
+        const cb = document.querySelector('input[data-acc-user="'+u.id+'"][data-acc-mod="'+modKey+'"][data-acc-perm="'+p+'"]');
+        row['puede_'+p] = !!(cb && cb.checked);
+      });
+      return row;
+    });
+    const r = await fetch('/api/accesos', { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ modulo: modKey, rows }) });
+    const d = await r.json().catch(()=>null);
+    if (!r.ok) { showToast((d && d.error) || 'Error guardando accesos de '+modKey, 'error'); return; }
+    saved += (d && d.saved) || 0;
+  }
+  showToast('Accesos guardados ('+saved+' filas)');
+  await cargarAccesosProducto();
+  renderAccesosModuloProducto();
+}
+
 function seleccionarModuloAccesos(key){
   const mod = PRODUCT_MODULES_UI.find(x=>x.key===key);
   if(!mod || mod.status !== 'active') return;
@@ -99,10 +192,11 @@ function seleccionarModuloAccesos(key){
   renderPillsAccesos();
   const nomina = gId('accesos-panel-nomina');
   const soon = gId('accesos-panel-soon');
-  const ventas = gId('accesos-panel-ventas');
+  const panel = gId('accesos-panel-ventas');
   if(nomina) nomina.classList.toggle('hidden', key !== 'mod_nomina');
-  if(soon) soon.classList.toggle('hidden', key === 'mod_nomina' || key === 'mod_ventas');
-  if(ventas) ventas.classList.toggle('hidden', key !== 'mod_ventas');
+  if(soon) soon.classList.add('hidden');
+  if(panel) panel.classList.toggle('hidden', key === 'mod_nomina');
+  if (key !== 'mod_nomina') renderAccesosModuloProducto();
 }
 
 async function cargarMatrizAccesos(){
@@ -256,4 +350,6 @@ window.seleccionarModuloAccesos = seleccionarModuloAccesos;
 window.renderMatrizPermisosPanel = renderMatrizPermisosPanel;
 window.restaurarPermisosDefaultPanel = restaurarPermisosDefaultPanel;
 window.guardarMatrizPermisosPanel = guardarMatrizPermisosPanel;
-window.guardarAccesoModulo = function(){}; // compat no-op
+window.guardarAccesoModulo = function(){};
+window.guardarAccesosModuloProducto = guardarAccesosModuloProducto;
+window.cargarAccesosProducto = cargarAccesosProducto;

@@ -1,8 +1,18 @@
 /* ============================================================
    js/usuarios.js
    CRUD de usuarios y matriz de permisos por rol.
-   Solo el rol MASTER puede crear/editar/eliminar usuarios y editar la matriz.
+   Master/Admin pueden gestionar usuarios. Admin NO puede tocar usuarios Master.
    ============================================================ */
+
+function _puedeGestionarUsuarios() {
+    const rol = appState.usuarioActual?.rol;
+    return rol === 'master' || rol === 'administrador';
+}
+function _puedeGestionarUsuarioObjetivo(target) {
+    if (!_puedeGestionarUsuarios()) return false;
+    if (appState.usuarioActual?.rol === 'master') return true;
+    return String(target?.rol || '').toLowerCase() !== 'master';
+}
 
 function renderTablaUsuarios() {
     const tbody = gId('tabla-usuarios-body');
@@ -11,66 +21,72 @@ function renderTablaUsuarios() {
     tbody.innerHTML = appState.usuarios.map(u => {
         let rolBadge = '';
         let modulosTxt = '';
+        const puedeGestionar = _puedeGestionarUsuarioObjetivo(u);
 
         if (u.rol === 'master') {
             rolBadge = `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-shield-halved mr-1"></i>Master (Total + Licencias)</span>`;
-            modulosTxt = `<span class="text-emerald-300">Acceso total (${MODULOS_PERMISOS.length}/${MODULOS_PERMISOS.length} módulos) + Licencias</span>`;
+            modulosTxt = `<span class="text-emerald-300">Acceso total (${MODULOS_PERMISOS.length}/${MODULOS_PERMISOS.length} m?dulos) + Licencias</span>`;
         } else if (u.rol === 'administrador') {
             rolBadge = `<span class="bg-indigo-950 text-indigo-300 border border-indigo-800 px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-user-gear mr-1"></i>Administrador (Empresa)</span>`;
-            modulosTxt = `<span class="text-slate-300">${contarModulosVisibles('administrador')}/${MODULOS_PERMISOS.length} módulos visibles</span>`;
+            modulosTxt = `<span class="text-slate-300">${contarModulosVisibles('administrador')}/${MODULOS_PERMISOS.length} m?dulos visibles</span>`;
         } else {
             rolBadge = `<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-eye mr-1"></i>Consulta / Auditor</span>`;
-            modulosTxt = `<span class="text-sky-300/80">${contarModulosVisibles('consulta')}/${MODULOS_PERMISOS.length} módulos visibles</span>`;
+            modulosTxt = `<span class="text-sky-300/80">${contarModulosVisibles('consulta')}/${MODULOS_PERMISOS.length} m?dulos visibles</span>`;
         }
 
+        const acciones = !puedeGestionar
+            ? '<span class="text-slate-600 px-1 text-xs" title="Solo Master puede gestionar este usuario"><i class="fa-solid fa-lock"></i></span>'
+            : `<button onclick="editarUsuario(${u.id})" class="text-indigo-400 hover:text-indigo-300 p-1.5" title="Editar"><i class="fa-solid fa-pen"></i></button>${u.rol !== 'master' ? ` <button onclick="eliminarUsuario(${u.id})" class="text-slate-500 hover:text-red-400 p-1.5" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : ''}`;
+
         return `<tr class="hover:bg-slate-900/50 ${!u.activo ? 'opacity-50' : ''}">
-            <td class="p-3.5 text-center"><input type="checkbox" ${u.activo ? 'checked' : ''} ${u.usuario === 'master' ? 'disabled' : ''} onchange="toggleEstadoUsuario(${u.id}, ${u.activo})" class="w-4 h-4 text-indigo-600 rounded bg-slate-950 border-slate-800 cursor-pointer"></td>
+            <td class="p-3.5 text-center"><input type="checkbox" ${u.activo ? 'checked' : ''} ${!puedeGestionar ? 'disabled' : ''} onchange="toggleEstadoUsuario(${u.id}, ${u.activo})" class="w-4 h-4 text-indigo-600 rounded bg-slate-950 border-slate-800 cursor-pointer"></td>
             <td class="p-3.5 font-bold text-white">${u.nombre}</td>
             <td class="p-3.5 font-mono text-indigo-300 font-semibold">${u.usuario}</td>
             <td class="p-3.5">${rolBadge}</td>
             <td class="p-3.5 text-[11px]">${modulosTxt}</td>
-            <td class="p-3.5 text-right space-x-1">
-                <button onclick="editarUsuario(${u.id})" class="text-indigo-400 hover:text-indigo-300 p-1.5" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                ${u.usuario !== 'master'
-                    ? `<button onclick="eliminarUsuario(${u.id})" class="text-slate-500 hover:text-red-400 p-1.5" title="Eliminar"><i class="fa-solid fa-trash"></i></button>`
-                    : '<span class="text-slate-600 px-1 text-xs" title="Protegido"><i class="fa-solid fa-lock"></i></span>'}
-            </td>
+            <td class="p-3.5 text-right space-x-1">${acciones}</td>
         </tr>`;
     }).join('');
 }
 
 function abrirCrearUsuario() {
-    if (appState.usuarioActual?.rol !== 'master') {
-        return showToast('Solo el usuario Master puede crear usuarios', 'error');
+    if (!_puedeGestionarUsuarios()) {
+        return showToast('No tiene permisos para crear usuarios', 'error');
     }
     gId('usr-id').value = '';
     gId('usr-nombre').value = '';
     gId('usr-login').value = '';
     gId('usr-clave').value = '';
     gId('usr-rol').value = 'consulta';
+    // Admin no puede crear master
+    const rolSel = gId('usr-rol');
+    if (rolSel) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); }
     gId('usr-activo').checked = true;
     gId('modal-usr-titulo').innerText = 'Nuevo Usuario';
     openModal('modal-usuario');
 }
 
 function editarUsuario(id) {
-    if (appState.usuarioActual?.rol !== 'master') {
-        return showToast('Solo el usuario Master puede editar usuarios', 'error');
+    if (!_puedeGestionarUsuarios()) {
+        return showToast('No tiene permisos para editar usuarios', 'error');
     }
     const u = appState.usuarios.find(x => String(x.id) === String(id));
     if (!u) return;
+    if (!_puedeGestionarUsuarioObjetivo(u)) return showToast('Un administrador no puede modificar un usuario master', 'error');
     gId('usr-id').value = u.id;
     gId('usr-nombre').value = u.nombre;
     gId('usr-login').value = u.usuario;
     gId('usr-clave').value = u.clave;
     gId('usr-rol').value = u.rol;
     gId('usr-activo').checked = u.activo;
+    const rolSel = gId('usr-rol');
+    if (rolSel) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); if (rolSel.options[rolSel.selectedIndex]?.disabled) rolSel.value = 'consulta'; }
     gId('modal-usr-titulo').innerText = `Editar Usuario: ${u.usuario}`;
     openModal('modal-usuario');
 }
 
 async function guardarUsuario() {
-    if (appState.usuarioActual?.rol !== 'master') {
+    if (!_puedeGestionarUsuarios()) {
         return showToast('Permiso denegado', 'error');
     }
 
@@ -80,6 +96,7 @@ async function guardarUsuario() {
     const cla = gId('usr-clave').value.trim();
     const rol = gId('usr-rol').value;
     const act = gId('usr-activo').checked;
+    if (appState.usuarioActual?.rol !== 'master' && rol === 'master') return showToast('Un administrador no puede asignar rol master', 'error');
 
     if (!nom || !log || !cla) return showToast('Complete todos los campos requeridos', 'error');
 
@@ -93,6 +110,7 @@ async function guardarUsuario() {
     if (id) {
         usuarioData.id = parseInt(id);
         const idx = appState.usuarios.findIndex(u => String(u.id) === String(id));
+        if (idx >= 0 && !_puedeGestionarUsuarioObjetivo(appState.usuarios[idx])) { return showToast('Un administrador no puede modificar un usuario master', 'error'); }
         if (idx >= 0 && appState.usuarios[idx].usuario === 'master') {
             usuarioData.usuario = 'master';
             usuarioData.rol = 'master';
@@ -120,12 +138,13 @@ async function guardarUsuario() {
 }
 
 async function toggleEstadoUsuario(id, estadoActual) {
-    if (appState.usuarioActual?.rol !== 'master') {
+    if (!_puedeGestionarUsuarios()) {
         return showToast('Permiso denegado', 'error');
     }
     const u = appState.usuarios.find(x => String(x.id) === String(id));
-    if (u && u.usuario === 'master') {
-        return showToast('El usuario Master principal no se puede desactivar', 'error');
+    if (!u) return;
+    if (!_puedeGestionarUsuarioObjetivo(u)) {
+        return showToast('Un administrador no puede modificar un usuario master', 'error');
     }
     if (u) {
         u.activo = !estadoActual;
@@ -140,12 +159,13 @@ async function toggleEstadoUsuario(id, estadoActual) {
 }
 
 async function eliminarUsuario(id) {
-    if (appState.usuarioActual?.rol !== 'master') {
+    if (!_puedeGestionarUsuarios()) {
         return showToast('Permiso denegado', 'error');
     }
     const u = appState.usuarios.find(x => String(x.id) === String(id));
-    if (u && u.usuario === 'master') {
-        return showToast('No es posible eliminar el usuario Master', 'error');
+    if (!u) return;
+    if (!_puedeGestionarUsuarioObjetivo(u)) {
+        return showToast('Un administrador no puede modificar un usuario master', 'error');
     }
     if (confirm(`¿Está seguro de eliminar al usuario ${u?.nombre}?`)) {
         await safeQuery(apiClient.from('usuarios').delete().eq('id', id), 'delete_usuario');

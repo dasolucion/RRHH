@@ -48,8 +48,21 @@ function parseFilters(url, table) {
   return { filters, values };
 }
 
+function canManageUsers(session) {
+  return !!session && (session.rol === 'master' || session.rol === 'administrador');
+}
 function canWriteClave(table, session) {
-  return session && session.rol === 'master' && (table === 'usuarios' || table === 'admin_usuarios');
+  if (table === 'admin_usuarios') return !!session && session.rol === 'master';
+  return (table === 'usuarios') && canManageUsers(session);
+}
+async function assertNotTouchingMasterUser(env, session, targetUserId, nextRole) {
+  if (!session || session.rol === 'master') return null;
+  if (session.rol !== 'administrador') return 'No autorizado';
+  if (String(nextRole || '').toLowerCase() === 'master') return 'Un administrador no puede crear ni asignar rol master';
+  if (!targetUserId) return null;
+  const row = await env.DB.prepare('SELECT id, rol FROM usuarios WHERE id = ? LIMIT 1').bind(targetUserId).first();
+  if (row && String(row.rol || '').toLowerCase() === 'master') return 'Un administrador no puede modificar un usuario master';
+  return null;
 }
 
 async function prepareWriteRow(table, row, session, { forUpdate = false } = {}) {
@@ -132,6 +145,11 @@ export async function onRequest(context) {
       const prepared = await prepareWriteRow(table, { ...raw }, session);
       if (prepared.error) return prepared.error;
       const row = prepared.row;
+      if (table === 'usuarios') {
+        const targetId = row.id ?? null;
+        const msg = await assertNotTouchingMasterUser(env, session, targetId, row.rol);
+        if (msg) return error(msg, 403);
+      }
       if (TEXT_ID_TABLES.has(table) && !row.id) row.id = crypto.randomUUID();
       if (TOKEN_TABLES.has(table) && !row.token) row.token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '').slice(0,8);
       if (CREATED_AT_TABLES.has(table) && !row.created_at) row.created_at = new Date().toISOString();
