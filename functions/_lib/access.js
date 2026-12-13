@@ -85,7 +85,13 @@ function defaultForRole(rol, moduleKey) {
 export async function getEffectiveModules(env, user) {
   const out = {};
   const uid = Number(user?.id ?? user?.sub ?? 0);
-  const rol = user?.rol || 'consulta';
+  let rol = user?.rol || 'consulta';
+  if (rol !== 'master') {
+    try {
+      const urm = await env.DB.prepare('SELECT rol FROM usuario_rol_modulo WHERE usuario_id=? AND modulo=? LIMIT 1').bind(uid, user?.modulo || 'mod_produccion').first();
+      if (urm && urm.rol) rol = String(urm.rol);
+    } catch(e) {}
+  }
   let rows = [];
   try {
     // try schema with usuario_id

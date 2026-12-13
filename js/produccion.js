@@ -7,6 +7,12 @@ appState.prodSelecciones = appState.prodSelecciones || [];
 
 function _prodFnRow(modulo) {
   const uid = Number((appState.usuarioActual && appState.usuarioActual.id) || 0);
+  const urm = (appState.usuarioRolModulo || []).find(x => Number(x.usuario_id) === uid && x.modulo === modulo && x.rol);
+  if (urm) {
+    const fila = (appState.rolesPermisos || []).find(r => r.modulo === modulo && String(r.rol||'').toLowerCase() === String(urm.rol).toLowerCase() && !r.usuario_id);
+    if (fila) return fila;
+    return { __cerrado: true };
+  }
   const rol = String((appState.usuarioActual && appState.usuarioActual.rol) || '').toLowerCase();
   const rows = Array.isArray(appState.rolesPermisos) ? appState.rolesPermisos : [];
   return rows.find(r => r.modulo === modulo && Number(r.usuario_id || 0) === uid && uid > 0)
@@ -17,6 +23,7 @@ function _prodFnVal(modulo, key) {
   const rol = String((appState.usuarioActual && appState.usuarioActual.rol) || '').toLowerCase();
   if (rol === 'master') return true;
   const row = _prodFnRow(modulo);
+  if (row && row.__cerrado) return false;
   if (!row) {
     // sin fila: heredar permisos del modulo Produccion (compatibilidad)
     const mods = (appState.usuarioActual && appState.usuarioActual.modulos) || appState.modulos || {};

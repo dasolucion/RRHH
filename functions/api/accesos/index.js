@@ -15,12 +15,15 @@ export async function onRequestGet(context) {
   if (!canManageAccess(session)) return error('No autorizado', 403);
   const usersR = await env.DB.prepare('SELECT id, nombre, usuario, rol, activo FROM usuarios ORDER BY id').all();
   const users = (usersR?.results || []).map(u => ({ ...u, clave: undefined }));
+  let roles = []; let usuarioRolModulo = [];
+  try { roles = (await env.DB.prepare('SELECT id,nombre,fijo FROM roles ORDER BY fijo DESC,nombre').all())?.results || []; } catch(e) { roles = [{id:'rol_master',nombre:'master',fijo:1},{id:'rol_administrador',nombre:'administrador',fijo:1},{id:'rol_consulta',nombre:'consulta',fijo:1}]; }
+  try { usuarioRolModulo = (await env.DB.prepare('SELECT usuario_id,modulo,rol FROM usuario_rol_modulo').all())?.results || []; } catch(e) {}
   let rows = [];
   try {
-    const r = await env.DB.prepare("SELECT id, usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, puede_sensorial, puede_documento FROM roles_permisos WHERE modulo LIKE 'mod_%' OR modulo LIKE 'prod_fn_%' OR modulo LIKE 'ventas_fn_%'").all();
+    const r = await env.DB.prepare("SELECT id, usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, puede_sensorial, puede_documento FROM roles_permisos WHERE modulo LIKE 'mod_%' OR modulo LIKE 'prod_fn_%' OR modulo LIKE 'ventas_fn_%' OR modulo NOT LIKE 'mod_%'").all();
     rows = r?.results || [];
   } catch (e) { rows = []; }
-  return ok({ users, MODULES: PRODUCT_MODULES, rows, moduleFunctions: MODULE_FUNCTIONS });
+  return ok({ users, roles, usuarioRolModulo, MODULES: PRODUCT_MODULES, rows, moduleFunctions: MODULE_FUNCTIONS });
 }
 
 async function upsertPermiso(env, usuarioId, modulo, fields) {
@@ -53,6 +56,14 @@ export async function onRequestPost(context) {
   if (!canManageAccess(session)) return error('No autorizado', 403);
   let body; try { body = await request.json(); } catch { return error('JSON invalido', 400); }
   const modulo = String(body.modulo || '');
+  if (Array.isArray(body.usuarioRolModulo)) {
+    for (const row of body.usuarioRolModulo) {
+      const denied = await assertNotMasterTarget(env, session, row.usuario_id);
+      if (denied) return error(denied, 403);
+      await env.DB.prepare('INSERT INTO usuario_rol_modulo (usuario_id,modulo,rol) VALUES (?,?,?) ON CONFLICT(usuario_id,modulo) DO UPDATE SET rol=excluded.rol').bind(Number(row.usuario_id), String(row.modulo), String(row.rol)).run();
+    }
+    return ok({ ok: true, saved: body.usuarioRolModulo.length });
+  }
   const allowedKeys = new Set(allAccessModuleKeys());
   try { const mf = await env.DB.prepare('SELECT modulo,key FROM modulos_funciones').all(); (mf?.results||[]).forEach(x=>allowedKeys.add(x.key)); } catch(e) {}
   if (!allowedKeys.has(modulo)) return error('Datos invalidos', 400);

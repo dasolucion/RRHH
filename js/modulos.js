@@ -118,6 +118,7 @@ async function cargarAccesosProducto() {
       _accesosData.rows = Array.isArray(d.rows) ? d.rows : [];
       _accesosData.modules = Array.isArray(d.modules) ? d.modules : [];
       _accesosData.moduleFunctions = d.moduleFunctions || d.MODULES || {};
+      if (Array.isArray(d.roles)) { appState.rolesCatalogo = d.roles; const sel=gId('panel-matriz-rol-prod'); if(sel){ const actual=sel.value; const extras=d.roles.filter(r=>!['master','administrador','consulta'].includes(String(r.nombre).toLowerCase())).map(r=>String(r.nombre)); extras.forEach(n=>{ if(!Array.from(sel.options).some(o=>o.value===n)){ const o=document.createElement('option'); o.value=n; o.textContent=n+' (propio)'; sel.appendChild(o); } }); sel.value=actual; } }
     }
   } catch (e) { console.warn('accesos:', e); }
 }

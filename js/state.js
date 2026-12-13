@@ -210,11 +210,13 @@ async function cargarRolesPermisos() {
  * El rol Master siempre tiene todo (bypass).
  */
 function permisoEfectivo(rol, modulo, perm) {
+    const urm = (appState.usuarioRolModulo || []).find(x => Number(x.usuario_id) === Number(appState.usuarioActual?.id || 0) && x.modulo === modulo && x.rol);
+    if (urm) rol = urm.rol;
     if (rol === 'master') return true;
     const row = appState.rolesPermisos.find(p => p.rol === rol && p.modulo === modulo);
     if (row) return row[`puede_${perm}`] === true;
     const def = PERMISOS_DEFAULT_POR_ROL[rol]?.[modulo];
-    return def ? def[perm] === true : false;
+    // rol propio sin filas = acceso cerrado (nunca hereda todo true)\n    if (rol && !['master','administrador','consulta'].includes(String(rol).toLowerCase())) return false;\n    return def ? def[perm] === true : false;
 }
 
 function tienePermiso(modulo, accion) {

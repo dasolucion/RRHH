@@ -97,7 +97,7 @@ function abrirCrearUsuario() {
     gId('usr-activo').checked = true;
     ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(id=>{ const cb=gId(id); if(cb) cb.checked=false; });
     gId('modal-usr-titulo').innerText = 'Nuevo Usuario';
-    openModal('modal-usuario');
+        openModal('modal-usuario');
 }
 
 async function editarUsuario(id) {
@@ -110,14 +110,19 @@ async function editarUsuario(id) {
     gId('usr-id').value = u.id;
     gId('usr-nombre').value = u.nombre;
     gId('usr-login').value = u.usuario;
-    gId('usr-clave').value = u.clave;
+    gId('usr-clave').value = u.clave || '';
     gId('usr-rol').value = u.rol;
     gId('usr-activo').checked = u.activo;
     const rolSel = gId('usr-rol');
     if (rolSel) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); if (rolSel.options[rolSel.selectedIndex]?.disabled) rolSel.value = 'consulta'; }
     ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(mid=>{ const cb=gId(mid); if(cb) cb.checked=false; });
     gId('modal-usr-titulo').innerText = `Editar Usuario: ${u.usuario}`;
+    if (typeof cargarCatalogoRoles === 'function') await cargarCatalogoRoles();
+    const _rolSel = gId('usr-rol');
+    if (_rolSel && !Array.from(_rolSel.options).some(o => o.value === u.rol)) { const opt=document.createElement('option'); opt.value=u.rol; opt.textContent=u.rol+' (rol personalizado)'; _rolSel.appendChild(opt); }
+    gId('usr-rol').value = u.rol;
     openModal('modal-usuario');
+    if (typeof renderRolesPorModulo === 'function') renderRolesPorModulo();
     if (typeof _cargarAccesosModulosUsuario === 'function') await _cargarAccesosModulosUsuario(u.id);
 }
 
@@ -175,6 +180,7 @@ async function guardarUsuario() {
     }
 
     lsSet('nomina_usuarios', JSON.stringify(appState.usuarios));
+      try { if (typeof guardarRolesPorModulo === 'function') await guardarRolesPorModulo(id); } catch(e) { console.warn('roles por modulo', e); }
     closeModal('modal-usuario');
     renderTablaUsuarios();
     if (typeof cargarAccesosProducto === 'function') { try { await cargarAccesosProducto(); } catch(e){} }
@@ -371,3 +377,99 @@ async function guardarMatrizPermisos() {
         showToast(`Matriz guardada LOCAL para "${rol}" (Supabase no respondió, revise conexión)`, 'error');
     }
 }
+
+// Exponer funciones usadas desde onclick en index.html (antes no eran globales: editarUsuario no hacia nada)
+window.abrirModalUsuario = abrirModalUsuario;
+window.editarUsuario = editarUsuario;
+window.guardarUsuario = guardarUsuario;
+window.eliminarUsuario = eliminarUsuario;
+window.toggleEstadoUsuario = toggleEstadoUsuario;
+
+
+/* ---- Roles propios y rol por modulo ---- */
+function _rolesCatalogo(){ return Array.isArray(appState.rolesCatalogo) ? appState.rolesCatalogo : []; }
+function _rellenarSelectRoles(sel, actual){
+  if(!sel) return;
+  const base = ['master','administrador','consulta'];
+  const extras = _rolesCatalogo().filter(r=>!base.includes(String(r.nombre||'').toLowerCase())).map(r=>String(r.nombre));
+  const vals = base.concat(extras);
+  if (actual && !vals.includes(actual)) vals.push(actual);
+  sel.innerHTML = vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  if (actual) sel.value = actual;
+}
+function _rolFijo(n){ return ['master','administrador','consulta'].includes(String(n||'').toLowerCase()); }
+async function crearRolPropio(){
+  const nombre = prompt('Nombre del nuevo rol (en blanco, sin permisos):');
+  if(!nombre) return;
+  const r = await fetch('/api/roles',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre})});
+  const d = await r.json().catch(()=>null);
+  if(!r.ok) return showToast((d&&d.error)||'No se pudo crear el rol','error');
+  await cargarCatalogoRoles();
+  _rellenarSelectRoles(gId('usr-rol'), gId('usr-rol')?.value);
+  showToast('Rol creado sin permisos. Configuralo en la matriz.');
+}
+async function editarRolPropio(){
+  const sel = gId('usr-rol'); const viejo = sel?.value;
+  if(!viejo || _rolFijo(viejo)) return showToast('Los roles fijos no se pueden renombrar','error');
+  const nombre = prompt('Nuevo nombre para el rol "'+viejo+'":', viejo);
+  if(!nombre || nombre===viejo) return;
+  const row = _rolesCatalogo().find(r=>String(r.nombre).toLowerCase()===String(viejo).toLowerCase());
+  if(!row) return showToast('Rol no encontrado','error');
+  const r = await fetch('/api/roles',{method:'PATCH',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,nombre})});
+  const d = await r.json().catch(()=>null);
+  if(!r.ok) return showToast((d&&d.error)||'No se pudo renombrar','error');
+  await cargarCatalogoRoles(); _rellenarSelectRoles(sel, nombre); showToast('Rol renombrado');
+}
+async function eliminarRolPropio(){
+  const sel = gId('usr-rol'); const nombre = sel?.value;
+  if(!nombre || _rolFijo(nombre)) return showToast('Los roles fijos no se pueden eliminar','error');
+  if(!confirm('Eliminar el rol "'+nombre+'"? Se bloqueará si tiene usuarios asignados.')) return;
+  const row = _rolesCatalogo().find(r=>String(r.nombre).toLowerCase()===String(nombre).toLowerCase());
+  if(!row) return showToast('Rol no encontrado','error');
+  const r = await fetch('/api/roles',{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id})});
+  const d = await r.json().catch(()=>null);
+  if(!r.ok) return showToast((d&&d.error)||'No se pudo eliminar','error');
+  await cargarCatalogoRoles(); _rellenarSelectRoles(sel,'consulta'); showToast('Rol eliminado');
+}
+async function cargarCatalogoRoles(){
+  try {
+    const r = await fetch('/api/roles',{credentials:'include'});
+    const d = await r.json().catch(()=>null);
+    if(r.ok && d && Array.isArray(d.roles)) appState.rolesCatalogo = d.roles;
+  } catch(e){}
+}
+function _modulosParaRol(){
+  return Array.isArray(PRODUCT_MODULES_UI) ? PRODUCT_MODULES_UI : (Array.isArray(PRODUCT_MODULES) ? PRODUCT_MODULES : [{key:'mod_produccion',name:'Producción'},{key:'mod_ventas',name:'Ventas'},{key:'mod_nomina',name:'Nómina'}]);
+}
+function renderRolesPorModulo(){
+  const cont = gId('usr-rol-modulos-body'); if(!cont) return;
+  const rolGlobal = gId('usr-rol')?.value || 'consulta';
+  const uid = Number(gId('usr-id')?.value || 0);
+  const asignados = Array.isArray(appState.usuarioRolModulo) ? appState.usuarioRolModulo : [];
+  const opts = ['(usar rol global)','master','administrador','consulta'].concat(_rolesCatalogo().filter(r=>!_rolFijo(r.nombre)).map(r=>String(r.nombre)));
+  cont.innerHTML = _modulosParaRol().map(m=>{
+    const actual = (asignados.find(x=>Number(x.usuario_id)===uid && x.modulo===m.key)||{}).rol || '';
+    return `<label class="flex items-center justify-between gap-3"><span class="text-slate-300">${esc(m.name)}</span><select data-urm-mod="${esc(m.key)}" class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-white">${opts.map(o=>`<option value="${esc(o)}" ${o===actual?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  }).join('');
+}
+async function _cargarAccesosModulosUsuario(id){
+  try {
+    const r = await fetch('/api/accesos',{credentials:'include'});
+    const d = await r.json().catch(()=>null);
+    if(r.ok && d){
+      if(Array.isArray(d.usuarioRolModulo)) appState.usuarioRolModulo = d.usuarioRolModulo;
+      if(Array.isArray(d.roles)) appState.rolesCatalogo = d.roles;
+      _rellenarSelectRoles(gId('usr-rol'), gId('usr-rol')?.value);
+      renderRolesPorModulo();
+    }
+  } catch(e){}
+}
+async function guardarRolesPorModulo(id){
+  const uid = Number(id || gId('usr-id')?.value || 0); if(!uid) return;
+  const selects = Array.from(document.querySelectorAll('#usr-rol-modulos-body select[data-urm-mod]'));
+  const rows = selects.map(s=>({usuario_id:uid, modulo:s.getAttribute('data-urm-mod'), rol:s.value})).filter(r=>r.rol && r.rol!=='(usar rol global)');
+  const r = await fetch('/api/accesos',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuarioRolModulo:rows})});
+  if(!r.ok){ const d=await r.json().catch(()=>null); showToast((d&&d.error)||'Error guardando roles por módulo','error'); }
+}
+window.crearRolPropio=crearRolPropio; window.editarRolPropio=editarRolPropio; window.eliminarRolPropio=eliminarRolPropio;
+window.cargarCatalogoRoles=cargarCatalogoRoles; window.renderRolesPorModulo=renderRolesPorModulo;
