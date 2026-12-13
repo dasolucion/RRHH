@@ -365,16 +365,16 @@ async function guardarMatrizPermisosPanel(){
 function abrirModalCrearUsuarioModulos(){
   const modal = gId('modal-usuario');
   if(typeof openModal==='function' && modal){
-    // Asegurar que el modal no quede oculto detr?s de screen-modulos/app-wrapper
     if (modal.parentElement !== document.body) document.body.appendChild(modal);
     modal.style.zIndex = '9999';
-    if (typeof _mostrarModalSobreModulos === 'function') { const m=gId('modal-usuario'); if(m && m.parentElement!==document.body) document.body.appendChild(m); }
     ['usr-id','usr-nombre','usr-login','usr-clave'].forEach(id=>{ const el=gId(id); if(el) el.value=''; });
     const rol=gId('usr-rol'); if(rol) { rol.value='consulta'; Array.from(rol.options).forEach(o=>{ o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value==='master'); }); }
     const act=gId('usr-activo'); if(act) act.checked=true;
-    ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(id=>{ const cb=gId(id); if(cb) cb.checked=false; });
     const t=gId('modal-usr-titulo'); if(t) t.innerHTML='<i class="fa-solid fa-user-shield text-indigo-400 mr-2"></i> Crear usuario';
+    if (typeof renderRolesPorModulo === 'function') renderRolesPorModulo();
+    ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(id=>{ const cb=gId(id); if(cb){ cb.checked=false; if(typeof _toggleRolModulo==='function') _toggleRolModulo(id.replace('usr-mod-','mod_')); } });
     openModal('modal-usuario');
+    if (typeof cargarCatalogoRoles === 'function') cargarCatalogoRoles().then(()=>{ if(typeof _cargarAccesosModulosUsuario==='function') _cargarAccesosModulosUsuario(0); else if(typeof renderRolesPorModulo==='function') renderRolesPorModulo(); });
     setTimeout(()=>{ const n=gId('usr-nombre'); if(n) n.focus(); },100);
     return;
   }

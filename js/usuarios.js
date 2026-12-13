@@ -460,15 +460,47 @@ async function editarRolPropio(){
 function _modulosParaRol(){
   return Array.isArray(PRODUCT_MODULES_UI) ? PRODUCT_MODULES_UI : (Array.isArray(PRODUCT_MODULES) ? PRODUCT_MODULES : [{key:'mod_produccion',name:'Producción'},{key:'mod_ventas',name:'Ventas'},{key:'mod_nomina',name:'Nómina'}]);
 }
+function _modIdParaKey(key){
+  const m = {mod_produccion:'usr-mod-produccion', mod_ventas:'usr-mod-ventas', mod_nomina:'usr-mod-nomina'};
+  return m[key] || ('usr-mod-' + String(key||'').replace(/^mod_/, ''));
+}
+function _toggleRolModulo(key){
+  const cb = gId(_modIdParaKey(key));
+  const sel = document.querySelector('#usr-rol-modulos-body select[data-urm-mod="'+CSS.escape(String(key))+'"]');
+  if(!sel) return;
+  const on = !!(cb && cb.checked);
+  sel.classList.toggle('hidden', !on);
+  sel.disabled = !on;
+  if(!on) sel.value = '(usar rol global)';
+}
 function renderRolesPorModulo(){
   const cont = gId('usr-rol-modulos-body'); if(!cont) return;
-  const rolGlobal = gId('usr-rol')?.value || 'consulta';
   const uid = Number(gId('usr-id')?.value || 0);
   const asignados = Array.isArray(appState.usuarioRolModulo) ? appState.usuarioRolModulo : [];
   const opts = ['(usar rol global)','master','administrador','consulta'].concat(_rolesCatalogo().filter(r=>!_rolFijo(r.nombre)).map(r=>String(r.nombre)));
+  // preservar estado actual (checkboxes/selects) antes de re-renderizar
+  const prev = {};
+  _modulosParaRol().forEach(m=>{
+    const cb = gId(_modIdParaKey(m.key));
+    const sel = document.querySelector('#usr-rol-modulos-body select[data-urm-mod="'+CSS.escape(String(m.key))+'"]');
+    prev[m.key] = { checked: cb ? !!cb.checked : null, rol: sel ? sel.value : null };
+  });
   cont.innerHTML = _modulosParaRol().map(m=>{
-    const actual = (asignados.find(x=>Number(x.usuario_id)===uid && x.modulo===m.key)||{}).rol || '';
-    return `<label class="flex items-center justify-between gap-3"><span class="text-slate-300">${esc(m.name)}</span><select data-urm-mod="${esc(m.key)}" class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-white">${opts.map(o=>`<option value="${esc(o)}" ${o===actual?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+    const idMod = _modIdParaKey(m.key);
+    const asignado = (asignados.find(x=>Number(x.usuario_id)===uid && x.modulo===m.key)||{}).rol || '';
+    const prevRol = prev[m.key] ? prev[m.key].rol : null;
+    const actual = (prevRol && prevRol !== '(usar rol global)') ? prevRol : (asignado || '(usar rol global)');
+    const prevChecked = prev[m.key] ? prev[m.key].checked : null;
+    const checked = prevChecked !== null ? prevChecked : (actual !== '(usar rol global)' ? true : !!(gId(idMod)?.checked));
+    const selHidden = checked ? '' : 'hidden';
+    const dis = checked ? '' : 'disabled';
+    return `<div class="flex items-center gap-2">
+      <label class="flex items-center gap-2 min-w-0 flex-1">
+        <input type="checkbox" id="${esc(idMod)}" class="w-4 h-4 rounded border-slate-700 shrink-0" ${checked?'checked':''} onchange="_toggleRolModulo('${esc(m.key)}')">
+        <span class="text-slate-300 truncate">${esc(m.name)}</span>
+      </label>
+      <select data-urm-mod="${esc(m.key)}" class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-[11px] text-white w-40 max-w-[45%] ${selHidden}" ${dis}>${opts.map(o=>`<option value="${esc(o)}" ${o===actual?'selected':''}>${esc(o)}</option>`).join('')}</select>
+    </div>`;
   }).join('');
 }
 async function _cargarAccesosModulosUsuario(id){
@@ -486,9 +518,15 @@ async function _cargarAccesosModulosUsuario(id){
 async function guardarRolesPorModulo(id){
   const uid = Number(id || gId('usr-id')?.value || 0); if(!uid) return;
   const selects = Array.from(document.querySelectorAll('#usr-rol-modulos-body select[data-urm-mod]'));
-  const rows = selects.map(s=>({usuario_id:uid, modulo:s.getAttribute('data-urm-mod'), rol:s.value})).filter(r=>r.rol && r.rol!=='(usar rol global)');
+  const rows = selects.map(s=>{
+    const mod = s.getAttribute('data-urm-mod');
+    const cb = gId(_modIdParaKey(mod));
+    const activo = cb ? !!cb.checked : true;
+    return {usuario_id:uid, modulo:mod, rol:(activo ? s.value : '(usar rol global)')};
+  }).filter(r=>r.rol && r.rol!=='(usar rol global)');
   const r = await fetch('/api/accesos',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuarioRolModulo:rows})});
-  if(!r.ok){ const d=await r.json().catch(()=>null); showToast((d&&d.error)||'Error guardando roles por módulo','error'); }
+  if(!r.ok){ const d=await r.json().catch(()=>null); showToast((d&&d.error)||'Error guardando roles por modulo','error'); }
 }
+window._toggleRolModulo = _toggleRolModulo;
 window.crearRolPropio=crearRolPropio; window.editarRolPropio=editarRolPropio; window.eliminarRolPropio=eliminarRolPropio;
 window.cargarCatalogoRoles=cargarCatalogoRoles; window.renderRolesPorModulo=renderRolesPorModulo;
