@@ -118,7 +118,7 @@ async function cargarAccesosProducto() {
       _accesosData.rows = Array.isArray(d.rows) ? d.rows : [];
       _accesosData.modules = Array.isArray(d.modules) ? d.modules : [];
       _accesosData.moduleFunctions = d.moduleFunctions || d.MODULES || {};
-      if (Array.isArray(d.roles)) { appState.rolesCatalogo = d.roles; const sel=gId('panel-matriz-rol-prod'); if(sel){ const actual=sel.value; const extras=d.roles.filter(r=>!['master','administrador','consulta'].includes(String(r.nombre).toLowerCase())).map(r=>String(r.nombre)); extras.forEach(n=>{ if(!Array.from(sel.options).some(o=>o.value===n)){ const o=document.createElement('option'); o.value=n; o.textContent=n+' (propio)'; sel.appendChild(o); } }); sel.value=actual; } }
+      if (Array.isArray(d.roles)) { appState.rolesCatalogo = d.roles; if(typeof _refrescarRolesEnUI==='function') _refrescarRolesEnUI(); else if(typeof renderRolesPropiosPanel==='function') renderRolesPropiosPanel(); }
     }
   } catch (e) { console.warn('accesos:', e); }
 }
@@ -368,7 +368,7 @@ function abrirModalCrearUsuarioModulos(){
     if (modal.parentElement !== document.body) document.body.appendChild(modal);
     modal.style.zIndex = '9999';
     ['usr-id','usr-nombre','usr-login','usr-clave'].forEach(id=>{ const el=gId(id); if(el) el.value=''; });
-    const rol=gId('usr-rol'); if(rol) { rol.value='consulta'; Array.from(rol.options).forEach(o=>{ o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value==='master'); }); }
+    const rol=gId('usr-rol'); if(rol){ rol.value='consulta'; if(rol.options) Array.from(rol.options).forEach(o=>{ o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value==='master'); }); }
     const act=gId('usr-activo'); if(act) act.checked=true;
     const t=gId('modal-usr-titulo'); if(t) t.innerHTML='<i class="fa-solid fa-user-shield text-indigo-400 mr-2"></i> Crear usuario';
     if (typeof renderRolesPorModulo === 'function') renderRolesPorModulo();

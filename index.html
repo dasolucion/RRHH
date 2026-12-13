@@ -146,7 +146,22 @@
               <h2 class="text-2xl font-bold" style="letter-spacing:-.03em;color:#17243B">Usuarios y <span style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#3E5C76">permisos</span></h2>
               <p class="text-[11px] mt-1" style="color:#6F6A63">Matriz por rol y módulo (misma matriz del sistema). Sin fila = default del rol; regla explícita manda.</p>
             </div>
-            <button onclick="abrirModalCrearUsuarioModulos()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2.5 rounded-full font-bold transition">+ Crear usuario</button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="abrirModalCrearUsuarioModulos()" class="bg-[#2F5D8A] hover:bg-[#264D73] text-white text-xs px-4 py-2.5 rounded-full font-bold transition">+ Crear usuario</button>
+              <button onclick="crearRolPropio()" class="bg-white hover:bg-slate-50 text-[#2F5D8A] text-xs px-4 py-2.5 rounded-full font-bold transition border" style="border-color:#D7DEE6">+ Crear rol</button>
+            </div>
+          </div>
+
+          <div id="accesos-roles-panel" class="mb-5 border border-slate-200 rounded-xl bg-white overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap" style="background:#F7F5F1">
+              <div>
+                <p class="text-sm font-bold" style="color:#17243B">Roles propios</p>
+                <p class="text-[11px]" style="color:#6F6A63">Crea roles en blanco y luego configura su matriz. Los fijos (master, administrador, consulta) no se editan aquí.</p>
+              </div>
+            </div>
+            <div class="p-3">
+              <div id="accesos-roles-lista" class="flex flex-wrap gap-2 text-xs"></div>
+            </div>
           </div>
 
           <div id="accesos-usuarios-panel" class="mb-5 border border-slate-200 rounded-xl bg-white overflow-hidden">
@@ -2259,20 +2274,7 @@
                     <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Nombre Completo</label><input type="text" id="usr-nombre" placeholder="Ej: María Hernández" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-indigo-500"></div>
                     <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Nombre de Usuario (Login)</label><input type="text" id="usr-login" placeholder="Ej: maria.rrhh" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-indigo-500"></div>
                     <div><label class="text-[11px] text-slate-300 font-semibold block mb-1">Contraseña</label><input type="password" id="usr-clave" placeholder="Ingresa contraseña" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-indigo-500"></div>
-                    <div>
-                        <label class="text-[11px] text-slate-300 font-semibold block mb-1">Nivel / Rol de Acceso</label>
-                        <select id="usr-rol" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-indigo-500">
-                            <option value="master">Master (Control Total + Licencias de Software)</option>
-                            <option value="administrador">Administrador (Gestión Completa de la Empresa)</option>
-                            <option value="consulta">Consulta (Solo Reportes e Históricos)</option>
-                            <option value="__roles_dinamicos__" hidden>Cargando roles...</option>
-                        </select>
-                        <div class="mt-2 flex flex-wrap gap-1.5" id="usr-roles-admin-wrap">
-                            <button type="button" onclick="crearRolPropio()" class="px-2 py-1 rounded border border-indigo-700/60 text-[11px] text-indigo-300">Nuevo rol</button>
-                            <button type="button" onclick="editarRolPropio()" class="px-2 py-1 rounded border border-amber-700/60 text-[11px] text-amber-300">Renombrar rol</button>
-                            <button type="button" onclick="eliminarRolPropio()" class="px-2 py-1 rounded border border-rose-700/60 text-[11px] text-rose-300">Eliminar rol</button>
-                        </div>
-                    </div>
+                    <input type="hidden" id="usr-rol" value="consulta">
                     <div id="usr-modulos-acceso-wrap" class="border border-slate-800 rounded-lg p-2.5 bg-slate-950/40">
                       <label class="text-[11px] text-slate-300 font-semibold block mb-1.5">Módulos y rol por módulo</label>
                       <p class="text-[10px] text-slate-500 mb-2">Marca el módulo y elige el rol a la derecha (opcional). Si no eliges, usa el rol global.</p>
