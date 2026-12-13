@@ -1,4 +1,4 @@
-﻿/* js/modulos.js - selector de módulos y gestión de accesos (master) */
+/* js/modulos.js - selector de módulos y gestión de accesos (master) */
 // Recursos visuales reales (PNG extraídos de JPG). Ventas/Producción quedan preparados para cuando se activen.
 const BOCA_ASSETS = {
   flor: 'assets/marca/flor-cafeto-blanco.png',
@@ -117,7 +117,7 @@ async function cargarAccesosProducto() {
       _accesosData.users = Array.isArray(d.users) ? d.users : [];
       _accesosData.rows = Array.isArray(d.rows) ? d.rows : [];
       _accesosData.modules = Array.isArray(d.modules) ? d.modules : [];
-      _accesosData.moduleFunctions = d.moduleFunctions || {};
+      _accesosData.moduleFunctions = d.moduleFunctions || d.MODULES || {};
     }
   } catch (e) { console.warn('accesos:', e); }
 }
@@ -142,7 +142,7 @@ function _renderAccesosUsersTable(modKey, tbodyId) {
     if (!showInactivos && !activo) return false;
     return true;
   });
-  const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
+  const perms = PERMISOS_COLUMNAS.map(p=>p.key);
   tbody.innerHTML = users.map(u => {
     const checks = perms.map(p => {
       const checked = _accVal(u.id, modKey, p);
@@ -167,7 +167,7 @@ function _renderAccesosFunciones(modKey) {
   const funcs = (_accesosData.moduleFunctions && _accesosData.moduleFunctions[modKey]) || [];
   if (!funcs.length) { wrap.classList.add('hidden'); cont.innerHTML=''; return; }
   wrap.classList.remove('hidden');
-  const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
+  const perms = PERMISOS_COLUMNAS.map(p=>p.key);
   const showInactivos = !!(gId('accesos-ver-inactivos') && gId('accesos-ver-inactivos').checked);
   const actorRol = (appState.usuarioActual && appState.usuarioActual.rol) || '';
   cont.innerHTML = funcs.map(fn => {
@@ -214,7 +214,7 @@ async function guardarAccesosModuloProducto() {
   const keys = [_accesosModulo];
   const funcs = (_accesosData.moduleFunctions && _accesosData.moduleFunctions[_accesosModulo]) || [];
   funcs.forEach(f=>keys.push(f.key));
-  const perms = ['ver','crear','editar','borrar','imprimir','firmar'];
+  const perms = PERMISOS_COLUMNAS.map(p=>p.key);
   let saved = 0;
   for (const modKey of keys) {
     const users = (_accesosData.users||[]).filter(u=>String(u.rol||'').toLowerCase()!=='master');
@@ -510,8 +510,8 @@ function renderMatrizRolesProducto(rol){
   tbody.innerHTML = funcs.map(fn => {
     const dbRow = (appState.rolesPermisos||[]).find(p => p.rol === r && p.modulo === fn.key);
     const def = (r === 'administrador') ? {ver:true,crear:true,editar:true,borrar:true,imprimir:true,firmar:true}
-      : (r === 'consulta') ? {ver:true,crear:false,editar:false,borrar:false,imprimir:true,firmar:false}
-      : {ver:true,crear:true,editar:true,borrar:true,imprimir:true,firmar:true};
+      : (r === 'consulta') ? {ver:true,crear:false,editar:false,borrar:false,imprimir:true,firmar:false,sensorial:false,documento:true}
+      : {ver:true,crear:true,editar:true,borrar:true,imprimir:true,firmar:true,sensorial:true,documento:true};
     const getVal = (perm) => dbRow ? (dbRow['puede_'+perm] === true || dbRow['puede_'+perm] === 1 || dbRow['puede_'+perm] === '1') : def[perm] === true;
     const checks = PERMISOS_COLUMNAS.map(p => {
       const checked = isMaster ? true : getVal(p.key);

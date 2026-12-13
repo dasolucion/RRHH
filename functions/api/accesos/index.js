@@ -1,4 +1,4 @@
-﻿import { error, ok } from '../../_lib/response.js';
+import { error, ok } from '../../_lib/response.js';
 import { PRODUCT_MODULES, MODULE_FUNCTIONS, allAccessModuleKeys } from '../../_lib/access.js';
 
 function canManageAccess(session) { return session && (session.rol === 'master' || session.rol === 'administrador'); }
@@ -17,10 +17,10 @@ export async function onRequestGet(context) {
   const users = (usersR?.results || []).map(u => ({ ...u, clave: undefined }));
   let rows = [];
   try {
-    const r = await env.DB.prepare("SELECT id, usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%'").all();
+    const r = await env.DB.prepare("SELECT id, usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, puede_sensorial, puede_documento FROM roles_permisos WHERE modulo LIKE 'mod_%' OR modulo LIKE 'prod_fn_%' OR modulo LIKE 'ventas_fn_%'").all();
     rows = r?.results || [];
   } catch (e) { rows = []; }
-  return ok({ users, modules: PRODUCT_MODULES, rows, moduleFunctions: MODULE_FUNCTIONS });
+  return ok({ users, MODULES: PRODUCT_MODULES, rows, moduleFunctions: MODULE_FUNCTIONS });
 }
 
 async function upsertPermiso(env, usuarioId, modulo, fields) {
@@ -33,14 +33,16 @@ async function upsertPermiso(env, usuarioId, modulo, fields) {
   const puede_borrar = fields.puede_borrar ? 1 : 0;
   const puede_imprimir = fields.puede_imprimir ? 1 : 0;
   const puede_firmar = fields.puede_firmar ? 1 : 0;
+  const puede_sensorial = fields.puede_sensorial ? 1 : 0;
+  const puede_documento = fields.puede_documento ? 1 : 0;
   const existing = await env.DB.prepare("SELECT id FROM roles_permisos WHERE usuario_id = ? AND modulo = ? LIMIT 1").bind(usuarioId, modulo).first();
   if (existing?.id) {
-    await env.DB.prepare("UPDATE roles_permisos SET rol=?, puede_ver=?, puede_crear=?, puede_editar=?, puede_borrar=?, puede_imprimir=?, puede_firmar=? WHERE id=?")
-      .bind(rol, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, existing.id).run();
+    await env.DB.prepare("UPDATE roles_permisos SET rol=?, puede_ver=?, puede_crear=?, puede_editar=?, puede_borrar=?, puede_imprimir=?, puede_firmar=?, puede_sensorial=?, puede_documento=? WHERE id=?")
+      .bind(rol, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, puede_sensorial, puede_documento, existing.id).run();
   } else {
     const id = `usr-${usuarioId}-${modulo}`;
-    await env.DB.prepare("INSERT INTO roles_permisos (id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, usuario_id) VALUES (?,?,?,?,?,?,?,?,?,?)")
-      .bind(id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, usuarioId).run();
+    await env.DB.prepare("INSERT INTO roles_permisos (id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, puede_sensorial, puede_documento, usuario_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar, puede_sensorial, puede_documento, usuarioId).run();
   }
   return { ok: true, usuario_id: usuarioId, modulo, rol };
 }
@@ -52,6 +54,7 @@ export async function onRequestPost(context) {
   let body; try { body = await request.json(); } catch { return error('JSON invalido', 400); }
   const modulo = String(body.modulo || '');
   const allowedKeys = new Set(allAccessModuleKeys());
+  try { const mf = await env.DB.prepare('SELECT modulo,key FROM modulos_funciones').all(); (mf?.results||[]).forEach(x=>allowedKeys.add(x.key)); } catch(e) {}
   if (!allowedKeys.has(modulo)) return error('Datos invalidos', 400);
 
   // Bulk por modulo: { modulo, rows: [{usuario_id, puede_ver..puede_firmar}] }

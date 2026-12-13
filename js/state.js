@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    js/state.js
    Estado global (appState), carga de caché, parámetros corporativos
    y sistema de Feature Flags (licencias por empresa).
@@ -70,7 +70,9 @@ const PERMISOS_COLUMNAS = [
     { key: 'editar',   label: 'Editar',   icon: 'fa-pen' },
     { key: 'borrar',   label: 'Borrar',   icon: 'fa-trash' },
     { key: 'imprimir', label: 'Imprimir', icon: 'fa-print' },
-    { key: 'firmar',   label: 'Firmar',   icon: 'fa-signature' }
+    { key: 'firmar',   label: 'Firmar',   icon: 'fa-signature' },
+    { key: 'sensorial', label: 'Sensorial', icon: 'fa-mug-hot' },
+    { key: 'documento', label: 'Documento', icon: 'fa-file-invoice' }
 ];
 
 // Permisos por defecto por rol (se usan si no hay fila en la base de datos)

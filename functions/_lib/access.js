@@ -7,8 +7,8 @@ export const PRODUCT_MODULES = [
 // Funciones/secciones por m?dulo de producto (extensible: agregar aqu?).
 export const MODULE_FUNCTIONS = {
   mod_produccion: [
-    { key: 'prod_fn_recepcion', name: 'Recepci?n de caf?' },
-    { key: 'prod_fn_seleccion', name: 'Selecci?n de caf? verde' },
+    { key: 'prod_fn_recepcion', name: 'Recepcion de cafe' },
+    { key: 'prod_fn_seleccion', name: 'Seleccion verde (malla)' },
   ],
   mod_ventas: [
     { key: 'ventas_fn_clientes', name: 'Clientes' },

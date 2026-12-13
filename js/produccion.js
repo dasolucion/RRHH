@@ -5,20 +5,47 @@ window.appState = window.appState || {};
 appState.prodRecepciones = appState.prodRecepciones || [];
 appState.prodSelecciones = appState.prodSelecciones || [];
 
-function _prodPuede(accion) {
-  const mods = (appState.usuarioActual && appState.usuarioActual.modulos) || appState.modulos || {};
-  const m = mods.mod_produccion;
+function _prodFnRow(modulo) {
+  const uid = Number((appState.usuarioActual && appState.usuarioActual.id) || 0);
   const rol = String((appState.usuarioActual && appState.usuarioActual.rol) || '').toLowerCase();
-  if (!m) {
-    if (rol === 'master' || rol === 'administrador') return accion === 'ver' || accion === 'crear' || accion === 'editar' || accion === 'borrar';
+  const rows = Array.isArray(appState.rolesPermisos) ? appState.rolesPermisos : [];
+  return rows.find(r => r.modulo === modulo && Number(r.usuario_id || 0) === uid && uid > 0)
+      || rows.find(r => r.modulo === modulo && !r.usuario_id && String(r.rol||'').toLowerCase() === rol)
+      || null;
+}
+function _prodFnVal(modulo, key) {
+  const rol = String((appState.usuarioActual && appState.usuarioActual.rol) || '').toLowerCase();
+  if (rol === 'master') return true;
+  const row = _prodFnRow(modulo);
+  if (!row) {
+    // sin fila: heredar permisos del modulo Produccion (compatibilidad)
+    const mods = (appState.usuarioActual && appState.usuarioActual.modulos) || appState.modulos || {};
+    const m = mods.mod_produccion || {};
+    if (key === 'ver') return !!m.ver;
+    if (key === 'crear' || key === 'editar') return !!m.escribir;
+    if (key === 'borrar') return rol === 'administrador' ? true : !!m.borrar;
+    if (key === 'sensorial') return !!m.escribir;
+    if (key === 'documento') return !!m.ver;
     return false;
   }
-  if (accion === 'ver') return !!m.ver;
-  if (accion === 'crear' || accion === 'editar') return !!m.escribir;
-  if (accion === 'borrar') {
-    if (rol === 'master') return true; // master siempre puede borrar
-    return !!m.borrar;
-  }
+  const v = row['puede_' + key];
+  return v === true || v === 1 || v === '1' || v === 'true';
+}
+function _prodPuede(accion) {
+  const rol = String((appState.usuarioActual && appState.usuarioActual.rol) || '').toLowerCase();
+  if (rol === 'master') return true;
+  const ver = _prodFnVal('prod_fn_recepcion', 'ver');
+  const crear = _prodFnVal('prod_fn_recepcion', 'crear');
+  const editar = _prodFnVal('prod_fn_recepcion', 'editar');
+  const borrar = _prodFnVal('prod_fn_recepcion', 'borrar');
+  const sensorial = _prodFnVal('prod_fn_recepcion', 'sensorial');
+  const documento = _prodFnVal('prod_fn_recepcion', 'documento');
+  if (accion === 'ver') return ver || crear || editar || borrar || sensorial || documento;
+  if (accion === 'crear') return crear || editar || borrar;
+  if (accion === 'editar') return editar || borrar;
+  if (accion === 'borrar') return borrar;
+  if (accion === 'sensorial') return sensorial;
+  if (accion === 'documento') return documento;
   return false;
 }
 
@@ -334,10 +361,11 @@ function renderProdRecepciones() {
       : (est === 'No aprobado' ? 'bg-rose-900/40 text-rose-300'
       : (est === 'Anulado' ? 'bg-slate-800 text-slate-400' : 'bg-amber-900/40 text-amber-300'));
     const puedeBorrar = _prodPuede('borrar');
-    const acciones = `<button onclick="abrirOrdenCompraRecepcion('${r.id}')" class="text-emerald-400 hover:text-emerald-300 mr-2" title="Orden de compra"><i class="fa-solid fa-file-invoice"></i></button>`
-      + (puedeEditar ? `<button onclick="editarProdRecepcion('${r.id}')" class="text-sky-400 hover:text-sky-300 mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>` : '')
-      + (puedeEditar ? `<button onclick="abrirEvaluacionSensorial('${r.id}')" class="text-amber-400 hover:text-amber-300 mr-2" title="Evaluación sensorial"><i class="fa-solid fa-mug-hot"></i></button>` : '')
-      + (puedeBorrar ? `<button onclick="eliminarProdRecepcion('${r.id}')" class="text-rose-400 hover:text-rose-300" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : '');
+    const btnCls = 'inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-md border text-[11px] font-semibold leading-none transition whitespace-nowrap';
+    const acciones = (_prodPuede('documento') ? `<button onclick="abrirOrdenCompraRecepcion('${r.id}')" class="${btnCls} border-emerald-700/60 bg-emerald-900/25 text-emerald-300 hover:bg-emerald-800/40 mr-1.5 mb-1" title="Ver orden de compra"><i class="fa-solid fa-file-invoice mr-1"></i>Doc</button>` : '')
+      + (puedeEditar ? `<button onclick="editarProdRecepcion('${r.id}')" class="${btnCls} border-sky-700/60 bg-sky-900/25 text-sky-300 hover:bg-sky-800/40 mr-1.5 mb-1" title="Editar"><i class="fa-solid fa-pen mr-1"></i>Editar</button>` : '')
+      + (_prodPuede('sensorial') ? `<button onclick="abrirEvaluacionSensorial('${r.id}')" class="${btnCls} border-amber-700/60 bg-amber-900/25 text-amber-300 hover:bg-amber-800/40 mr-1.5 mb-1" title="Evaluación sensorial"><i class="fa-solid fa-mug-hot mr-1"></i>Sensorial</button>` : '')
+      + (puedeBorrar ? `<button onclick="eliminarProdRecepcion('${r.id}')" class="${btnCls} border-rose-700/60 bg-rose-900/25 text-rose-300 hover:bg-rose-800/40 mb-1" title="Eliminar"><i class="fa-solid fa-trash mr-1"></i>Borrar</button>` : '');
     return `<tr class="hover:bg-slate-800/40">
       <td class="p-3 font-mono text-sky-300">${esc(r.numero ?? '')}</td>
       <td class="p-3 text-slate-300">${esc(r.fecha||'')}</td>
