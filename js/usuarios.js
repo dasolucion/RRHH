@@ -388,7 +388,6 @@ function _mostrarModalSobreModulos(id){
   if (typeof openModal === 'function') openModal(id);
 }
 window._mostrarModalSobreModulos = _mostrarModalSobreModulos;
-window.abrirModalUsuario = abrirModalUsuario;
 window.editarUsuario = editarUsuario;
 window.guardarUsuario = guardarUsuario;
 window.eliminarUsuario = eliminarUsuario;
