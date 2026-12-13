@@ -93,7 +93,7 @@ function abrirCrearUsuario() {
     gId('usr-rol').value = 'consulta';
     // Admin no puede crear master
     const rolSel = gId('usr-rol');
-    if (rolSel) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); }
+    if (rolSel && rolSel.options) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); }
     gId('usr-activo').checked = true;
     ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(id=>{ const cb=gId(id); if(cb) cb.checked=false; });
     gId('modal-usr-titulo').innerText = 'Nuevo Usuario';
@@ -114,7 +114,7 @@ async function editarUsuario(id) {
     gId('usr-rol').value = u.rol;
     gId('usr-activo').checked = u.activo;
     const rolSel = gId('usr-rol');
-    if (rolSel) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); if (rolSel.options[rolSel.selectedIndex]?.disabled) rolSel.value = 'consulta'; }
+    if (rolSel && rolSel.options) { Array.from(rolSel.options).forEach(o => { o.disabled = (appState.usuarioActual?.rol !== 'master' && o.value === 'master'); }); if (rolSel.options[rolSel.selectedIndex]?.disabled) rolSel.value = 'consulta'; }
     ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(mid=>{ const cb=gId(mid); if(cb) cb.checked=false; });
     gId('modal-usr-titulo').innerText = `Editar Usuario: ${u.usuario}`;
     if (typeof cargarCatalogoRoles === 'function') await cargarCatalogoRoles();
