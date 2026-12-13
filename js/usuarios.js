@@ -97,7 +97,7 @@ function abrirCrearUsuario() {
     gId('usr-activo').checked = true;
     ['usr-mod-produccion','usr-mod-ventas','usr-mod-nomina'].forEach(id=>{ const cb=gId(id); if(cb) cb.checked=false; });
     gId('modal-usr-titulo').innerText = 'Nuevo Usuario';
-        openModal('modal-usuario');
+        _mostrarModalSobreModulos('modal-usuario');
 }
 
 async function editarUsuario(id) {
@@ -121,7 +121,7 @@ async function editarUsuario(id) {
     const _rolSel = gId('usr-rol');
     if (_rolSel && !Array.from(_rolSel.options).some(o => o.value === u.rol)) { const opt=document.createElement('option'); opt.value=u.rol; opt.textContent=u.rol+' (rol personalizado)'; _rolSel.appendChild(opt); }
     gId('usr-rol').value = u.rol;
-    openModal('modal-usuario');
+    _mostrarModalSobreModulos('modal-usuario');
     if (typeof renderRolesPorModulo === 'function') renderRolesPorModulo();
     if (typeof _cargarAccesosModulosUsuario === 'function') await _cargarAccesosModulosUsuario(u.id);
 }
@@ -378,7 +378,16 @@ async function guardarMatrizPermisos() {
     }
 }
 
-// Exponer funciones usadas desde onclick en index.html (antes no eran globales: editarUsuario no hacia nada)
+// Los modales abiertos desde la pantalla de modulos deben vivir en body y por encima del wrapper
+function _mostrarModalSobreModulos(id){
+  const m = gId(id);
+  if (m) {
+    if (m.parentElement !== document.body) document.body.appendChild(m);
+    m.style.zIndex = '9999';
+  }
+  if (typeof openModal === 'function') openModal(id);
+}
+window._mostrarModalSobreModulos = _mostrarModalSobreModulos;
 window.abrirModalUsuario = abrirModalUsuario;
 window.editarUsuario = editarUsuario;
 window.guardarUsuario = guardarUsuario;
@@ -386,6 +395,16 @@ window.eliminarUsuario = eliminarUsuario;
 window.toggleEstadoUsuario = toggleEstadoUsuario;
 
 
+/* ---- Modal de confirmacion/input para roles (encima de pantalla de modulos) ---- */
+function _modalRolPregunta(titulo, texto, valor, onAceptar, soloConfirmar){
+  _mostrarModalSobreModulos('modal-rol-confirm');
+  const t=gId('modal-rol-confirm-titulo'); if(t) t.textContent=titulo;
+  const p=gId('modal-rol-confirm-texto'); if(p) p.textContent=texto;
+  const inp=gId('modal-rol-confirm-valor'); if(inp){ inp.value=valor||''; inp.classList.toggle('hidden', !!soloConfirmar); }
+  const btn=gId('modal-rol-confirm-ok');
+  if(btn) btn.onclick=async ()=>{ const v=inp?inp.value.trim():''; closeModal('modal-rol-confirm'); await onAceptar(v); };
+}
+window._modalRolPregunta = _modalRolPregunta;
 /* ---- Roles propios y rol por modulo ---- */
 function _rolesCatalogo(){ return Array.isArray(appState.rolesCatalogo) ? appState.rolesCatalogo : []; }
 function _rellenarSelectRoles(sel, actual){
@@ -399,39 +418,39 @@ function _rellenarSelectRoles(sel, actual){
 }
 function _rolFijo(n){ return ['master','administrador','consulta'].includes(String(n||'').toLowerCase()); }
 async function crearRolPropio(){
-  const nombre = prompt('Nombre del nuevo rol (en blanco, sin permisos):');
-  if(!nombre) return;
+  _modalRolPregunta('Nuevo rol', 'Nombre del nuevo rol (nace sin permisos):', '', async(nombre)=>{ if(!nombre) return;
   const r = await fetch('/api/roles',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre})});
   const d = await r.json().catch(()=>null);
   if(!r.ok) return showToast((d&&d.error)||'No se pudo crear el rol','error');
   await cargarCatalogoRoles();
   _rellenarSelectRoles(gId('usr-rol'), gId('usr-rol')?.value);
-  showToast('Rol creado sin permisos. Configuralo en la matriz.');
+    showToast('Rol creado sin permisos. Configuralo en la matriz.');
+  });
 }
 async function editarRolPropio(){
   const sel = gId('usr-rol'); const viejo = sel?.value;
   if(!viejo || _rolFijo(viejo)) return showToast('Los roles fijos no se pueden renombrar','error');
-  const nombre = prompt('Nuevo nombre para el rol "'+viejo+'":', viejo);
-  if(!nombre || nombre===viejo) return;
-  const row = _rolesCatalogo().find(r=>String(r.nombre).toLowerCase()===String(viejo).toLowerCase());
-  if(!row) return showToast('Rol no encontrado','error');
-  const r = await fetch('/api/roles',{method:'PATCH',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,nombre})});
-  const d = await r.json().catch(()=>null);
-  if(!r.ok) return showToast((d&&d.error)||'No se pudo renombrar','error');
-  await cargarCatalogoRoles(); _rellenarSelectRoles(sel, nombre); showToast('Rol renombrado');
-}
-async function eliminarRolPropio(){
+  _modalRolPregunta('Renombrar rol', 'Nuevo nombre para el rol "'+viejo+'":', viejo, async(nombre)=>{
+    if(!nombre || nombre===viejo) return;
+    const row = _rolesCatalogo().find(r=>String(r.nombre).toLowerCase()===String(viejo).toLowerCase());
+    if(!row) return showToast('Rol no encontrado','error');
+    const r = await fetch('/api/roles',{method:'PATCH',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,nombre})});
+    const d = await r.json().catch(()=>null);
+    if(!r.ok) return showToast((d&&d.error)||'No se pudo renombrar','error');
+    await cargarCatalogoRoles(); _rellenarSelectRoles(sel, nombre); showToast('Rol renombrado');
+  });
+}async function eliminarRolPropio(){
   const sel = gId('usr-rol'); const nombre = sel?.value;
   if(!nombre || _rolFijo(nombre)) return showToast('Los roles fijos no se pueden eliminar','error');
-  if(!confirm('Eliminar el rol "'+nombre+'"? Se bloqueará si tiene usuarios asignados.')) return;
-  const row = _rolesCatalogo().find(r=>String(r.nombre).toLowerCase()===String(nombre).toLowerCase());
-  if(!row) return showToast('Rol no encontrado','error');
-  const r = await fetch('/api/roles',{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id})});
-  const d = await r.json().catch(()=>null);
-  if(!r.ok) return showToast((d&&d.error)||'No se pudo eliminar','error');
-  await cargarCatalogoRoles(); _rellenarSelectRoles(sel,'consulta'); showToast('Rol eliminado');
-}
-async function cargarCatalogoRoles(){
+  _modalRolPregunta('Eliminar rol', 'Eliminar el rol "'+nombre+'"? Se bloqueará si tiene usuarios asignados.', '', async()=>{
+    const row = _rolesCatalogo().find(r=>String(r.nombre).toLowerCase()===String(nombre).toLowerCase());
+    if(!row) return showToast('Rol no encontrado','error');
+    const r = await fetch('/api/roles',{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id})});
+    const d = await r.json().catch(()=>null);
+    if(!r.ok) return showToast((d&&d.error)||'No se pudo eliminar','error');
+    await cargarCatalogoRoles(); _rellenarSelectRoles(sel,'consulta'); showToast('Rol eliminado');
+  }, true);
+}async function cargarCatalogoRoles(){
   try {
     const r = await fetch('/api/roles',{credentials:'include'});
     const d = await r.json().catch(()=>null);
