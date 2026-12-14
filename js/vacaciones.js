@@ -498,19 +498,17 @@ function verReciboVacacionHistorico(id) {
 
 function generarHTMLReciboVacacionImpresion(v) {
     const emp = v.empleado || {};
-    let nombreCargo = typeof emp.cargo === 'string' ? emp.cargo : (emp.cargos?.nombre || '-');
-    let nombreDepto = typeof emp.departamento === 'string' ? emp.departamento : (emp.departamentos?.nombre || '-');
-
     const [iy, im, id] = (emp.fecha_ingreso || '').split('-');
     const fechaIngresoFmt = (iy && im && id) ? `${id}/${im}/${iy}` : (emp.fecha_ingreso || '-');
 
     const fechaInicioFmt = formatearFechaVacacion(v.fechaInicio);
     const fechaReincFmt = formatearFechaVacacion(v.fechaReincorporacion);
-    // Si el registro antiguo guardó cargo/departamento como "-", los recuperamos
-    // del catálogo de empleados para que el recibo siempre los muestre.
+    // Preferir catálogo (fuente de verdad) para evitar texto dañado en snapshots viejos.
     const empCat = (appState.empleados || []).find(x => String(x.id) === String(emp.id));
-    if ((!nombreCargo || nombreCargo === '-') && empCat) nombreCargo = empCat.cargos?.nombre || empCat.cargo || '-';
-    if ((!nombreDepto || nombreDepto === '-') && empCat) nombreDepto = empCat.departamentos?.nombre || empCat.departamento || '-';
+    let nombreCargo = empCat?.cargos?.nombre || (typeof emp.cargo === 'string' ? emp.cargo : (emp.cargos?.nombre || empCat?.cargo || '-'));
+    let nombreDepto = empCat?.departamentos?.nombre || (typeof emp.departamento === 'string' ? emp.departamento : (emp.departamentos?.nombre || empCat?.departamento || '-'));
+    if (!nombreCargo) nombreCargo = '-';
+    if (!nombreDepto) nombreDepto = '-';
 
     return `<div class="recibo-vacaciones-print bg-white text-black p-4 font-sans max-w-4xl mx-auto border-2 border-black my-2 text-[10px]">
         <div class="flex justify-between items-start mb-2 pb-1 border-b-2 border-black"><div><h2 class="text-xl font-black tracking-widest text-black uppercase">${appState.parametros.nombre_empresa.split('/')[0].trim()}</h2></div><div class="text-right"><h3 class="text-xs font-extrabold text-black uppercase">${appState.parametros.nombre_empresa}</h3><p class="text-[9px] text-slate-800 font-semibold">${appState.parametros.rif_empresa}</p></div></div>
