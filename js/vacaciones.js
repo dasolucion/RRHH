@@ -59,6 +59,40 @@ function calcularBonoVacacionalLOTTT(fechaIngresoStr, fechaRefStr) {
     };
 }
 
+/* Bono proporcional a los días hábiles EFECTIVAMENTE otorgados en la operación.
+   El "+1" por año de servicio subsiguiente se paga UNA SOLA VEZ por período:
+   la colectiva va sin él (sinAdicional=true) y se deja para la vacación
+   individual del resto de días del período. */
+function diasBonoPorOtorgamiento(bao, diasOtorgados, otorgadosPrevios, sinAdicional, adicionalYaPagado) {
+    const dias = Math.max(0, Number(diasOtorgados) || 0);
+    const previos = Math.max(0, Number(otorgadosPrevios) || 0);
+    // El día adicional solo nace en el 2º año de servicio en adelante y se paga
+    // UNA VEZ por período. La colectiva lo deja pendiente; la individual lo cobra
+    // si aún no fue pagado en otro otorgamiento del mismo período.
+    const adicional = (!sinAdicional && bao && bao.diasAdicionalesPorAnio > 0 && !adicionalYaPagado) ? 1 : 0;
+    return {
+        diasBono: Number((dias + adicional).toFixed(4)),
+        diasOtorgados: dias,
+        diaAdicionalAplicado: adicional,
+        otorgadosPrevios: previos,
+        sinAdicional: !!sinAdicional,
+        detalle: `${dias} días otorgados${adicional ? ' + 1 día adicional por año de servicio' : ''}${sinAdicional ? ' (colectiva: sin día adicional)' : ''}`
+    };
+}
+
+/* ¿Ya se pagó el día adicional en este período? Se revisan los registros
+   guardados del mismo empleado/período. Las colectivas nunca lo pagan. */
+function bonoAdicionalYaPagado(empleadoId, periodo, registroActualId) {
+    return (appState.vacaciones || []).some(v => {
+        if (String(v.empleado_id) !== String(empleadoId)) return false;
+        const d = v.detalle_calculo;
+        const per = (v.periodo || d?.periodo || '').trim();
+        if (per !== String(periodo || '').trim()) return false;
+        if (registroActualId != null && String(v.id) === String(registroActualId)) return false;
+        return d && d.bonoProporcional && d.bonoProporcional.diaAdicionalAplicado === 1;
+    });
+}
+
 /* Fecha visual DD/MM/AAAA, igual para inicio y reincorporación. */
 function formatearFechaVacacion(valor) {
     if (!valor) return '-';
@@ -96,7 +130,9 @@ function calcularVacaciones() {
     // un año de servicio, se prorratea el mínimo legal.
     const bao = calcularBonoVacacionalLOTTT(e.fecha_ingreso, ini);
     const dBonoL = bao.diasLegales;
-    const diasBonoAPagar = Math.max(0, dBonoL - otor);
+    const adicionalYaPagado = bonoAdicionalYaPagado(id, per);
+    const propBono = diasBonoPorOtorgamiento(bao, pend, otor, false, adicionalYaPagado);
+    const diasBonoAPagar = propBono.diasBono;
 
     let curr = new Date(ini + 'T00:00:00');
     let hab = 0, fs = 0;
@@ -129,9 +165,10 @@ function calcularVacaciones() {
 
     appState.calculoVacacionesActual = {
         empleado: e, periodo: per, fechaInicio: formatearFechaVacacion(ini), fechaReincorporacion: fReinc,
-        diasOtorgadosPrevios: otor, diasAOtorgar: otor, diasHabilesLegales: dHabL, diasHabilesDisfrute: pend,
+        diasOtorgadosPrevios: otor, diasAOtorgar: pend, diasHabilesLegales: dHabL, diasHabilesDisfrute: pend,
         finesDeSemanaYFeriados: fs, totalDiasContinuos: tCont, diasBonoLegales: dBonoL,
         bonoVacacionalLOTTT: bao,
+        bonoProporcional: propBono,
         diasBonoAPagar: diasBonoAPagar, aniosAntiguedad: a, salarioDiarioBase: sD,
         bonoAlimDiario: bD, subsidioDiario: subD, montoDisfruteBrutoUSD: mDLey,
         montoDescansosUSD: mFsLey, montoBonoVacBrutoUSD: mBLey, montoBonoAlimUSD: mAlim,
@@ -163,7 +200,7 @@ function renderResultadoVacaciones(v) {
     gId('tabla-vacaciones-body').innerHTML = `
         <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Días de Vacaciones / Disfrute Hábiles</div><span class="text-[10px] text-slate-400">Días a disfrutar en este período</span></td><td class="p-3 text-center font-bold text-teal-400">${v.diasHabilesDisfrute} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoDisfruteBrutoUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoDisfruteBrutoUSD * v.tasaBCV)}</td></tr>
         <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Fines de Semana y Feriados comprendidos</div><span class="text-[10px] text-slate-400">Descansos remunerados durante el período de disfrute</span></td><td class="p-3 text-center font-bold text-teal-400">${v.finesDeSemanaYFeriados} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoDescansosUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoDescansosUSD * v.tasaBCV)}</td></tr>
-        <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Bono Vacacional Proporcional</div><span class="text-[10px] text-slate-400">Días legales (${v.diasBonoLegales}d) menos otorgados previos (${v.diasOtorgadosPrevios}d)</span></td><td class="p-3 text-center font-bold text-teal-400">${v.diasBonoAPagar} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoBonoVacBrutoUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoBonoVacBrutoUSD * v.tasaBCV)}</td></tr>
+        <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Bono Vacacional Proporcional</div><span class="text-[10px] text-slate-400">${v.bonoProporcional?.detalle || `Días legales (${v.diasBonoLegales}d) menos otorgados previos (${v.diasOtorgadosPrevios}d)`}</span></td><td class="p-3 text-center font-bold text-teal-400">${v.diasBonoAPagar} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoBonoVacBrutoUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoBonoVacBrutoUSD * v.tasaBCV)}</td></tr>
         <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Bono de Alimentación (Cestaticket período completo)</div><span class="text-[10px] text-slate-400">Días continuos de ausencia (${v.totalDiasContinuos} días)</span></td><td class="p-3 text-center font-bold text-teal-400">${v.totalDiasContinuos} d</td><td class="p-3 text-slate-300 font-mono">$${v.bonoAlimDiario.toFixed(2)}</td><td class="p-3 font-bold text-emerald-400 font-mono">$${v.montoBonoAlimUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoBonoAlimUSD * v.tasaBCV)}</td></tr>
     `;
 
@@ -316,7 +353,8 @@ async function guardarVacacionColectiva(e, c) {
     const sD = (Number(e.sueldo) || 0) / 30;
     const bD = (Number(e.bono_alimentacion) || 0) / 30;
     const subD = (Number(e.otros_ingresos) || 0) / 30;
-    const diasBonoAPagar = Math.max(0, dBonoL - otor);
+    const propBono = diasBonoPorOtorgamiento(bao, pend, otor, true);
+    const diasBonoAPagar = propBono.diasBono;
     const t = parseFloat(gId('nom-tasa-bcv')?.value) || 36.5;
     const mDLey = sD * pend, mFsLey = sD * (c.finSem + c.fer);
     const mBLey = sD * diasBonoAPagar, mAlim = bD * (pend + c.finSem + c.fer);
@@ -330,6 +368,7 @@ async function guardarVacacionColectiva(e, c) {
         diasHabilesDisfrute: pend, finesDeSemanaYFeriados: c.finSem + c.fer,
         totalDiasContinuos: pend + c.finSem + c.fer, diasBonoLegales: dBonoL,
         bonoVacacionalLOTTT: bao,
+        bonoProporcional: propBono,
         diasBonoAPagar, aniosAntiguedad: a, salarioDiarioBase: sD, bonoAlimDiario: bD,
         subsidioDiario: subD, montoDisfruteBrutoUSD: mDLey, montoDescansosUSD: mFsLey,
         montoBonoVacBrutoUSD: mBLey, montoBonoAlimUSD: mAlim, totalNetoLeyUSD: tLey,
@@ -489,7 +528,7 @@ function generarHTMLReciboVacacionImpresion(v) {
             <tbody class="divide-y divide-slate-300">
                 <tr><td class="px-1.5 py-0.5 text-black">Vacaciones Hábiles (Disfrute)</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.diasHabilesDisfrute} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoDisfruteBrutoUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoDisfruteBrutoUSD * v.tasaBCV)}</td></tr>
                 <tr><td class="px-1.5 py-0.5 text-black">Fines Semana y Feriados</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.finesDeSemanaYFeriados} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoDescansosUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoDescansosUSD * v.tasaBCV)}</td></tr>
-                <tr><td class="px-1.5 py-0.5 text-black">Bono Vacacional</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.diasBonoAPagar} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoBonoVacBrutoUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoBonoVacBrutoUSD * v.tasaBCV)}</td></tr>
+                <tr><td class="px-1.5 py-0.5 text-black">Bono Vacacional${v.bonoProporcional ? `<span class="block text-[8px] text-slate-700">${v.bonoProporcional.detalle}</span>` : ''}</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.diasBonoAPagar} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoBonoVacBrutoUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoBonoVacBrutoUSD * v.tasaBCV)}</td></tr>
                 <tr><td class="px-1.5 py-0.5 text-black">Bono de Alimentación</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.totalDiasContinuos} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoBonoAlimUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoBonoAlimUSD * v.tasaBCV)}</td></tr>
             </tbody>
             <tfoot><tr class="font-bold border-t border-black bg-slate-50 text-black"><td class="px-1.5 py-0.5" colspan="2">TOTAL NETO LEGAL LOTTT</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.totalNetoLeyUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.totalNetoLeyBs)} Bs</td></tr></tfoot>
