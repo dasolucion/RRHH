@@ -136,7 +136,7 @@ export async function onRequest(context) {
   if (request.method === 'POST' || request.method === 'PUT') {
     if (!canWrite(session, table)) return error('No autorizado', 403);
     let body; try { body = await request.json(); } catch { return error('JSON invalido', 400); }
-    const isUpsert = url.searchParams.get('onConflict') !== null || body?.onConflict;
+    const isUpsert = url.searchParams.get('onConflict') !== null || body?.onConflict || !!UPSERT_KEYS[table];
     const rowsIn = Array.isArray(body?.rows) ? body.rows : (Array.isArray(body) ? body : [body]);
     if (!rowsIn.length) return error('Payload vacio', 400);
     if (isPortal(session)) return error('No autorizado', 403);
@@ -155,7 +155,8 @@ export async function onRequest(context) {
       if (CREATED_AT_TABLES.has(table) && !row.created_at) row.created_at = new Date().toISOString();
       if (UPDATED_AT_TABLES.has(table)) row.updated_at = new Date().toISOString();
       if (isUpsert) {
-        const conflict = (url.searchParams.get('onConflict') || body?.onConflict || UPSERT_KEYS[table] || 'id').split(',').map(s=>s.trim()).filter(Boolean);
+        const conflictRaw = url.searchParams.get('onConflict') || body?.onConflict || UPSERT_KEYS[table] || 'id';
+        const conflict = (Array.isArray(conflictRaw) ? conflictRaw : String(conflictRaw).split(',')).map(s=>String(s).trim()).filter(Boolean);
         if (!conflict.length || conflict.some(c => !isIdent(c))) return error('onConflict invalido', 400);
         for (const c of conflict) if (row[c] === undefined || row[c] === null) return error('Falta clave de conflicto: ' + c, 400);
         const cols = Object.keys(row).filter(isIdent);

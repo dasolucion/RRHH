@@ -46,7 +46,7 @@ async function guardarBorradorNominaEnNube(mostrarAlerta = false) {
 
     const prenominaData = { id: 1, fecha_pago: f, tasa_bcv: t, salario_minimo: sM, lunes: lun, filas: filas, updated_at: new Date().toISOString() };
 
-    const guardado = await safeQuery(apiClient.from('prenomina_borrador').upsert([prenominaData]), 'upsert_prenomina');
+    const guardado = await safeQuery(apiClient.from('prenomina_borrador').upsert([prenominaData], { onConflict: 'id' }), 'upsert_prenomina');
     lsSet('nomina_borrador_global', JSON.stringify(prenominaData));
 
     const badge = gId('txt-ultima-prenomina');

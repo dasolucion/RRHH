@@ -80,6 +80,7 @@ export const UPDATED_AT_TABLES = new Set(['parametros_config', 'tasas_mensuales'
 export const UPSERT_KEYS = {
   tasas_mensuales: ['mes'],
   historico_salarios: ['empleado_id', 'mes'],
+  prenomina_borrador: ['id'],
 };
 
 export function sanitizeSelect(table, columns) {
