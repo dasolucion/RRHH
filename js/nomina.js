@@ -46,12 +46,17 @@ async function guardarBorradorNominaEnNube(mostrarAlerta = false) {
 
     const prenominaData = { id: 1, fecha_pago: f, tasa_bcv: t, salario_minimo: sM, lunes: lun, filas: filas, updated_at: new Date().toISOString() };
 
-    await safeQuery(apiClient.from('prenomina_borrador').upsert([prenominaData]), 'upsert_prenomina');
+    const guardado = await safeQuery(apiClient.from('prenomina_borrador').upsert([prenominaData]), 'upsert_prenomina');
     lsSet('nomina_borrador_global', JSON.stringify(prenominaData));
 
     const badge = gId('txt-ultima-prenomina');
-    if (badge) badge.innerText = `Sincronizado: ${new Date().toLocaleTimeString('es-VE')}`;
-    if (mostrarAlerta) showToast('Pre-nómina sincronizada en la nube');
+    if (guardado !== null) {
+        if (badge) badge.innerText = `Sincronizado: ${new Date().toLocaleTimeString('es-VE')}`;
+        if (mostrarAlerta) showToast('Pre-n?mina guardada en la nube');
+    } else {
+        if (badge) badge.innerText = `Guardado local: ${new Date().toLocaleTimeString('es-VE')}`;
+        if (mostrarAlerta) showToast('Se guard? localmente, pero no se pudo sincronizar en la nube. Revise la conexi?n e intente de nuevo.', 'error');
+    }
 }
 
 function guardarBorradorNominaManual() { guardarBorradorNominaEnNube(true); }
@@ -61,15 +66,23 @@ async function cargarBorradorParaFechaActual() {
     renderTablaNominaEditable();
 }
 
+function _normalizarPrenominaBorrador(data) {
+    if (!data || typeof data !== 'object') return data;
+    if (typeof data.filas === 'string') {
+        try { data.filas = JSON.parse(data.filas); } catch (e) { /* dejar como est? */ }
+    }
+    return data;
+}
+
 async function cargarBorradorDesdeNube() {
-    const data = await safeQuery(apiClient.from('prenomina_borrador').select('*').eq('id', 1).maybeSingle(), 'fetch_prenomina');
-    if (data && data.filas) {
+    const data = _normalizarPrenominaBorrador(await safeQuery(apiClient.from('prenomina_borrador').select('*').eq('id', 1).maybeSingle(), 'fetch_prenomina'));
+    if (data && data.filas && typeof data.filas === 'object') {
         lsSet('nomina_borrador_global', JSON.stringify(data));
         return data;
     }
     const local = lsGet('nomina_borrador_global');
     if (local) {
-        try { return JSON.parse(local); } catch (e) {}
+        try { return _normalizarPrenominaBorrador(JSON.parse(local)); } catch (e) {}
     }
     return null;
 }
@@ -93,7 +106,7 @@ function renderTablaNominaEditable() {
     const rawDraft = lsGet('nomina_borrador_global');
     if (rawDraft) {
         try {
-            borrador = JSON.parse(rawDraft);
+            borrador = _normalizarPrenominaBorrador(JSON.parse(rawDraft));
             try{syncNominaStepper('calculado'); /* borrador-cargado */}catch(e){}
             if (borrador.salario_minimo && gId('nom-salario-minimo')) gId('nom-salario-minimo').value = borrador.salario_minimo;
             if (borrador.lunes && gId('nom-lunes')) gId('nom-lunes').value = borrador.lunes;
