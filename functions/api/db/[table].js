@@ -133,7 +133,7 @@ export async function onRequest(context) {
   }
 
   // POST - insert/upsert
-  if (request.method === 'POST') {
+  if (request.method === 'POST' || request.method === 'PUT') {
     if (!canWrite(session, table)) return error('No autorizado', 403);
     let body; try { body = await request.json(); } catch { return error('JSON invalido', 400); }
     const isUpsert = url.searchParams.get('onConflict') !== null || body?.onConflict;

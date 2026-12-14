@@ -99,7 +99,7 @@ function makeQuery(table) {
         }
         if (this._op === 'upsert') {
           const qs = this._onConflict ? `?onConflict=${encodeURIComponent(this._onConflict)}` : '';
-          const res = await Api.put(`/api/db/${encodeURIComponent(this._table)}${qs}`, this._body || []);
+          const res = await Api.post(`/api/db/${encodeURIComponent(this._table)}${qs}`, this._body || []);
           return { data: res.data ?? res, error: null };
         }
         return { data: null, error: { message: 'Operación no soportada' } };
