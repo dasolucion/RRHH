@@ -135,13 +135,15 @@ function calcularVacaciones() {
     const diasBonoAPagar = propBono.diasBono;
 
     let curr = new Date(ini + 'T00:00:00');
-    let hab = 0, fs = 0;
+    let hab = 0, finSem = 0, fer = 0;
     while (hab < pend) {
         const dw = curr.getDay();
-        if (dw === 0 || dw === 6 || esFeriadoNacional(curr)) fs++;
+        if (dw === 0 || dw === 6) finSem++;
+        else if (esFeriadoNacional(curr)) fer++;
         else hab++;
         if (hab < pend) curr.setDate(curr.getDate() + 1);
     }
+    const fs = finSem + fer;
 
     let re = new Date(curr);
     re.setDate(re.getDate() + 1);
@@ -166,7 +168,7 @@ function calcularVacaciones() {
     appState.calculoVacacionesActual = {
         empleado: e, periodo: per, fechaInicio: formatearFechaVacacion(ini), fechaReincorporacion: fReinc,
         diasOtorgadosPrevios: otor, diasAOtorgar: pend, diasHabilesLegales: dHabL, diasHabilesDisfrute: pend,
-        finesDeSemanaYFeriados: fs, totalDiasContinuos: tCont, diasBonoLegales: dBonoL,
+        finesDeSemanaYFeriados: fs, finesDeSemana: finSem, feriados: fer, totalDiasContinuos: tCont, diasBonoLegales: dBonoL,
         bonoVacacionalLOTTT: bao,
         bonoProporcional: propBono,
         diasBonoAPagar: diasBonoAPagar, aniosAntiguedad: a, salarioDiarioBase: sD,
@@ -181,6 +183,7 @@ function calcularVacaciones() {
 }
 
 function renderResultadoVacaciones(v) {
+    v = _normalizarDesgloseVacaciones(v || {});
     const [iy, im, id] = (v.empleado.fecha_ingreso || '').split('-');
     const fechaIngresoFmt = (iy && im && id) ? `${id}/${im}/${iy}` : (v.empleado.fecha_ingreso || '-');
 
@@ -199,7 +202,8 @@ function renderResultadoVacaciones(v) {
 
     gId('tabla-vacaciones-body').innerHTML = `
         <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Días de Vacaciones / Disfrute Hábiles</div><span class="text-[10px] text-slate-400">Días a disfrutar en este período</span></td><td class="p-3 text-center font-bold text-teal-400">${v.diasHabilesDisfrute} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoDisfruteBrutoUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoDisfruteBrutoUSD * v.tasaBCV)}</td></tr>
-        <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Fines de Semana y Feriados comprendidos</div><span class="text-[10px] text-slate-400">Descansos remunerados durante el período de disfrute</span></td><td class="p-3 text-center font-bold text-teal-400">${v.finesDeSemanaYFeriados} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoDescansosUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoDescansosUSD * v.tasaBCV)}</td></tr>
+        ${(() => { const _fin = (v.finesDeSemana != null ? Number(v.finesDeSemana) : null); const _fer = (v.feriados != null ? Number(v.feriados) : null); if (_fin == null || _fer == null) { return `<tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Fines de Semana y Feriados comprendidos</div><span class="text-[10px] text-slate-400">Descansos remunerados durante el per?odo de disfrute</span></td><td class="p-3 text-center font-bold text-teal-400">${v.finesDeSemanaYFeriados} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoDescansosUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoDescansosUSD * v.tasaBCV)}</td></tr>`; } const _mFin = v.salarioDiarioBase * _fin; const _mFer = v.salarioDiarioBase * _fer; return `<tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Fines de Semana comprendidos</div><span class="text-[10px] text-slate-400">S?bados y domingos dentro del per?odo</span></td><td class="p-3 text-center font-bold text-teal-400">${_fin} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${_mFin.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(_mFin * v.tasaBCV)}</td></tr>
+        <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Feriados comprendidos</div><span class="text-[10px] text-slate-400">Feriados nacionales (lun-vie) dentro del per?odo</span></td><td class="p-3 text-center font-bold text-teal-400">${_fer} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${_mFer.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(_mFer * v.tasaBCV)}</td></tr>`; })()}
         <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Bono Vacacional Proporcional</div><span class="text-[10px] text-slate-400">${v.bonoProporcional?.detalle || `Días legales (${v.diasBonoLegales}d) menos otorgados previos (${v.diasOtorgadosPrevios}d)`}</span></td><td class="p-3 text-center font-bold text-teal-400">${v.diasBonoAPagar} d</td><td class="p-3 text-slate-300 font-mono">$${v.salarioDiarioBase.toFixed(2)}</td><td class="p-3 font-bold text-sky-400 font-mono">$${v.montoBonoVacBrutoUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoBonoVacBrutoUSD * v.tasaBCV)}</td></tr>
         <tr class="hover:bg-slate-900/50"><td class="p-3 font-semibold text-white"><div>Bono de Alimentación (Cestaticket período completo)</div><span class="text-[10px] text-slate-400">Días continuos de ausencia (${v.totalDiasContinuos} días)</span></td><td class="p-3 text-center font-bold text-teal-400">${v.totalDiasContinuos} d</td><td class="p-3 text-slate-300 font-mono">$${v.bonoAlimDiario.toFixed(2)}</td><td class="p-3 font-bold text-emerald-400 font-mono">$${v.montoBonoAlimUSD.toFixed(2)}</td><td class="p-3 font-bold text-slate-200 font-mono">Bs. ${fNum(v.montoBonoAlimUSD * v.tasaBCV)}</td></tr>
     `;
@@ -365,7 +369,7 @@ async function guardarVacacionColectiva(e, c) {
             cargo: e.cargos?.nombre || e.cargo || '-', departamento: e.departamentos?.nombre || e.departamento || '-' },
         periodo: c.periodo, fechaInicio: formatearFechaVacacion(ini), fechaReincorporacion: formatearFechaVacacion(c.regreso),
         diasOtorgadosPrevios: otor, diasAOtorgar: pend, diasHabilesLegales: dHabL,
-        diasHabilesDisfrute: pend, finesDeSemanaYFeriados: c.finSem + c.fer,
+        diasHabilesDisfrute: pend, finesDeSemanaYFeriados: c.finSem + c.fer, finesDeSemana: c.finSem, feriados: c.fer,
         totalDiasContinuos: pend + c.finSem + c.fer, diasBonoLegales: dBonoL,
         bonoVacacionalLOTTT: bao,
         bonoProporcional: propBono,
@@ -490,12 +494,29 @@ function verReciboVacacionHistorico(id) {
     }
     if (!detalle) { return showToast('No hay información detallada guardada', 'error'); }
 
-    appState.calculoVacacionesActual = detalle;
+    appState.calculoVacacionesActual = _normalizarDesgloseVacaciones(detalle);
     gId('recibos-fecha-pago').innerText = `Vacaciones - ${v.empleado}`;
     gId('area-impresion-recibos').innerHTML = `<div class="print-page relative group"><button onclick="enviarWhatsAppVacaciones()" class="absolute top-4 right-4 bg-emerald-500 text-white rounded-full w-9 h-9 opacity-40 group-hover:opacity-100 print-hidden" title="WhatsApp"><i class="fa-brands fa-whatsapp text-xl"></i></button>${generarHTMLReciboVacacionImpresion(detalle)}</div>`;
     openModal('modal-recibos-nomina');
 }
 
+
+function _normalizarDesgloseVacaciones(v) {
+  if (!v || typeof v !== 'object') return v;
+  if (v.finesDeSemana != null && v.feriados != null) return v;
+  const iniRaw = v.fechaInicio;
+  const pend = Number(v.diasHabilesDisfrute);
+  if (!iniRaw || !pend) return v;
+  let d;
+  const sIni = String(iniRaw);
+  if (/^d{4}-d{2}-d{2}$/.test(sIni)) d = new Date(sIni+'T00:00:00');
+  else { const p=sIni.split('/'); if(p.length===3) d = new Date(p[2]+'-'+p[1]+'-'+p[0]+'T00:00:00'); }
+  if (!d || isNaN(d.getTime())) return v;
+  let hab=0, finSem=0, fer=0; let curr = new Date(d);
+  while (hab < pend) { const dw=curr.getDay(); if(dw===0||dw===6) finSem++; else if(typeof esFeriadoNacional==='function' && esFeriadoNacional(curr)) fer++; else hab++; if(hab<pend) curr.setDate(curr.getDate()+1); }
+  v.finesDeSemana = finSem; v.feriados = fer; v.finesDeSemanaYFeriados = finSem + fer;
+  return v;
+}
 function generarHTMLReciboVacacionImpresion(v) {
     const emp = v.empleado || {};
     const [iy, im, id] = (emp.fecha_ingreso || '').split('-');
@@ -525,7 +546,8 @@ function generarHTMLReciboVacacionImpresion(v) {
             <thead><tr class="bg-[#dbece0] font-bold border-b border-black text-black"><th class="px-1.5 py-0.5 text-left border-r border-black text-black">CONCEPTO LEGAL</th><th class="px-1.5 py-0.5 text-center border-r border-black w-14 text-black">DÍAS</th><th class="px-1.5 py-0.5 text-right border-r border-black w-24 text-black">MONTO ($)</th><th class="px-1.5 py-0.5 text-right w-32 text-black">MONTO (BS)</th></tr></thead>
             <tbody class="divide-y divide-slate-300">
                 <tr><td class="px-1.5 py-0.5 text-black">Vacaciones Hábiles (Disfrute)</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.diasHabilesDisfrute} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoDisfruteBrutoUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoDisfruteBrutoUSD * v.tasaBCV)}</td></tr>
-                <tr><td class="px-1.5 py-0.5 text-black">Fines Semana y Feriados</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.finesDeSemanaYFeriados} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoDescansosUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoDescansosUSD * v.tasaBCV)}</td></tr>
+                ${(() => { const _fin = (v.finesDeSemana != null ? Number(v.finesDeSemana) : null); const _fer = (v.feriados != null ? Number(v.feriados) : null); if (_fin == null || _fer == null) { return `<tr><td class="px-1.5 py-0.5 text-black">Fines Semana y Feriados</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.finesDeSemanaYFeriados} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoDescansosUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoDescansosUSD * v.tasaBCV)}</td></tr>`; } const _mFin = v.salarioDiarioBase * _fin; const _mFer = v.salarioDiarioBase * _fer; return `<tr><td class="px-1.5 py-0.5 text-black">Fines de Semana</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${_fin} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${_mFin.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(_mFin * v.tasaBCV)}</td></tr>
+                <tr><td class="px-1.5 py-0.5 text-black">Feriados</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${_fer} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${_mFer.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(_mFer * v.tasaBCV)}</td></tr>`; })()}
                 <tr><td class="px-1.5 py-0.5 text-black">Bono Vacacional${v.bonoProporcional ? `<span class="block text-[8px] text-slate-700">${v.bonoProporcional.detalle}</span>` : ''}</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.diasBonoAPagar} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoBonoVacBrutoUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoBonoVacBrutoUSD * v.tasaBCV)}</td></tr>
                 <tr><td class="px-1.5 py-0.5 text-black">Bono de Alimentación</td><td class="px-1.5 py-0.5 text-center font-mono text-black">${v.totalDiasContinuos} d</td><td class="px-1.5 py-0.5 text-right font-mono text-black">$${v.montoBonoAlimUSD.toFixed(2)}</td><td class="px-1.5 py-0.5 text-right font-mono text-black">${fNum(v.montoBonoAlimUSD * v.tasaBCV)}</td></tr>
             </tbody>
