@@ -84,7 +84,7 @@ function calcularVacaciones() {
 
     appState.calculoVacacionesActual = {
         empleado: e, periodo: per, fechaInicio: ini, fechaReincorporacion: fReinc,
-        diasOtorgadosPrevios: otor, diasHabilesLegales: dHabL, diasHabilesDisfrute: pend,
+        diasOtorgadosPrevios: otor, diasAOtorgar: aOtorgar, diasHabilesLegales: dHabL, diasHabilesDisfrute: pend,
         finesDeSemanaYFeriados: fs, totalDiasContinuos: tCont, diasBonoLegales: dBonoL,
         diasBonoAPagar: diasBonoAPagar, aniosAntiguedad: a, salarioDiarioBase: sD,
         bonoAlimDiario: bD, subsidioDiario: subD, montoDisfruteBrutoUSD: mDLey,
@@ -130,6 +130,112 @@ function renderResultadoVacaciones(v) {
 
     gId('vac-resultado-container').classList.remove('hidden');
     showToast('Vacaciones calculadas exitosamente');
+}
+
+/* ---- Control de días otorgados por período (fraccionadas y colectivas) ---- */
+function _periodoKey(per) { return String(per || '').trim(); }
+
+async function cargarOtorgadosPeriodo() {
+    const id = gId('vac-emp-select').value;
+    const per = gId('vac-periodo').value;
+    if (!id || !per) return 0;
+    let otorgados = 0;
+    try {
+        const r = await fetch('/api/db/vacaciones_periodo_otorgado?empleado_id=' + encodeURIComponent(id) + '&periodo=' + encodeURIComponent(per), { credentials: 'include' });
+        const d = await r.json().catch(() => null);
+        if (r.ok && Array.isArray(d) && d[0]) otorgados = Number(d[0].dias_otorgados) || 0;
+    } catch (e) {}
+    gId('vac-dias-otorgados').value = otorgados;
+    actualizarDiasPendientesVacaciones();
+    return otorgados;
+}
+
+async function sumarOtorgadosPeriodo(empleadoId, per, dias) {
+    const key = _periodoKey(per);
+    if (!empleadoId || !key || !dias) return;
+    const prev = await cargarOtorgadosPeriodoPorId(empleadoId, key);
+    const total = prev + dias;
+    const row = { empleado_id: Number(empleadoId), periodo: key, dias_otorgados: total, updated_at: new Date().toISOString() };
+    await safeQuery(apiClient.from('vacaciones_periodo_otorgado').insert([row]).select(), 'upsert_vac_periodo');
+}
+
+async function cargarOtorgadosPeriodoPorId(empleadoId, per) {
+    try {
+        const r = await fetch('/api/db/vacaciones_periodo_otorgado?empleado_id=' + encodeURIComponent(empleadoId) + '&periodo=' + encodeURIComponent(per), { credentials: 'include' });
+        const d = await r.json().catch(() => null);
+        if (r.ok && Array.isArray(d) && d[0]) return Number(d[0].dias_otorgados) || 0;
+    } catch (e) {}
+    return 0;
+}
+
+async function abrirVacacionesColectivas() {
+    if (!appState.empleados || !appState.empleados.length) return showToast('No hay empleados', 'error');
+    _modalRolPregunta(
+        'Vacaciones Colectivas',
+        'Inicio (YYYY-MM-DD) y días hábiles a otorgar, separados por coma. Ej: 2026-12-23,6',
+        '',
+        async (valor) => {
+            if (!valor) return;
+            const parts = valor.split(',').map(x => x.trim());
+            const ini = parts[0];
+            const dias = parseFloat(parts[1]);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(ini) || !dias || dias <= 0) return showToast('Formato: YYYY-MM-DD,días', 'error');
+            const per = gId('vac-periodo').value || (new Date().getFullYear() - 1) + ' a ' + new Date().getFullYear();
+            let curr = new Date(ini + 'T00:00:00');
+            let hab = 0, finSem = 0, fer = 0;
+            const detalle = [];
+            while (hab < dias) {
+                const dw = curr.getDay();
+                const esFer = esFeriadoNacional(curr);
+                if (dw === 0 || dw === 6) finSem++;
+                else if (esFer) fer++;
+                else hab++;
+                detalle.push(fechaLocalISO(curr));
+                curr.setDate(curr.getDate() + 1);
+            }
+            let re = new Date(curr);
+            re.setDate(re.getDate() + 1);
+            while (re.getDay() === 0 || re.getDay() === 6 || esFeriadoNacional(re)) re.setDate(re.getDate() + 1);
+            appState.calculoVacacionesColectivas = {
+                fechaInicio: ini, dias, regreso: fechaLocalISO(re),
+                habiles: hab, finSem, fer, detalle, periodo: per, aplicados: []
+            };
+            renderVacacionesColectivas(appState.calculoVacacionesColectivas);
+        }
+    );
+}
+
+function renderVacacionesColectivas(c) {
+    const box = gId('vac-colectivas-resultado');
+    if (!box) return;
+    box.classList.remove('hidden');
+    box.innerHTML = `<div class="border border-slate-700 rounded-lg p-4 bg-slate-950 text-xs text-white space-y-2">
+      <div class="font-bold text-teal-300">Vacaciones Colectivas - ${esc(c.periodo)}</div>
+      <div>Inicio: ${esc(c.fechaInicio)} | Hábiles: ${c.habiles} | Fin de semana: ${c.finSem} | Feriados: ${c.fer}</div>
+      <div>Regreso estimado: ${esc(c.regreso)}</div>
+      <div class="text-[10px] text-slate-400">Días: ${esc(c.detalle.join(', '))}</div>
+      <div class="flex items-center gap-2 flex-wrap pt-2">
+        <label class="flex items-center gap-2"><input type="checkbox" id="vac-colectivas-todos" checked> Todos los empleados</label>
+        <button onclick="confirmarVacacionesColectivas()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded font-bold">Registrar en períodos</button>
+      </div>
+    </div>`;
+}
+
+async function confirmarVacacionesColectivas() {
+    const c = appState.calculoVacacionesColectivas;
+    if (!c) return;
+    const todos = gId('vac-colectivas-todos')?.checked !== false;
+    let afectados = todos ? appState.empleados : [];
+    if (!todos) {
+        const id = gId('vac-emp-select').value;
+        afectados = appState.empleados.filter(x => String(x.id) === String(id));
+    }
+    for (const e of afectados) {
+        try { await sumarOtorgadosPeriodo(e.id, c.periodo, c.dias); c.aplicados.push(e.nombre); }
+        catch (err) { showToast('Error registrando a ' + e.nombre, 'error'); }
+    }
+    showToast('Registrado en ' + c.aplicados.length + ' períodos');
+    if (gId('vac-emp-select').value) await cargarOtorgadosPeriodo();
 }
 
 async function guardarVacaciones() {
@@ -305,3 +411,5 @@ function enviarWhatsAppVacaciones() {
     const msg = `LIQUIDACIÓN DE VACACIONES\n${appState.parametros.nombre_empresa}\n\nHola ${v.empleado.nombre}, aquí tienes el detalle de tu liquidación de vacaciones para el período ${v.periodo}:\n\nFecha de Inicio: ${v.fechaInicio}\nFecha de Reincorporación: ${v.fechaReincorporacion}\nTasa BCV: ${v.tasaBCV.toFixed(2)} Bs/$\n\nGRAN TOTAL NETO A COBRAR:\nBs. ${fNum(v.granTotalBs)} ($${v.granTotalUSD.toFixed(2)})\n\nPor favor, confirma la recepción de esta liquidación.`;
     window.open(`https://wa.me/${t}?text=${encodeURIComponent(msg)}`, '_blank');
 }
+
+window.abrirVacacionesColectivas=abrirVacacionesColectivas; window.confirmarVacacionesColectivas=confirmarVacacionesColectivas; window.cargarOtorgadosPeriodo=cargarOtorgadosPeriodo; window.actualizarDiasPendientesVacaciones=actualizarDiasPendientesVacaciones; window.onCambioEmpleadoVacaciones=onCambioEmpleadoVacaciones; window.calcularVacaciones=calcularVacaciones;

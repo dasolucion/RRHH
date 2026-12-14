@@ -110,8 +110,7 @@ function esFeriadoNacional(fecha) {
     const y = fecha.getFullYear(), m = fecha.getMonth(), d = fecha.getDate();
     const fj = [
         { m: 0, d: 1 },  { m: 3, d: 19 }, { m: 4, d: 1 },  { m: 5, d: 24 },
-        { m: 6, d: 5 },  { m: 6, d: 24 }, { m: 9, d: 12 }, { m: 11, d: 24 },
-        { m: 11, d: 25 }, { m: 11, d: 31 }
+        { m: 6, d: 5 },  { m: 6, d: 24 }, { m: 9, d: 12 }, { m: 11, d: 25 }
     ];
     if (fj.some(f => f.m === m && f.d === d)) return true;
     // Cálculo de la Pascua (algoritmo de Gauss)

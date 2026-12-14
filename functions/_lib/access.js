@@ -27,7 +27,7 @@ export function allAccessModuleKeys(){
 }
 
 const RRHH_TABLES = new Set([
-  'empleados','departamentos','cargos','nominas','asistencia_registros','historico_salarios','vacaciones',
+  'empleados','departamentos','cargos','nominas','asistencia_registros','historico_salarios','vacaciones','vacaciones_periodo_otorgado',
   'utilidades','prestaciones','anticipos_prestaciones','antiguedad','justificativos_faltas','solicitudes_ari',
   'tasas_mensuales','parametros_config','tokens_portal_empleado','firmas_recibos','expediente_documentos',
   'prenomina_borrador','prestamos_abonos','prestamos_anticipos'

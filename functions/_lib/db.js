@@ -5,7 +5,7 @@ export const ALLOWED_TABLES = new Set([
   'inventario_lotes','admins','parametros','retiros','categorias','lotes',
   'cuentas_bancarias','bancos_origen','sesiones_cliente','clientes','variantes','admin_usuarios',
   'empleados','departamentos','cargos','nominas','usuarios','asistencia_registros',
-  'historico_salarios','vacaciones','utilidades','prestaciones','anticipos_prestaciones',
+  'historico_salarios','vacaciones','vacaciones_periodo_otorgado','utilidades','prestaciones','anticipos_prestaciones',
   'antiguedad','justificativos_faltas','solicitudes_ari','tasas_mensuales',
   'parametros_config','tokens_portal_empleado','firmas_recibos','roles_permisos',
   'expediente_documentos','prenomina_borrador','prestamos_abonos','prestamos_anticipos',

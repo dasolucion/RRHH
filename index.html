@@ -1549,12 +1549,18 @@
                         <input type="text" id="vac-periodo" placeholder="Ej: 2025 a 2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha de Inicio</label>
                         <input type="date" id="vac-fecha-inicio" onchange="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
+                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días a Otorgar (fraccionada)</label>
+                        <input type="number" id="vac-dias-a-otorgar" value="0" min="0" oninput="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días ya Otorgados</label>
                         <input type="number" id="vac-dias-otorgados" value="0" min="0" oninput="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días Hábiles Pendientes</label>
                         <input type="number" id="vac-dias-pendientes" value="15" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500 font-bold text-teal-400"></div>
                     </div>
-                    <div class="flex justify-end"><button onclick="calcularVacaciones()" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition shadow-lg shadow-teal-600/20"><i class="fa-solid fa-calculator text-sm"></i><span>Calcular Nómina de Vacaciones</span></button></div>
+                    <div id="vac-colectivas-resultado" class="hidden"></div>
+                    <div class="flex justify-end gap-2 flex-wrap">
+                        <button onclick="abrirVacacionesColectivas()" class="w-full sm:w-auto bg-indigo-700 hover:bg-indigo-600 text-white text-xs px-4 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition"><i class="fa-solid fa-users text-sm"></i><span>Vacaciones Colectivas</span></button>
+                        <button onclick="calcularVacaciones()" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold flex items-center justify-center space-x-2 transition shadow-lg shadow-teal-600/20"><i class="fa-solid fa-calculator text-sm"></i><span>Calcular Nómina de Vacaciones</span></button>
+                    </div>
                 </section>
                 <div id="vac-resultado-container" class="hidden space-y-6">
                     <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl space-y-6 p-5">
