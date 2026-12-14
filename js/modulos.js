@@ -47,11 +47,14 @@ function renderSelectorModulos(opts){
   const accesibles = _modulosAccesiblesUsuario();
   const visibles = accesibles.map(x => x.mod); // mostrar SOLO m?dulos permitidos
 
-  // Auto-entrar si solo hay 1 m?dulo accesible (salvo regreso manual al selector)
+  // Auto-entrar si solo hay 1 m?dulo accesible (o 1 asignado por rol de m?dulo).
   const skipAuto = !!(opts && opts.skipAutoEnter) || window.__skipAutoEnterModuloOnce === true;
   if (window.__skipAutoEnterModuloOnce) window.__skipAutoEnterModuloOnce = false;
-  if (!skipAuto && accesibles.length === 1) {
-    const only = accesibles[0].mod.key;
+  const rpm = (u && u.rolPorModulo) || appState.rolPorModulo || {};
+  const preferidos = accesibles.filter(x => rpm && rpm[x.mod.key]);
+  const candidatosAuto = preferidos.length > 0 ? preferidos : accesibles;
+  if (!skipAuto && candidatosAuto.length === 1) {
+    const only = candidatosAuto[0].mod.key;
     const fn = only === 'mod_nomina' ? 'entrarModuloNomina' : (only === 'mod_ventas' ? 'entrarModuloVentas' : (only === 'mod_produccion' ? 'entrarModuloProduccion' : null));
     if (fn && typeof window[fn] === 'function') { setTimeout(() => window[fn](), 0); return; }
   }
@@ -118,7 +121,9 @@ async function cargarAccesosProducto() {
       _accesosData.rows = Array.isArray(d.rows) ? d.rows : [];
       _accesosData.modules = Array.isArray(d.modules) ? d.modules : [];
       _accesosData.moduleFunctions = d.moduleFunctions || d.MODULES || {};
+      if (Array.isArray(d.usuarioRolModulo)) appState.usuarioRolModulo = d.usuarioRolModulo;
       if (Array.isArray(d.roles)) { appState.rolesCatalogo = d.roles; if(typeof _refrescarRolesEnUI==='function') _refrescarRolesEnUI(); else if(typeof renderRolesPropiosPanel==='function') renderRolesPropiosPanel(); }
+      if (typeof renderTablaUsuarios === 'function') renderTablaUsuarios();
     }
   } catch (e) { console.warn('accesos:', e); }
 }

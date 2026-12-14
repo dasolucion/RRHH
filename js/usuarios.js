@@ -18,10 +18,12 @@ function renderTablaUsuarios() {
     const tbody = gId('tabla-usuarios-body');
     if (!tbody) return;
 
+    const asignaciones = Array.isArray(appState.usuarioRolModulo) ? appState.usuarioRolModulo : [];
     tbody.innerHTML = appState.usuarios.map(u => {
         let rolBadge = '';
         let modulosTxt = '';
         const puedeGestionar = _puedeGestionarUsuarioObjetivo(u);
+        const asigs = asignaciones.filter(x => Number(x.usuario_id) === Number(u.id));
 
         if (u.rol === 'master') {
             rolBadge = `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-shield-halved mr-1"></i>Master (Total + Licencias)</span>`;
@@ -30,8 +32,21 @@ function renderTablaUsuarios() {
             rolBadge = `<span class="bg-indigo-950 text-indigo-300 border border-indigo-800 px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-user-gear mr-1"></i>Administrador (Empresa)</span>`;
             modulosTxt = `<span class="text-slate-300">${contarModulosVisibles('administrador')}/${MODULOS_PERMISOS.length} m?dulos visibles</span>`;
         } else {
-            rolBadge = `<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-eye mr-1"></i>Consulta / Auditor</span>`;
-            modulosTxt = `<span class="text-sky-300/80">${contarModulosVisibles('consulta')}/${MODULOS_PERMISOS.length} m?dulos visibles</span>`;
+            // Mostrar rol(es) por m?dulo si existen; si no, rol global.
+            if (asigs.length) {
+                const labels = asigs.map(a => {
+                    const modName = ({mod_produccion:'Producci?n', mod_ventas:'Ventas', mod_nomina:'N?mina'})[a.modulo] || a.modulo;
+                    const rolName = (typeof esc === 'function') ? esc(String(a.rol||'')) : String(a.rol||'');
+                    return `${modName}: <b>${rolName}</b>`;
+                }).join(' ? ');
+                rolBadge = `<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-id-badge mr-1"></i>Por m?dulo</span>`;
+                modulosTxt = `<span class="text-sky-300/90">${labels}</span>`;
+            } else {
+                const rolNom = String(u.rol || 'consulta');
+                const etiqueta = rolNom === 'consulta' ? 'Consulta / Auditor' : ((typeof esc === 'function') ? esc(rolNom) : rolNom);
+                rolBadge = `<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-id-badge mr-1"></i>${etiqueta}</span>`;
+                modulosTxt = `<span class="text-sky-300/80">${contarModulosVisibles(rolNom)}/${MODULOS_PERMISOS.length} m?dulos visibles</span>`;
+            }
         }
 
         const acciones = !puedeGestionar

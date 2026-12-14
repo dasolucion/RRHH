@@ -1,7 +1,7 @@
 ﻿import { signSession, verifyPassword } from '../../_lib/crypto.js';
 import { sessionCookie } from '../../_lib/auth.js';
 import { error } from '../../_lib/response.js';
-import { getEffectiveModules } from '../../_lib/access.js';
+import { getEffectiveModules, getRolPorModulo } from '../../_lib/access.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;

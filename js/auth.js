@@ -50,10 +50,12 @@ async function ejecutarLogin(e) {
             return;
         }
         const u = data.user || {};
-        appState.usuarioActual = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true, modulos: u.modulos || null };
+        const rolPorModulo = u.rolPorModulo || {};
+        appState.usuarioActual = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true, modulos: u.modulos || null, rolPorModulo };
         appState.modulos = u.modulos || appState.modulos || null;
+        appState.rolPorModulo = rolPorModulo;
         appState.sesionRestaurada = false;
-        const sesionSegura = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true, modulos: u.modulos || null };
+        const sesionSegura = { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true, modulos: u.modulos || null, rolPorModulo };
         sessionStorage.setItem(APP_ID + '__' + 'nomina_usuario_activo', JSON.stringify(sesionSegura));
         showToast(`Bienvenido(a), ${u.nombre || u.usuario}`);
         iniciarSistemaAutenticado();
@@ -136,12 +138,30 @@ async function iniciarSistemaAutenticado() {
  * Herencia CRUD: borrar incluye ver/crear/editar; editar incluye ver/crear;
  * crear incluye ver. Imprimir y firmar se consultan de manera independiente.
  */
+function _productoDeModulo(modulo) {
+  if (!modulo) return 'mod_nomina';
+  const m = String(modulo);
+  if (m === 'mod_produccion' || m.startsWith('prod_fn_') || m.startsWith('prod_')) return 'mod_produccion';
+  if (m === 'mod_ventas' || m.startsWith('ventas_fn_') || m.startsWith('ventas_')) return 'mod_ventas';
+  if (m === 'mod_nomina') return 'mod_nomina';
+  return 'mod_nomina'; // modulos legacy RRHH
+}
+
+/*
+ * Herencia CRUD: borrar incluye ver/crear/editar; editar incluye ver/crear;
+ * crear incluye ver. Imprimir y firmar se consultan de manera independiente.
+ */
 function permisoEfectivo(rol, modulo, perm) {
     if (rol === 'master') return true;
+    // Override de rol por m?dulo de producto (asignaci?n usuario_rol_modulo)
+    const rpm = (appState.usuarioActual && appState.usuarioActual.rolPorModulo) || appState.rolPorModulo || {};
+    const prod = _productoDeModulo(modulo);
+    const rolEfectivo = (rpm && rpm[prod]) ? String(rpm[prod]) : rol;
+    if (rolEfectivo === 'master') return true;
 
-    const row = (appState.rolesPermisos || []).find(p => p.rol === rol && p.modulo === modulo);
+    const row = (appState.rolesPermisos || []).find(p => p.rol === rolEfectivo && p.modulo === modulo);
     const defaults = (typeof PERMISOS_DEFAULT_POR_ROL !== 'undefined')
-        ? (PERMISOS_DEFAULT_POR_ROL[rol]?.[modulo] || {})
+        ? (PERMISOS_DEFAULT_POR_ROL[rolEfectivo]?.[modulo] || {})
         : {};
     const raw = key => row
         ? row[`puede_${key}`] === true || row[`puede_${key}`] === 'true' || row[`puede_${key}`] === 1

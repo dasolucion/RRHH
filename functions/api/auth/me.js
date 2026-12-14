@@ -1,5 +1,5 @@
 ﻿import { ok } from '../../_lib/response.js';
-import { getEffectiveModules } from '../../_lib/access.js';
+import { getEffectiveModules, getRolPorModulo } from '../../_lib/access.js';
 
 export async function onRequestGet(context) {
   const s = context.data.session;

@@ -82,19 +82,26 @@ function defaultForRole(rol, moduleKey) {
   return { puede_ver:0, puede_crear:0, puede_editar:0, puede_borrar:0, puede_imprimir:0, puede_firmar:0 };
 }
 
+export async function getRolPorModulo(env, user) {
+  const uid = Number(user?.id ?? user?.sub ?? 0);
+  const baseRol = user?.rol || 'consulta';
+  if (baseRol === 'master') return {};
+  try {
+    const rr = await env.DB.prepare('SELECT modulo, rol FROM usuario_rol_modulo WHERE usuario_id=?').bind(uid).all();
+    const out = {};
+    for (const row of (rr?.results || [])) { if (row?.modulo && row?.rol) out[row.modulo] = String(row.rol); }
+    return out;
+  } catch(e) { return {}; }
+}
+
 export async function getEffectiveModules(env, user) {
   const out = {};
   const uid = Number(user?.id ?? user?.sub ?? 0);
   const baseRol = user?.rol || 'consulta';
-  // Overrides de rol por módulo (usuario_rol_modulo)
   let rolPorModulo = {};
   if (baseRol !== 'master') {
-    try {
-      const rr = await env.DB.prepare('SELECT modulo, rol FROM usuario_rol_modulo WHERE usuario_id=?').bind(uid).all();
-      for (const row of (rr?.results || [])) { if (row?.modulo && row?.rol) rolPorModulo[row.modulo] = String(row.rol); }
-    } catch(e) {}
+    rolPorModulo = await getRolPorModulo(env, user);
   }
-  // Cargar permisos por rol (todos los roles relevantes) y por usuario
   let rows = [];
   const roles = Array.from(new Set([baseRol, ...Object.values(rolPorModulo)])).filter(Boolean);
   try {
@@ -117,11 +124,17 @@ export async function getEffectiveModules(env, user) {
     const userRow = rows.find(x => Number(x.usuario_id) === uid && x.modulo === m.key);
     const roleRow = rows.find(x => (x.usuario_id == null || x.usuario_id === undefined) && x.rol === rol && x.modulo === m.key);
     const explicit = userRow || roleRow || null;
-    const eff = explicit || defaultForRole(rol, m.key); // sin fila => default compatibilidad por rol (nomina); filas expl?citas ganan
+    let eff = explicit || defaultForRole(rol, m.key);
+    // Si hay override de rol por m?dulo (usuario_rol_modulo) pero no hay fila expl?cita
+    // de permisos a nivel m?dulo para ese rol, la asignaci?n misma otorga acceso de lectura.
+    if (!explicit && rolPorModulo[m.key] && !rowAllows(eff, 'read')) {
+      eff = { ...eff, puede_ver: 1, _override: 1 };
+    }
     const ver = rowAllows(eff, 'read');
     const escribir = rowAllows(eff, 'write');
     const borrar = ver && Number(eff.puede_borrar) === 1;
-    out[m.key] = { ver, escribir, borrar, status: m.status, source: explicit ? (userRow ? 'user' : 'role') : 'default' };
+    const source = explicit ? (userRow ? 'user' : 'role') : (rolPorModulo[m.key] ? 'module_role' : 'default');
+    out[m.key] = { ver, escribir, borrar, status: m.status, source, rolEfectivo: rol };
   }
   return out;
 }
