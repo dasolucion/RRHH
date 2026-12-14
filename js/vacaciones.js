@@ -28,6 +28,47 @@ function actualizarDiasPendientesVacaciones() {
     gId('vac-dias-pendientes').value = Math.max(0, dL - o);
 }
 
+/* ---- Bono vacacional según LOTTT art. 192 (fuente: TSJ sentencia 0589) ----
+   Mínimo 15 días de salario normal + 1 día adicional por cada año de servicio
+   subsiguiente, hasta 30. Con menos de un año se prorratea el mínimo. */
+function calcularBonoVacacionalLOTTT(fechaIngresoStr, fechaRefStr) {
+    const base = 15;
+    const anios = fechaIngresoStr ? (calcularAntiguedadAnios(fechaIngresoStr, fechaRefStr) || 1) : 1;
+    const adicionales = Math.max(0, anios - 1);
+    const tope = Math.min(30, base + adicionales);
+    let dias = tope, prorrateado = false, meses = 0;
+    if (fechaIngresoStr) {
+        const fi = new Date(fechaIngresoStr + 'T00:00:00');
+        const ref = fechaRefStr ? new Date(fechaRefStr + 'T00:00:00') : new Date();
+        const totalMeses = (ref.getFullYear() - fi.getFullYear()) * 12 + (ref.getMonth() - fi.getMonth());
+        if (totalMeses < 12) {
+            meses = Math.max(0, totalMeses);
+            dias = Math.min(tope, Number(((base * meses) / 12).toFixed(4)));
+            prorrateado = true;
+        }
+    }
+    return {
+        diasLegales: dias,
+        baseLegal: base,
+        diasAdicionalesPorAnio: adicionales,
+        topeLegal: 30,
+        aniosServicio: anios,
+        prorrateado,
+        mesesServicio: meses,
+        referencia: 'LOTTT art. 192; TSJ Sala de Casación Social sentencia 0589 (03-07-2017)'
+    };
+}
+
+/* Fecha visual DD/MM/AAAA, igual para inicio y reincorporación. */
+function formatearFechaVacacion(valor) {
+    if (!valor) return '-';
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(String(valor))) return String(valor);
+    const p = String(valor).split('-');
+    if (p.length === 3 && p[0].length === 4) return `${p[2]}/${p[1]}/${p[0]}`;
+    const d = new Date(valor);
+    return isNaN(d.getTime()) ? String(valor) : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+}
+
 function calcularVacaciones() {
     const id = gId('vac-emp-select').value;
     const per = gId('vac-periodo').value;
@@ -50,7 +91,11 @@ function calcularVacaciones() {
 
     const a = e.fecha_ingreso ? calcularAntiguedadAnios(e.fecha_ingreso, ini) : 1;
     const dHabL = Math.min(30, 15 + Math.max(0, a - 1));
-    const dBonoL = Math.min(30, 16 + Math.max(0, a - 1));
+    // LOTTT art. 192: mínimo 15 días de salario normal + 1 día por año de servicio
+    // subsiguiente (el día adicional nace en el 2º año), tope 30. Si hay menos de
+    // un año de servicio, se prorratea el mínimo legal.
+    const bao = calcularBonoVacacionalLOTTT(e.fecha_ingreso, ini);
+    const dBonoL = bao.diasLegales;
     const diasBonoAPagar = Math.max(0, dBonoL - otor);
 
     let curr = new Date(ini + 'T00:00:00');
@@ -68,7 +113,7 @@ function calcularVacaciones() {
         re.setDate(re.getDate() + 1);
     }
 
-    const fReinc = `${String(re.getDate()).padStart(2, '0')}/${String(re.getMonth() + 1).padStart(2, '0')}/${re.getFullYear()}`;
+    const fReinc = formatearFechaVacacion(re);
     const tCont = pend + fs;
 
     const mDLey = sD * pend;
@@ -83,9 +128,10 @@ function calcularVacaciones() {
     const tSub = Math.max(0, mDSub + mFsSub + mBSub);
 
     appState.calculoVacacionesActual = {
-        empleado: e, periodo: per, fechaInicio: ini, fechaReincorporacion: fReinc,
-        diasOtorgadosPrevios: otor, diasAOtorgar: aOtorgar, diasHabilesLegales: dHabL, diasHabilesDisfrute: pend,
+        empleado: e, periodo: per, fechaInicio: formatearFechaVacacion(ini), fechaReincorporacion: fReinc,
+        diasOtorgadosPrevios: otor, diasAOtorgar: otor, diasHabilesLegales: dHabL, diasHabilesDisfrute: pend,
         finesDeSemanaYFeriados: fs, totalDiasContinuos: tCont, diasBonoLegales: dBonoL,
+        bonoVacacionalLOTTT: bao,
         diasBonoAPagar: diasBonoAPagar, aniosAntiguedad: a, salarioDiarioBase: sD,
         bonoAlimDiario: bD, subsidioDiario: subD, montoDisfruteBrutoUSD: mDLey,
         montoDescansosUSD: mFsLey, montoBonoVacBrutoUSD: mBLey, montoBonoAlimUSD: mAlim,
@@ -101,8 +147,7 @@ function renderResultadoVacaciones(v) {
     const [iy, im, id] = (v.empleado.fecha_ingreso || '').split('-');
     const fechaIngresoFmt = (iy && im && id) ? `${id}/${im}/${iy}` : (v.empleado.fecha_ingreso || '-');
 
-    const [fiY, fiM, fiD] = (v.fechaInicio || '').split('-');
-    const fechaInicioFmt = (fiY && fiM && fiD) ? `${fiD}/${fiM}/${fiY}` : (v.fechaInicio || '-');
+    const fechaInicioFmt = formatearFechaVacacion(v.fechaInicio);
 
     gId('res-vac-emp-nombre').innerText = v.empleado.nombre;
     gId('res-vac-cedula').innerText = v.empleado.cedula;
@@ -110,7 +155,7 @@ function renderResultadoVacaciones(v) {
     gId('res-vac-ingreso').innerText = fechaIngresoFmt;
     gId('res-vac-antiguedad').innerText = `${v.aniosAntiguedad} año(s)`;
     gId('res-vac-periodo').innerText = v.periodo;
-    gId('res-vac-reincorporacion').innerText = v.fechaReincorporacion;
+    gId('res-vac-reincorporacion').innerText = formatearFechaVacacion(v.fechaReincorporacion);
 
     gId('lbl-salario-diario-base').innerText = `$${v.salarioDiarioBase.toFixed(2)}/día (Bs. ${fNum(v.salarioDiarioBase * v.tasaBCV)}/día)`;
     gId('lbl-tasa-bcv-vac').innerText = `${v.tasaBCV.toFixed(2)} Bs/$`;
@@ -264,7 +309,8 @@ async function guardarVacacionColectiva(e, c) {
     const ini = c.fechaInicio;
     const a = e.fecha_ingreso ? calcularAntiguedadAnios(e.fecha_ingreso, ini) : 1;
     const dHabL = Math.min(30, 15 + Math.max(0, a - 1));
-    const dBonoL = Math.min(30, 16 + Math.max(0, a - 1));
+    const bao = calcularBonoVacacionalLOTTT(e.fecha_ingreso, ini);
+    const dBonoL = bao.diasLegales;
     const pend = c.dias;
     const otor = await cargarOtorgadosPeriodoPorId(e.id, c.periodo);
     const sD = (Number(e.sueldo) || 0) / 30;
@@ -277,11 +323,13 @@ async function guardarVacacionColectiva(e, c) {
     const tLey = Math.max(0, mDLey + mFsLey + mBLey + mAlim);
     const tSub = Math.max(0, subD * (pend + c.finSem + c.fer + diasBonoAPagar));
     const detalle = {
-        empleado: { id:e.id, nombre:e.nombre, cedula:e.cedula, telefono:e.telefono, fecha_ingreso:e.fecha_ingreso, cargo:'-', departamento:'-' },
-        periodo: c.periodo, fechaInicio: ini, fechaReincorporacion: c.regreso,
+        empleado: { id:e.id, nombre:e.nombre, cedula:e.cedula, telefono:e.telefono, fecha_ingreso:e.fecha_ingreso,
+            cargo: e.cargos?.nombre || e.cargo || '-', departamento: e.departamentos?.nombre || e.departamento || '-' },
+        periodo: c.periodo, fechaInicio: formatearFechaVacacion(ini), fechaReincorporacion: formatearFechaVacacion(c.regreso),
         diasOtorgadosPrevios: otor, diasAOtorgar: pend, diasHabilesLegales: dHabL,
         diasHabilesDisfrute: pend, finesDeSemanaYFeriados: c.finSem + c.fer,
         totalDiasContinuos: pend + c.finSem + c.fer, diasBonoLegales: dBonoL,
+        bonoVacacionalLOTTT: bao,
         diasBonoAPagar, aniosAntiguedad: a, salarioDiarioBase: sD, bonoAlimDiario: bD,
         subsidioDiario: subD, montoDisfruteBrutoUSD: mDLey, montoDescansosUSD: mFsLey,
         montoBonoVacBrutoUSD: mBLey, montoBonoAlimUSD: mAlim, totalNetoLeyUSD: tLey,
@@ -347,7 +395,7 @@ function renderHistoricoVacaciones() {
     }
 
     tbody.innerHTML = appState.vacaciones.map(v => {
-        const fIni = v.fecha_inicio || v.detalle_calculo?.fechaInicio || '-';
+        const fIni = formatearFechaVacacion(v.fecha_inicio || v.detalle_calculo?.fechaInicio);
         let fechaRegistro = '-';
         if (v.created_at) {
             try {
@@ -355,7 +403,7 @@ function renderHistoricoVacaciones() {
                 fechaRegistro = !isNaN(d.getTime()) ? d.toLocaleDateString('es-VE') : String(v.created_at).substring(0, 10);
             } catch (e) { fechaRegistro = String(v.created_at).substring(0, 10); }
         }
-        const fReinc = v.detalle_calculo?.fechaReincorporacion || '-';
+        const fReinc = formatearFechaVacacion(v.detalle_calculo?.fechaReincorporacion);
         const totUSD = Number(v.gran_total_usd !== undefined ? v.gran_total_usd : (v.total_usd || 0));
         const totBs = Number(v.gran_total_bs !== undefined ? v.gran_total_bs : (v.total_bs || 0));
 
@@ -411,14 +459,19 @@ function verReciboVacacionHistorico(id) {
 
 function generarHTMLReciboVacacionImpresion(v) {
     const emp = v.empleado || {};
-    const nombreCargo = typeof emp.cargo === 'string' ? emp.cargo : (emp.cargos?.nombre || '-');
-    const nombreDepto = typeof emp.departamento === 'string' ? emp.departamento : (emp.departamentos?.nombre || '-');
+    let nombreCargo = typeof emp.cargo === 'string' ? emp.cargo : (emp.cargos?.nombre || '-');
+    let nombreDepto = typeof emp.departamento === 'string' ? emp.departamento : (emp.departamentos?.nombre || '-');
 
     const [iy, im, id] = (emp.fecha_ingreso || '').split('-');
     const fechaIngresoFmt = (iy && im && id) ? `${id}/${im}/${iy}` : (emp.fecha_ingreso || '-');
 
-    const [fiY, fiM, fiD] = (v.fechaInicio || '').split('-');
-    const fechaInicioFmt = (fiY && fiM && fiD) ? `${fiD}/${fiM}/${fiY}` : (v.fechaInicio || '-');
+    const fechaInicioFmt = formatearFechaVacacion(v.fechaInicio);
+    const fechaReincFmt = formatearFechaVacacion(v.fechaReincorporacion);
+    // Si el registro antiguo guardó cargo/departamento como "-", los recuperamos
+    // del catálogo de empleados para que el recibo siempre los muestre.
+    const empCat = (appState.empleados || []).find(x => String(x.id) === String(emp.id));
+    if ((!nombreCargo || nombreCargo === '-') && empCat) nombreCargo = empCat.cargos?.nombre || empCat.cargo || '-';
+    if ((!nombreDepto || nombreDepto === '-') && empCat) nombreDepto = empCat.departamentos?.nombre || empCat.departamento || '-';
 
     return `<div class="recibo-vacaciones-print bg-white text-black p-4 font-sans max-w-4xl mx-auto border-2 border-black my-2 text-[10px]">
         <div class="flex justify-between items-start mb-2 pb-1 border-b-2 border-black"><div><h2 class="text-xl font-black tracking-widest text-black uppercase">${appState.parametros.nombre_empresa.split('/')[0].trim()}</h2></div><div class="text-right"><h3 class="text-xs font-extrabold text-black uppercase">${appState.parametros.nombre_empresa}</h3><p class="text-[9px] text-slate-800 font-semibold">${appState.parametros.rif_empresa}</p></div></div>
@@ -427,7 +480,7 @@ function generarHTMLReciboVacacionImpresion(v) {
             <tr><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black w-32 font-bold text-black">TRABAJADOR</td><td class="px-1.5 py-0.5 border-r border-b border-black font-bold uppercase text-black">${emp.nombre || '-'}</td><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black w-24 font-bold text-black">CÉDULA</td><td class="px-1.5 py-0.5 border-b border-black text-black">${emp.cedula || '-'}</td></tr>
             <tr><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">CARGO</td><td class="px-1.5 py-0.5 border-r border-b border-black uppercase text-black">${nombreCargo}</td><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">DEPARTAMENTO</td><td class="px-1.5 py-0.5 border-b border-black uppercase text-black">${nombreDepto}</td></tr>
             <tr><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">FECHA INGRESO</td><td class="px-1.5 py-0.5 border-r border-b border-black text-black">${fechaIngresoFmt}</td><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">ANTIGÜEDAD</td><td class="px-1.5 py-0.5 border-b border-black font-bold text-black">${v.aniosAntiguedad} año(s)</td></tr>
-            <tr><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">FECHA INICIO</td><td class="px-1.5 py-0.5 border-r border-b border-black text-black">${fechaInicioFmt}</td><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">REINCORPORACIÓN</td><td class="px-1.5 py-0.5 font-bold text-black">${v.fechaReincorporacion}</td></tr>
+            <tr><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">FECHA INICIO</td><td class="px-1.5 py-0.5 border-r border-b border-black text-black">${fechaInicioFmt}</td><td class="bg-slate-100 px-1.5 py-0.5 border-r border-b border-black font-bold text-black">REINCORPORACIÓN</td><td class="px-1.5 py-0.5 font-bold text-black">${fechaReincFmt}</td></tr>
         </table>
         ${v.diasOtorgadosPrevios > 0 ? `<div class="bg-slate-50 border border-black p-1.5 mb-2 text-[9px] text-black"><strong>NOTA INFORMATIVA DE CONTROL:</strong> Consta en el expediente del trabajador que se le han otorgado <strong>${v.diasOtorgadosPrevios} días</strong> previamente dentro de este mismo período vacacional. (Dichos días no alteran ni descuentan el cálculo económico del presente disfrute).</div>` : ''}
         <div class="font-bold text-[9px] uppercase text-black mb-0.5">1. Liquidación Legal LOTTT (Salario Base + Cestaticket) | Tasa BCV: ${v.tasaBCV.toFixed(2)} Bs/$</div>
@@ -473,7 +526,7 @@ function enviarWhatsAppVacaciones() {
     if (!t) return showToast('Sin teléfono registrado', 'error');
     if (t.startsWith('0')) t = '58' + t.substring(1); else if (t.length === 10) t = '58' + t;
 
-    const msg = `LIQUIDACIÓN DE VACACIONES\n${appState.parametros.nombre_empresa}\n\nHola ${v.empleado.nombre}, aquí tienes el detalle de tu liquidación de vacaciones para el período ${v.periodo}:\n\nFecha de Inicio: ${v.fechaInicio}\nFecha de Reincorporación: ${v.fechaReincorporacion}\nTasa BCV: ${v.tasaBCV.toFixed(2)} Bs/$\n\nGRAN TOTAL NETO A COBRAR:\nBs. ${fNum(v.granTotalBs)} ($${v.granTotalUSD.toFixed(2)})\n\nPor favor, confirma la recepción de esta liquidación.`;
+    const msg = `LIQUIDACIÓN DE VACACIONES\n${appState.parametros.nombre_empresa}\n\nHola ${v.empleado.nombre}, aquí tienes el detalle de tu liquidación de vacaciones para el período ${v.periodo}:\n\nFecha de Inicio: ${v.fechaInicio}\nFecha de Reincorporación: ${formatearFechaVacacion(v.fechaReincorporacion)}\nTasa BCV: ${v.tasaBCV.toFixed(2)} Bs/$\n\nGRAN TOTAL NETO A COBRAR:\nBs. ${fNum(v.granTotalBs)} ($${v.granTotalUSD.toFixed(2)})\n\nPor favor, confirma la recepción de esta liquidación.`;
     window.open(`https://wa.me/${t}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
