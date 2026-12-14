@@ -537,7 +537,7 @@ async function guardarMatrizRolesProducto(){
     const row = { rol, modulo: fn.key };
     PERMISOS_COLUMNAS.forEach(p => {
       const cb = document.querySelector('input[data-matriz-prod-rol="'+rol+'"][data-matriz-prod-mod="'+fn.key+'"][data-matriz-prod-perm="'+p.key+'"]');
-      row['puede_'+p] = cb ? cb.checked === true : false;
+      row['puede_'+p.key] = cb ? cb.checked === true : false;
     });
     rows.push(row);
   });
