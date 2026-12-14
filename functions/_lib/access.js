@@ -85,30 +85,35 @@ function defaultForRole(rol, moduleKey) {
 export async function getEffectiveModules(env, user) {
   const out = {};
   const uid = Number(user?.id ?? user?.sub ?? 0);
-  let rol = user?.rol || 'consulta';
-  if (rol !== 'master') {
+  const baseRol = user?.rol || 'consulta';
+  // Overrides de rol por módulo (usuario_rol_modulo)
+  let rolPorModulo = {};
+  if (baseRol !== 'master') {
     try {
-      const urm = await env.DB.prepare('SELECT rol FROM usuario_rol_modulo WHERE usuario_id=? AND modulo=? LIMIT 1').bind(uid, user?.modulo || 'mod_produccion').first();
-      if (urm && urm.rol) rol = String(urm.rol);
+      const rr = await env.DB.prepare('SELECT modulo, rol FROM usuario_rol_modulo WHERE usuario_id=?').bind(uid).all();
+      for (const row of (rr?.results || [])) { if (row?.modulo && row?.rol) rolPorModulo[row.modulo] = String(row.rol); }
     } catch(e) {}
   }
+  // Cargar permisos por rol (todos los roles relevantes) y por usuario
   let rows = [];
+  const roles = Array.from(new Set([baseRol, ...Object.values(rolPorModulo)])).filter(Boolean);
   try {
-    // try schema with usuario_id
+    const placeholders = roles.map(()=>'?').join(',');
     const r = await env.DB.prepare(
-      "SELECT usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%' AND (usuario_id = ? OR (usuario_id IS NULL AND rol = ?))"
-    ).bind(uid, rol).all();
+      "SELECT usuario_id, rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%' AND (usuario_id = ? OR (usuario_id IS NULL AND rol IN ("+placeholders+")) )"
+    ).bind(uid, ...roles).all();
     rows = r?.results || [];
   } catch (e) {
-    // fallback schema without usuario_id
     try {
+      const placeholders = roles.map(()=>'?').join(',');
       const r = await env.DB.prepare(
-        "SELECT rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%' AND rol = ?"
-      ).bind(rol).all();
+        "SELECT rol, modulo, puede_ver, puede_crear, puede_editar, puede_borrar, puede_imprimir, puede_firmar FROM roles_permisos WHERE modulo LIKE 'mod_%' AND rol IN ("+placeholders+")"
+      ).bind(...roles).all();
       rows = r?.results || [];
     } catch (_) { rows = []; }
   }
   for (const m of PRODUCT_MODULES) {
+    const rol = (baseRol === 'master') ? 'master' : (rolPorModulo[m.key] || baseRol);
     const userRow = rows.find(x => Number(x.usuario_id) === uid && x.modulo === m.key);
     const roleRow = rows.find(x => (x.usuario_id == null || x.usuario_id === undefined) && x.rol === rol && x.modulo === m.key);
     const explicit = userRow || roleRow || null;

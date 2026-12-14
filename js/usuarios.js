@@ -90,6 +90,8 @@ function abrirCrearUsuario() {
     gId('usr-nombre').value = '';
     gId('usr-login').value = '';
     gId('usr-clave').value = '';
+    gId('usr-clave').placeholder = 'Clave *';
+    gId('usr-clave').dataset.editing = '';
     gId('usr-rol').value = 'consulta';
     // Admin no puede crear master
     const rolSel = gId('usr-rol');
@@ -110,7 +112,9 @@ async function editarUsuario(id) {
     gId('usr-id').value = u.id;
     gId('usr-nombre').value = u.nombre;
     gId('usr-login').value = u.usuario;
-    gId('usr-clave').value = u.clave || '';
+    gId('usr-clave').value = '';
+    gId('usr-clave').placeholder = 'Dejar en blanco para mantener la actual';
+    gId('usr-clave').dataset.editing = '1';
     gId('usr-rol').value = u.rol;
     gId('usr-activo').checked = u.activo;
     const rolSel = gId('usr-rol');
@@ -139,14 +143,15 @@ async function guardarUsuario() {
     const act = gId('usr-activo').checked;
     if (appState.usuarioActual?.rol !== 'master' && rol === 'master') return showToast('Un administrador no puede asignar rol master', 'error');
 
-    if (!nom || !log || !cla) return showToast('Complete todos los campos requeridos', 'error');
+    if (!nom || !log || (!cla && !id)) return showToast('Complete nombre, usuario y clave (la clave es obligatoria al crear)', 'error');
 
     const repetido = appState.usuarios.find(
         u => u.usuario.toLowerCase() === log && String(u.id) !== String(id)
     );
     if (repetido) return showToast('Ese nombre de usuario ya está en uso', 'error');
 
-    const usuarioData = { nombre: nom, usuario: log, clave: cla, rol: rol, activo: act };
+    const usuarioData = { nombre: nom, usuario: log, rol: rol, activo: act };
+    if (cla) usuarioData.clave = cla;
 
     let usuarioIdGuardado = id ? parseInt(id) : null;
     if (id) {
@@ -542,8 +547,17 @@ async function _cargarAccesosModulosUsuario(id){
     const d = await r.json().catch(()=>null);
     if(r.ok && d){
       if(Array.isArray(d.usuarioRolModulo)) appState.usuarioRolModulo = d.usuarioRolModulo;
+      if(Array.isArray(d.rows)) appState.accesosProducto = d.rows;
       if(Array.isArray(d.roles)) appState.rolesCatalogo = d.roles;
       _rellenarSelectRoles(gId('usr-rol'), gId('usr-rol')?.value);
+      const rows = Array.isArray(d.rows) ? d.rows : (appState.accesosProducto||[]);
+      const set = (mod, idEl) => {
+        const row = rows.find(x=>Number(x.usuario_id)===Number(id) && x.modulo===mod);
+        const cb=gId(idEl); if(cb) cb.checked = !!(row && (row.puede_ver===1||row.puede_ver===true||row.puede_ver==='1'));
+      };
+      set('mod_produccion','usr-mod-produccion');
+      set('mod_ventas','usr-mod-ventas');
+      set('mod_nomina','usr-mod-nomina');
       renderRolesPorModulo();
     }
   } catch(e){}
