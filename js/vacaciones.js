@@ -245,12 +245,62 @@ async function confirmarVacacionesColectivas() {
         const id = gId('vac-emp-select').value;
         afectados = appState.empleados.filter(x => String(x.id) === String(id));
     }
+    const errores = [];
     for (const e of afectados) {
-        try { await sumarOtorgadosPeriodo(e.id, c.periodo, c.dias); c.aplicados.push(e.nombre); }
-        catch (err) { showToast('Error registrando a ' + e.nombre, 'error'); }
+        try {
+            await guardarVacacionColectiva(e, c);
+            c.aplicados.push(e.nombre);
+        } catch (err) {
+            errores.push(e.nombre + ': ' + (err?.message || err));
+        }
     }
-    showToast('Registrado en ' + c.aplicados.length + ' períodos');
+    if (errores.length) showToast('Errores: ' + errores.join(' | '), 'error');
+    else showToast('Vacaciones generadas para ' + c.aplicados.length + ' empleados');
+    renderHistoricoVacaciones();
     if (gId('vac-emp-select').value) await cargarOtorgadosPeriodo();
+}
+
+async function guardarVacacionColectiva(e, c) {
+    const ini = c.fechaInicio;
+    const a = e.fecha_ingreso ? calcularAntiguedadAnios(e.fecha_ingreso, ini) : 1;
+    const dHabL = Math.min(30, 15 + Math.max(0, a - 1));
+    const dBonoL = Math.min(30, 16 + Math.max(0, a - 1));
+    const pend = c.dias;
+    const otor = await cargarOtorgadosPeriodoPorId(e.id, c.periodo);
+    const sD = (Number(e.sueldo) || 0) / 30;
+    const bD = (Number(e.bono_alimentacion) || 0) / 30;
+    const subD = (Number(e.otros_ingresos) || 0) / 30;
+    const diasBonoAPagar = Math.max(0, dBonoL - otor);
+    const t = parseFloat(gId('nom-tasa-bcv')?.value) || 36.5;
+    const mDLey = sD * pend, mFsLey = sD * (c.finSem + c.fer);
+    const mBLey = sD * diasBonoAPagar, mAlim = bD * (pend + c.finSem + c.fer);
+    const tLey = Math.max(0, mDLey + mFsLey + mBLey + mAlim);
+    const tSub = Math.max(0, subD * (pend + c.finSem + c.fer + diasBonoAPagar));
+    const detalle = {
+        empleado: { id:e.id, nombre:e.nombre, cedula:e.cedula, telefono:e.telefono, fecha_ingreso:e.fecha_ingreso, cargo:'-', departamento:'-' },
+        periodo: c.periodo, fechaInicio: ini, fechaReincorporacion: c.regreso,
+        diasOtorgadosPrevios: otor, diasAOtorgar: pend, diasHabilesLegales: dHabL,
+        diasHabilesDisfrute: pend, finesDeSemanaYFeriados: c.finSem + c.fer,
+        totalDiasContinuos: pend + c.finSem + c.fer, diasBonoLegales: dBonoL,
+        diasBonoAPagar, aniosAntiguedad: a, salarioDiarioBase: sD, bonoAlimDiario: bD,
+        subsidioDiario: subD, montoDisfruteBrutoUSD: mDLey, montoDescansosUSD: mFsLey,
+        montoBonoVacBrutoUSD: mBLey, montoBonoAlimUSD: mAlim, totalNetoLeyUSD: tLey,
+        totalNetoLeyBs: tLey * t, totalNetoSubsidioUSD: tSub, totalNetoSubsidioBs: tSub * t,
+        granTotalUSD: tLey + tSub, granTotalBs: (tLey + tSub) * t, tasaBCV: t,
+        colectiva: true
+    };
+    const p = {
+        empleado_id: e.id, empleado: e.nombre, periodo: c.periodo, fecha_inicio: ini,
+        gran_total_usd: Number(detalle.granTotalUSD) || 0, gran_total_bs: Number(detalle.granTotalBs) || 0,
+        total_usd: Number(detalle.granTotalUSD) || 0, total_bs: Number(detalle.granTotalBs) || 0,
+        detalle_calculo: detalle
+    };
+    const insertado = await safeQuery(apiClient.from('vacaciones').insert([p]).select(), 'insert_vacaciones_colectiva');
+    if (!insertado || !insertado[0]) throw new Error('No se pudo guardar la vacación de ' + e.nombre);
+    if (pend > 0) await sumarOtorgadosPeriodo(e.id, c.periodo, pend);
+    appState.vacaciones.unshift(insertado[0]);
+    lsSet('nomina_vacaciones_cache', JSON.stringify(appState.vacaciones));
+    return insertado[0];
 }
 
 async function guardarVacaciones() {
@@ -311,7 +361,7 @@ function renderHistoricoVacaciones() {
 
         return `<tr class="hover:bg-slate-900/50">
             <td class="p-3.5 text-slate-400 font-mono text-xs">${fechaRegistro}</td>
-            <td class="p-3.5 font-bold text-white">${v.empleado || '-'}</td>
+            <td class="p-3.5 font-bold text-white">${v.empleado || '-'}${v.detalle_calculo?.colectiva ? ' <span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Colectiva</span>' : ''}</td>
             <td class="p-3.5 text-center text-sky-400 font-semibold">${v.periodo || '-'}</td>
             <td class="p-3.5 text-center text-teal-400 font-mono">${fIni}</td>
             <td class="p-3.5 text-center text-slate-300 font-mono">${fReinc}</td>
