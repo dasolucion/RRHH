@@ -1542,19 +1542,21 @@
                         <p class="text-[11px] text-slate-400">Liquidación legal (LOTTT) y Subsidio Especial No Obligatorio</p></div>
                         <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 font-medium"><i class="fa-solid fa-scale-balanced mr-1.5"></i> LOTTT Art. 190 / 192</span>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Empleado</label>
-                        <select id="vac-emp-select" onchange="onCambioEmpleadoVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500 transition"></select></div>
+                        <select id="vac-emp-select" onchange="onCambioEmpleadoVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-teal-500 transition"></select></div>
                         <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Período Vacacional</label>
-                        <input type="text" id="vac-periodo" placeholder="Ej: 2025 a 2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha de Inicio</label>
-                        <input type="date" id="vac-fecha-inicio" onchange="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días a Otorgar (fraccionada)</label>
-                        <input type="number" id="vac-dias-a-otorgar" value="0" min="0" oninput="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días ya Otorgados</label>
-                        <input type="number" id="vac-dias-otorgados" value="0" min="0" oninput="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500"></div>
-                        <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días Hábiles Pendientes</label>
-                        <input type="number" id="vac-dias-pendientes" value="15" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-teal-500 font-bold text-teal-400"></div>
+                        <input type="text" id="vac-periodo" placeholder="Ej: 2025 a 2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-teal-500"></div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
+                        <div><label class="text-[10px] font-semibold text-slate-400 block mb-0.5">Fecha Inicio</label>
+                        <input type="date" id="vac-fecha-inicio" onchange="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-teal-500"></div>
+                        <div><label class="text-[10px] font-semibold text-slate-400 block mb-0.5">Días a Otorgar</label>
+                        <input type="number" id="vac-dias-a-otorgar" value="0" min="0" oninput="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-teal-500"></div>
+                        <div><label class="text-[10px] font-semibold text-slate-400 block mb-0.5">Ya Otorgados</label>
+                        <input type="number" id="vac-dias-otorgados" value="0" min="0" oninput="actualizarDiasPendientesVacaciones()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-teal-500"></div>
+                        <div><label class="text-[10px] font-semibold text-slate-400 block mb-0.5">Hábiles Pendientes</label>
+                        <input type="number" id="vac-dias-pendientes" value="15" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-teal-500 font-bold text-teal-400"></div>
                     </div>
                     <div id="vac-colectivas-resultado" class="hidden"></div>
                     <div class="flex justify-end gap-2 flex-wrap">
@@ -2295,6 +2297,25 @@
                 </div>
             </div>
         </div>
+
+<div id="modal-vac-colectivas" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-sm shadow-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+            <h3 class="font-bold text-sm text-white"><i class="fa-solid fa-users text-indigo-400 mr-2"></i>Vacaciones Colectivas</h3>
+            <button onclick="closeModal('modal-vac-colectivas')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-4 space-y-3">
+            <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Fecha de inicio</label>
+            <input type="date" id="vac-col-fecha" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-indigo-500"></div>
+            <div><label class="text-[11px] font-semibold text-slate-400 block mb-1">Días hábiles a otorgar</label>
+            <input type="number" id="vac-col-dias" min="1" value="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-indigo-500"></div>
+        </div>
+        <div class="px-4 py-3 border-t border-slate-800 flex justify-end gap-2 bg-slate-950">
+            <button onclick="closeModal('modal-vac-colectivas')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">Cancelar</button>
+            <button onclick="confirmarVacacionesColectivasForm()" class="px-4 py-1.5 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Calcular</button>
+        </div>
+    </div>
+</div>
 
 <!-- MODAL MATRIZ DE PERMISOS -->
 <div id="modal-matriz-permisos" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">

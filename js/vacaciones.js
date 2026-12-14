@@ -170,39 +170,54 @@ async function cargarOtorgadosPeriodoPorId(empleadoId, per) {
 
 async function abrirVacacionesColectivas() {
     if (!appState.empleados || !appState.empleados.length) return showToast('No hay empleados', 'error');
-    _modalRolPregunta(
-        'Vacaciones Colectivas',
-        'Inicio (YYYY-MM-DD) y días hábiles a otorgar, separados por coma. Ej: 2026-12-23,6',
-        '',
-        async (valor) => {
-            if (!valor) return;
-            const parts = valor.split(',').map(x => x.trim());
-            const ini = parts[0];
-            const dias = parseFloat(parts[1]);
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(ini) || !dias || dias <= 0) return showToast('Formato: YYYY-MM-DD,días', 'error');
-            const per = gId('vac-periodo').value || (new Date().getFullYear() - 1) + ' a ' + new Date().getFullYear();
-            let curr = new Date(ini + 'T00:00:00');
-            let hab = 0, finSem = 0, fer = 0;
-            const detalle = [];
-            while (hab < dias) {
-                const dw = curr.getDay();
-                const esFer = esFeriadoNacional(curr);
-                if (dw === 0 || dw === 6) finSem++;
-                else if (esFer) fer++;
-                else hab++;
-                detalle.push(fechaLocalISO(curr));
-                curr.setDate(curr.getDate() + 1);
-            }
-            let re = new Date(curr);
-            re.setDate(re.getDate() + 1);
-            while (re.getDay() === 0 || re.getDay() === 6 || esFeriadoNacional(re)) re.setDate(re.getDate() + 1);
-            appState.calculoVacacionesColectivas = {
-                fechaInicio: ini, dias, regreso: fechaLocalISO(re),
-                habiles: hab, finSem, fer, detalle, periodo: per, aplicados: []
-            };
-            renderVacacionesColectivas(appState.calculoVacacionesColectivas);
-        }
-    );
+    const modal = gId('modal-vac-colectivas');
+    if (modal && typeof _mostrarModalSobreModulos === 'function') {
+        _mostrarModalSobreModulos('modal-vac-colectivas');
+        const f = gId('vac-col-fecha');
+        if (f) { f.value = gId('vac-fecha-inicio')?.value || ''; f.type = 'date'; }
+        const d = gId('vac-col-dias');
+        if (d) { d.value = gId('vac-dias-a-otorgar')?.value || '1'; d.type = 'number'; d.min = '1'; }
+        return;
+    }
+    _modalRolPregunta('Vacaciones Colectivas', 'Inicio (YYYY-MM-DD) y días a otorgar, separados por coma:', '', async (valor) => {
+        if (!valor) return;
+        const parts = valor.split(',').map(x => x.trim());
+        await procesarVacacionesColectivas(parts[0], parseFloat(parts[1]));
+    });
+}
+
+async function confirmarVacacionesColectivasForm() {
+    const ini = gId('vac-col-fecha')?.value;
+    const dias = parseFloat(gId('vac-col-dias')?.value);
+    closeModal('modal-vac-colectivas');
+    await procesarVacacionesColectivas(ini, dias);
+}
+
+async function procesarVacacionesColectivas(ini, dias) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ini||'')) || !dias || dias <= 0) {
+        return showToast('Indique fecha y días válidos', 'error');
+    }
+    const per = gId('vac-periodo').value || (new Date().getFullYear() - 1) + ' a ' + new Date().getFullYear();
+    let curr = new Date(ini + 'T00:00:00');
+    let hab = 0, finSem = 0, fer = 0;
+    const detalle = [];
+    while (hab < dias) {
+        const dw = curr.getDay();
+        const esFer = esFeriadoNacional(curr);
+        if (dw === 0 || dw === 6) finSem++;
+        else if (esFer) fer++;
+        else hab++;
+        detalle.push(fechaLocalISO(curr));
+        curr.setDate(curr.getDate() + 1);
+    }
+    let re = new Date(curr);
+    re.setDate(re.getDate() + 1);
+    while (re.getDay() === 0 || re.getDay() === 6 || esFeriadoNacional(re)) re.setDate(re.getDate() + 1);
+    appState.calculoVacacionesColectivas = {
+        fechaInicio: ini, dias, regreso: fechaLocalISO(re),
+        habiles: hab, finSem, fer, detalle, periodo: per, aplicados: []
+    };
+    renderVacacionesColectivas(appState.calculoVacacionesColectivas);
 }
 
 function renderVacacionesColectivas(c) {
@@ -413,3 +428,5 @@ function enviarWhatsAppVacaciones() {
 }
 
 window.abrirVacacionesColectivas=abrirVacacionesColectivas; window.confirmarVacacionesColectivas=confirmarVacacionesColectivas; window.cargarOtorgadosPeriodo=cargarOtorgadosPeriodo; window.actualizarDiasPendientesVacaciones=actualizarDiasPendientesVacaciones; window.onCambioEmpleadoVacaciones=onCambioEmpleadoVacaciones; window.calcularVacaciones=calcularVacaciones;
+
+window.confirmarVacacionesColectivasForm=confirmarVacacionesColectivasForm;
