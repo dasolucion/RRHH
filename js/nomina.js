@@ -555,10 +555,15 @@ async function eliminarNominaProcesada(f) {
     if (typeof fetchAllData === 'function') fetchAllData();
 }
 
-function verDetalleNomina(f) {
-    const regs = appState.nominas.filter(n => n.fecha_pago === f);
-    gId('detalle-fecha-pago').innerText = f;
-    gId('print-fecha-pago').innerText = f;
+async function verDetalleNomina(f) {
+    const fecha = String(f || '').slice(0, 10);
+    let regs = (appState.nominas || []).filter(n => String(n.fecha_pago || '').slice(0, 10) === fecha);
+    if (!regs.length) {
+        const fresh = await safeQuery(apiClient.from('nominas').select('*').eq('fecha_pago', fecha).order('id'), 'nominas_resumen_fecha');
+        if (Array.isArray(fresh) && fresh.length) regs = fresh;
+    }
+    gId('detalle-fecha-pago').innerText = fecha;
+    gId('print-fecha-pago').innerText = fecha;
 
     let tb = 0, ta = 0, ti = 0, tr = 0, tf = 0, to = 0, tu = 0, tbs = 0;
     let tSal = 0, tAlim = 0, tSub = 0;
@@ -641,11 +646,12 @@ function verDetalleNomina(f) {
     openModal('modal-detalle-nomina');
 }
 function verRecibosNomina(fecha) {
-    const regs = appState.nominas.filter(n => n.fecha_pago === fecha);
-    gId('recibos-fecha-pago').innerText = fecha;
+    const fechaN = String(fecha || '').slice(0, 10);
+    const regs = (appState.nominas || []).filter(n => String(n.fecha_pago || '').slice(0, 10) === fechaN);
+    gId('recibos-fecha-pago').innerText = fechaN;
     let html = '';
     for (let i = 0; i < regs.length; i += 2) {
-        html += `<div class="print-page mb-12 print:mb-0">${generarHTMLReciboSolo(regs[i], fecha)}${regs[i + 1] ? `<div class="divisor-recibo opacity-50 print:opacity-100 my-6 print:my-0"></div>${generarHTMLReciboSolo(regs[i + 1], fecha)}` : ''}</div>`;
+        html += `<div class="print-page mb-12 print:mb-0">${generarHTMLReciboSolo(regs[i], fechaN)}${regs[i + 1] ? `<div class="divisor-recibo opacity-50 print:opacity-100 my-6 print:my-0"></div>${generarHTMLReciboSolo(regs[i + 1], fechaN)}` : ''}</div>`;
     }
     gId('area-impresion-recibos').innerHTML = html;
     openModal('modal-recibos-nomina');
